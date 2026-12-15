@@ -17,7 +17,10 @@ The roadmap records implementation status, not promises or deadlines. A feature 
 ## M02 — Project backup and restore
 - [x] Versioned JSON export and validated project restore
 - [x] File size limit, replacement confirmation, and empty-workspace restore
-- [ ] Include Knowledge Library notes and Timeline milestones in a combined backup
+- [x] Include Knowledge Library notes and Timeline milestones in a combined backup
+- [x] Preserve import compatibility with legacy version 1 project-only backups
+- [x] Validate collection records and duplicate IDs
+- [x] Add rollback handling for failed localStorage writes
 
 ## M03 — Atlas Graph
 - [x] Derive project and technology nodes
@@ -32,7 +35,7 @@ The roadmap records implementation status, not promises or deadlines. A feature 
 - [x] Local storage warning and startup protection
 - [x] Automated storage tests
 - [ ] Manual browser verification
-- [ ] Include notes in combined backup
+- [x] Include notes in combined backup
 
 ## M05 — Technology Tracker
 - [x] Derive and categorise technology inventory
@@ -57,10 +60,18 @@ The roadmap records implementation status, not promises or deadlines. A feature 
 - [x] Add automated storage tests
 - [ ] Manual browser verification
 
+## M08 — Combined Workspace Backup
+- [x] Export projects, notes, and milestones in version 2 JSON
+- [x] Validate all collections before restore
+- [x] Preserve version 1 project-only import compatibility
+- [x] Preserve notes and milestones when importing a legacy version 1 file
+- [x] Add rollback handling and automated restore tests
+- [ ] Manual browser export/import and failure-path verification
+
 ## Later evaluation — not commitments
 - Desktop packaging with Tauri.
 - SQLite persistence for desktop.
-- Combined backup for projects, notes, and milestones.
+- Desktop packaging with Tauri.
 - Optional sync or collaboration.
 
 Do not start later modules simply to increase feature count. Complete browser verification and improve data portability before expanding scope.
