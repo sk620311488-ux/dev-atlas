@@ -1,37 +1,19 @@
-export interface TechnologyProject {
-  id: string
-  name: string
-}
-
-export interface TechnologyItem {
-  key: string
-  name: string
-  category: string
-  projects: TechnologyProject[]
-}
-
-interface ProjectInput {
-  id: string
-  name: string
-  technologies: string[]
-}
-
-const categoryRules: Array<[string, string[]]> = [
+const categoryRules = [
   ['Language', ['javascript', 'typescript', 'python', 'dart', 'java', 'kotlin', 'swift', 'go', 'rust', 'c', 'c++', 'c#', 'php', 'ruby']],
   ['Framework', ['react', 'angular', 'vue', 'svelte', 'next.js', 'nuxt', 'flutter', 'django', 'flask', 'express', 'spring']],
   ['Database', ['postgresql', 'postgres', 'mysql', 'sqlite', 'mongodb', 'redis', 'supabase', 'firebase']],
   ['Tooling', ['vite', 'webpack', 'git', 'docker', 'github actions', 'eslint', 'prettier']],
 ]
 
-function getCategory(name: string): string {
+function getCategory(name) {
   const normalized = name.toLowerCase()
   return categoryRules.find(([, names]) => names.includes(normalized))?.[0] ?? 'Other'
 }
 
-export function buildTechnologyInventory(projects: ProjectInput[]): TechnologyItem[] {
-  const items = new Map<string, TechnologyItem>()
+export function buildTechnologyInventory(projects) {
+  const items = new Map()
   for (const project of projects) {
-    const seenInProject = new Set<string>()
+    const seenInProject = new Set()
     for (const rawName of project.technologies) {
       const name = rawName.trim()
       const key = name.toLowerCase()
