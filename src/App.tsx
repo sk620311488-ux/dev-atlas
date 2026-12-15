@@ -3,6 +3,7 @@ import { ProjectCard } from './features/projects/ProjectCard'
 import { ProjectFormModal } from './features/projects/ProjectFormModal'
 import { ProjectBackupControls } from './features/projects/ProjectBackupControls'
 import { AtlasGraph } from './features/graph/AtlasGraph'
+import { KnowledgeLibrary } from './features/knowledge/KnowledgeLibrary'
 import { createProject, hasStoredWorkspace, loadProjects, saveProjects } from './lib/projectStorage'
 import type { NewProject, Project } from './types/project'
 
@@ -107,8 +108,8 @@ function App() {
           <button className={activeNav === 'Atlas Graph' ? 'nav-item active' : 'nav-item'} onClick={() => setActiveNav('Atlas Graph')}>
             <span className="nav-icon">◇</span> Atlas Graph
           </button>
-          <button className="nav-item muted" onClick={() => setNotice('Knowledge Library is planned for a later milestone.')}>
-            <span className="nav-icon">▤</span> Knowledge Library <span className="soon">SOON</span>
+          <button className={activeNav === 'Knowledge Library' ? 'nav-item active' : 'nav-item'} onClick={() => setActiveNav('Knowledge Library')}>
+            <span className="nav-icon">▤</span> Knowledge Library
           </button>
           <button className="nav-item muted" onClick={() => setNotice('Timeline is planned for a later milestone.')}>
             <span className="nav-icon">◷</span> Timeline <span className="soon">SOON</span>
@@ -134,10 +135,10 @@ function App() {
           <section className="welcome-row">
             <div>
               <div className="eyebrow">TUESDAY, YOUR WORKSPACE</div>
-              <h1>{activeNav === 'Projects' ? 'Your projects' : 'Good to see you.'}</h1>
-              <p className="subtitle">{activeNav === 'Projects' ? 'Keep every build, idea, and technical detail organised.' : 'Your development world, in one place.'}</p>
+              <h1>{activeNav === 'Projects' ? 'Your projects' : activeNav === 'Knowledge Library' ? 'Your knowledge, organised.' : activeNav === 'Atlas Graph' ? 'See how it connects.' : 'Good to see you.'}</h1>
+              <p className="subtitle">{activeNav === 'Knowledge Library' ? 'Collect technical notes and connect them to your projects.' : activeNav === 'Projects' ? 'Keep every build, idea, and technical detail organised.' : 'Your development world, in one place.'}</p>
             </div>
-            <button className="primary-button" onClick={openCreate}><span>＋</span> New project</button>
+            {activeNav !== 'Knowledge Library' && activeNav !== 'Atlas Graph' && <button className="primary-button" onClick={openCreate}><span>＋</span> New project</button>}
           </section>
 
           <section className="stats-grid" aria-label="Workspace summary">
@@ -148,6 +149,8 @@ function App() {
 
           {activeNav === 'Atlas Graph' ? (
             <AtlasGraph projects={projects} />
+          ) : activeNav === 'Knowledge Library' ? (
+            <KnowledgeLibrary projects={projects} />
           ) : (
           <section className="projects-section">
             <div className="section-heading">
