@@ -75,6 +75,11 @@ test('unavailable storage starts safely without demo data or automatic persisten
   assert.deepEqual(loadInitialWorkspace([sampleProject]), { projects: [], storageAvailable: false })
 })
 
+test('malformed stored workspace is not mistaken for a new installation', () => {
+  useStorage('{broken')
+  assert.deepEqual(loadInitialWorkspace([sampleProject]), { projects: [], storageAvailable: false })
+})
+
 test('storage write failures are reported instead of being silently treated as saved', () => {
   useStorage(null, true)
   assert.equal(saveProjects([sampleProject]), false)
