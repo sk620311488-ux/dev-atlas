@@ -77,9 +77,9 @@ No AI service, cloud backend, graph library, or additional runtime dependency is
 | Check | Status |
 |---|---|
 | Earlier application CI | Passed: 22 tests, TypeScript check, Vite build |
-| Project and note storage regression tests | Added; latest CI pending |
-| Current full test count | 28 expected; latest CI pending |
-| Latest TypeScript / production build | Previously passed; latest source change pending CI |
+| Project and note storage regression tests | Passed in latest CI |
+| Current full test count | 28 passed, 0 failed |
+| Latest TypeScript / production build | Passed |
 | Manual browser workflow testing | Not yet performed |
 | Responsive and keyboard review | Not yet performed |
 | Release / merge to main | Not done |
