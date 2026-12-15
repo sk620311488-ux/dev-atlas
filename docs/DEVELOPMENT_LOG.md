@@ -23,4 +23,5 @@ A short record of meaningful project changes. Keep this factual; do not mark pla
 - Fixed empty-workspace initialisation so restoring an empty project list does not repopulate demo projects.
 - Added Node built-in tests for round-trip restore, malformed JSON, unsupported versions, invalid records, duplicate IDs, and empty workspaces.
 - Updated GitHub Actions to run `npm test` before the TypeScript check and production build.
-- CI for this new module is pending; manual browser testing is still required.
+- Push and pull-request CI runs passed: dependency install, unit tests, type-check, and production build.
+- Manual browser testing is still required.
