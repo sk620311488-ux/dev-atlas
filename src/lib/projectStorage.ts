@@ -37,11 +37,16 @@ export function loadProjects(): Project[] {
   }
 }
 
-export function saveProjects(projects: Project[]): void {
+/**
+ * Saves the workspace and reports whether the browser accepted the write.
+ * A false result means the current session may continue, but data is not safely persisted.
+ */
+export function saveProjects(projects: Project[]): boolean {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(projects))
+    return true
   } catch {
-    // Storage may be disabled or full. The UI remains usable for this session.
+    return false
   }
 }
 
