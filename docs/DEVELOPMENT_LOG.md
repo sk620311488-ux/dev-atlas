@@ -62,3 +62,12 @@ A short record of meaningful project changes. Keep this factual; do not mark pla
 - Added four unit tests for grouping, duplicate handling, empty data, and alphabetical sorting.
 - No new runtime dependencies were introduced.
 - GitHub Actions verification and manual browser testing are pending.
+
+
+## 2026-12-15 — Post-M06 debugging review
+
+- Fixed the Technology Tracker import to explicitly reference the `.mjs` module paired with its `.d.mts` declaration.
+- Corrected the project dashboard technology count to be case-insensitive and ignore blank entries, matching the Technology Tracker's inventory rules.
+- Added specific subtitles for the Atlas Graph and Technology Tracker screens.
+- Adjusted Knowledge Library so previously saved notes remain visible even when the workspace has no projects; adding or re-linking a note still requires selecting a current project.
+- Re-verification through GitHub Actions is pending.
