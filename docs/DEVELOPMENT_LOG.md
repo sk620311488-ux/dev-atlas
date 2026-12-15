@@ -109,3 +109,14 @@ A factual record of meaningful project changes. Planned work is not recorded as 
 - Knowledge Library now skips automatic writes when startup storage is unknown and shows its existing unsaved warning.
 - Added regression tests for inaccessible note storage and malformed note JSON.
 - Expected full test count is now 28; latest GitHub Actions verification is pending.
+
+
+## 2026-12-15 — Project and note storage CI verification
+
+- GitHub Actions run #141 completed successfully on application-code commit `de204f68b9a47eedb4f770103e7c2b563a9869ae`.
+- All 28 Node tests passed; 0 failed.
+- TypeScript checking passed.
+- Vite production build passed.
+- The passing run includes the new project and Knowledge Library startup protections for unavailable or malformed browser storage.
+- GitHub reported non-blocking Node.js runtime deprecation warnings for `actions/checkout@v4` and `actions/setup-node@v4`; the job still succeeded.
+- Manual browser, responsive-layout, and keyboard checks remain pending.
