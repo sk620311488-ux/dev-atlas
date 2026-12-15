@@ -3,7 +3,7 @@
 This file is the persistent handover note for contributors and future development sessions.
 
 **Last updated:** 2026-12-15  
-**Current phase:** 04 — Reliable Local Storage  
+**Current phase:** 05 — Knowledge Library  
 **Current release:** Not released
 
 ## Current state
@@ -24,6 +24,11 @@ This file is the persistent handover note for contributors and future developmen
 - [x] Header displays a warning when workspace persistence fails.
 - [x] Unit tests cover saving, loading, invalid data, empty workspaces, and storage failures.
 - [ ] Confirm the new local-storage tests and production build in GitHub Actions.
+- [x] Knowledge Library navigation and project-linked note editor.
+- [x] Create, edit, delete, and search notes by title/content.
+- [x] Persist notes separately in browser local storage with write-failure feedback.
+- [x] Add six Knowledge Library storage unit tests.
+- [ ] Confirm Knowledge Library tests and production build in GitHub Actions.
 
 ## Project Hub and backup module
 
