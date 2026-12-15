@@ -1,82 +1,83 @@
 # Development Log
 
-A short record of meaningful project changes. Keep this factual; do not mark planned work as completed.
+A factual record of meaningful project changes. Planned work is not recorded as completed.
 
 ## 2026-12-15 — Repository foundation
 
-- Confirmed private repository `sk620311488-ux/dev-atlas`.
-- Confirmed default branch is `main`.
-- Documented product scope, phased roadmap, architecture decisions, contribution workflow, and project status.
+- Confirmed the private repository `sk620311488-ux/dev-atlas` and default branch `main`.
+- Added product scope, roadmap, architecture decisions, contribution guide, and project status.
+- Development work is kept on `feat/web-app-shell`; the foundation branch is not used for direct feature work.
 
-## 2026-12-15 — Project Hub
+## 2026-12-15 — Web application shell and Project Hub
 
-- Extracted project cards and the shared create/edit form into feature components.
-- Added project editing while preserving IDs and refreshing update timestamps.
-- Corrected an unavailable React DOM type package version.
-- GitHub Actions confirmed dependency installation, TypeScript checking, and Vite production build on an earlier Project Hub commit.
+- Added the React, TypeScript, and Vite web application.
+- Added responsive dashboard layout, navigation, project cards, summary counts, and starter examples.
+- Added project create, edit, delete, and search flows.
+- Added browser localStorage persistence.
+- Project editing preserves identity and refreshes the update timestamp.
+- Automated checks passed on an earlier Project Hub commit.
 
 ## 2026-12-15 — Project backup and restore
 
-- Added versioned JSON backup creation and strict restore validation.
-- Added export and import controls to the workspace header.
-- Added a 5 MB import file limit and confirmation before replacing workspace data.
-- Fixed empty-workspace initialisation so restoring an empty project list does not repopulate demo projects.
+- Added versioned JSON backup creation and validated restore.
+- Added export and import controls, a 5 MB import limit, and confirmation before replacing project data.
+- Validates app identity, schema version, export date, project records, statuses, and duplicate IDs.
+- Fixed empty-workspace restore so an intentionally empty project list does not recreate starter examples.
 - Added Node built-in tests for round-trip restore, malformed JSON, unsupported versions, invalid records, duplicate IDs, and empty workspaces.
-- Updated GitHub Actions to run `npm test` before the TypeScript check and production build.
-- Push and pull-request CI runs passed: dependency install, unit tests, type-check, and production build.
-- Manual browser testing is still required.
-
+- Updated GitHub Actions to run unit tests, TypeScript checking, and the Vite production build.
 
 ## 2026-12-15 — Atlas Graph first version
 
-- Added a visual map that connects each project to the technologies listed in its project record.
-- Added project selection to highlight the selected project's technology connections.
-- Reused existing project data; no new backend, AI service, or dependency was introduced.
-- Manual browser verification is still pending.
+- Added an SVG map connecting projects to the technologies listed in their project records.
+- Added project selection to highlight that project's technology connections.
+- Kept the graph read-only and introduced no graph runtime dependency.
+- Manual browser verification remains pending.
 
+## 2026-12-15 — Reliable project storage
 
-## 2026-12-15 — Reliable Local Storage
+- Changed project writes to return an explicit success/failure result.
+- Added a visible header warning when project data cannot be saved.
+- Added automated tests for saving, loading, malformed JSON, invalid records, empty workspaces, and storage errors.
 
-- Changed `saveProjects()` to return a success/failure result instead of silently swallowing storage write errors.
-- Added a visible header warning when browser storage cannot save the workspace.
-- Added six unit tests for successful persistence, loading, malformed JSON, invalid records, empty saved workspaces, and storage failures.
-- GitHub Actions verification is pending for this milestone.
+## 2026-12-15 — Knowledge Library
 
+- Added the KnowledgeNote model and a separate versioned localStorage key.
+- Added create, edit, delete, and title/content search.
+- Linked notes to projects and preserved notes when a linked project is deleted; these notes are labelled as unlinked.
+- Added storage failure feedback and six automated tests.
+- Notes are not yet included in project JSON backups.
 
-## 2026-12-15 — Knowledge Library (M05)
+## 2026-12-15 — Technology Tracker
 
-- Added a KnowledgeNote data model with project association and timestamps.
-- Added a separate versioned localStorage key (dev-atlas.knowledge.v1) for notes.
-- Built the Knowledge Library screen with create, edit, delete, and title/content search.
-- Notes are linked to existing projects; if a project is removed, its note remains and is labelled as unlinked rather than being silently deleted.
-- Added six unit tests for note persistence, validation, malformed data, storage errors, and note creation.
-- Added a visible warning when notes cannot be saved.
-- Initial CI run: all 22 Node tests passed, but the TypeScript build failed because the component import omitted the explicit `.mjs` extension required to resolve the paired `.d.mts` declaration. The import was corrected; a fresh complete CI run is required.\n- Manual browser testing is pending.
+- Added a derived technology inventory based on project technology lists.
+- Grouped technology names case-insensitively and listed the projects using each technology.
+- Added basic category labels, summary counts, and search.
+- Added four automated tests.
+- Fixed TypeScript module resolution by explicitly importing the `.mjs` module paired with its `.d.mts` declaration.
+- Corrected dashboard technology counts to ignore blank values and group case-insensitively.
+- Added specific page subtitles for Atlas Graph and Technology Tracker.
 
+## 2026-12-15 — Previous automated verification
 
-## 2026-12-15 — Technology Tracker (M06)
+- GitHub Actions completed successfully on application commit `9f1c3e3b953108e3af5b9f88494387f005b20d2d`.
+- That run reported 22 passing Node tests and passed TypeScript checking and the Vite production build.
+- A later documentation-only branch-head workflow also completed successfully.
 
-- Added a derived technology inventory based on project technology lists; no second technology database is maintained.
-- Grouped technologies case-insensitively and listed the projects that use each technology.
-- Added simple category labels, search, and workspace summary counts.
-- Added four unit tests for grouping, duplicate handling, empty data, and alphabetical sorting.
-- No new runtime dependencies were introduced.
-- GitHub Actions verification and manual browser testing are pending.
+## 2026-12-15 — Storage startup regression fix
 
+- Found a data-safety edge case: `hasStoredWorkspace()` returned `false` when browser storage threw an error.
+- The app could interpret that error as a new installation, seed demo projects, and attempt to save them.
+- Changed the storage check to a three-state result: `true` (workspace exists), `false` (confirmed no workspace), and `null` (storage cannot be read).
+- Added `loadInitialWorkspace()` so starter projects are used only for a confirmed new installation.
+- When storage is unavailable at startup, the app now starts with an empty in-memory workspace, skips automatic project persistence, and displays the unsaved warning rather than overwriting a potentially existing workspace.
+- Added regression tests for unknown storage state, confirmed empty workspace, confirmed new install, and unavailable storage startup.
+- Latest CI verification for this fix is pending; do not record it as passed until GitHub Actions confirms the result.
 
-## 2026-12-15 — Post-M06 debugging review
+## 2026-12-15 — Documentation alignment
 
-- Fixed the Technology Tracker import to explicitly reference the `.mjs` module paired with its `.d.mts` declaration.
-- Corrected the project dashboard technology count to be case-insensitive and ignore blank entries, matching the Technology Tracker's inventory rules.
-- Added specific subtitles for the Atlas Graph and Technology Tracker screens.
-- Adjusted Knowledge Library so previously saved notes remain visible even when the workspace has no projects; adding or re-linking a note still requires selecting a current project.
-- Follow-up GitHub Actions verification passed on the latest application-code commit; 22 tests, TypeScript, and Vite build succeeded.
-
-
-## 2026-12-15 — M06 verification
-
-- Fixed the TypeScript module-resolution issue in Technology Tracker by importing the JavaScript module with its explicit `.mjs` extension.
-- GitHub Actions for the current branch-head commit `9f1c3e3b953108e3af5b9f88494387f005b20d2d` completed the unit-test and type-check/production-build steps successfully.
-- The full Node test suite reported 22 passed and 0 failed.
-- TypeScript checking and Vite production build passed.
-- Manual browser testing remains outstanding; the project is not yet released or merged to `main`.
+- Rewrote the README to describe the actual implemented prototype, setup commands, current stack, data behaviour, and known limitations.
+- Updated Product Scope to distinguish shipped features from planned work.
+- Rebuilt the Roadmap around the modules that exist in the source tree and made manual verification explicit.
+- Updated Architecture Decisions to record actual choices: localStorage, handwritten CSS, and React/SVG graph rendering.
+- Updated the contribution guide with accurate setup and test commands.
+- Updated the project status and handover notes to reflect the storage fix and pending CI.
