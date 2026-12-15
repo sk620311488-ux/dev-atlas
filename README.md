@@ -76,7 +76,7 @@ GitHub Actions runs the test suite and production build for pushes to `main` and
 - Data is not automatically synced between browsers or devices.
 - Project JSON backup currently includes project records only; Knowledge Library notes are not included yet.
 - Clearing browser data can remove locally stored records. Export project backups regularly.
-- If browser storage cannot be read or the saved workspace data is malformed at startup, DevAtlas avoids loading demo projects and avoids automatically writing over a potentially existing workspace. The app displays an unsaved warning.
+- If browser storage cannot be read or saved project/note data is malformed at startup, DevAtlas avoids loading demo projects and avoids automatically writing over a potentially existing workspace. The affected module displays an unsaved warning.
 - The current stylesheet imports fonts from Google Fonts, so the interface may make a network request to load those fonts.
 
 ## Current limitations
