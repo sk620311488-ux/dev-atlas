@@ -3,10 +3,10 @@
 This is the persistent handover note for future development sessions. Source code and actual check results take priority over plans.
 
 **Last updated:** 2026-12-16  
-**Current phase:** M07 — Timeline automated checks passed; manual verification pending  
+**Current phase:** M08 — Combined backup implementation; branch CI pending  
 **Current release:** Not released  
 **Repository visibility:** Public  
-**Active feature branch:** `feat/timeline`  
+**Active feature branch:** `feat/combined-backup`  
 **Existing draft PR:** [PR #1](https://github.com/sk620311488-ux/dev-atlas/pull/1) tracks the earlier web-app-shell branch; Timeline is being developed separately.
 
 ## Product summary
@@ -16,11 +16,20 @@ DevAtlas is a local-first browser workspace for organising development projects,
 ## Implemented modules
 
 - **Project Hub:** create, edit, delete, search, and view projects.
-- **Project backup:** versioned JSON export and validated restore for project records only.
+- **Workspace backup:** version 2 JSON export and validated restore for projects, notes, and milestones; version 1 project-only imports remain supported.
 - **Atlas Graph:** read-only SVG map derived from project and technology records.
 - **Knowledge Library:** create, edit, delete, and search project-linked notes.
 - **Technology Tracker:** searchable technology inventory derived from project records.
 - **Timeline:** create, edit, delete, search, and chronologically view project milestones. Milestones remain visible as unlinked if their project is deleted.
+
+## Workspace backup and restore
+
+- Version 2 backup contains `projects`, `notes`, and `milestones` with a shared export timestamp.
+- Each collection is validated for record shape, timestamps, size limit, and duplicate IDs before restore.
+- Legacy version 1 backups restore projects only and preserve current notes and milestones.
+- Import confirmation explains which collections will be replaced.
+- Restore attempts to roll back previous localStorage values if a later write fails. Browser storage failures can still limit rollback guarantees.
+- Import size limit remains 5 MB.
 
 ## Timeline data and behaviour
 
@@ -47,29 +56,30 @@ No AI service, cloud backend, graph library, or additional runtime dependency is
 |---|---|
 | Previous branch tests | 28 passed, 0 failed |
 | Previous branch TypeScript / production build | Passed |
-| Timeline automated tests | Passed: 34 tests, 0 failed |
-| Timeline TypeScript / production build | Passed |
+| Timeline automated tests | Passed: 34 tests, 0 failed on M07 application revision |
+| Timeline TypeScript / production build | Passed on M07 application revision |
+| M08 branch tests / TypeScript / build | Pending CI |
 | Manual browser testing | Not yet performed |
 | Responsive and keyboard review | Not yet performed |
 | Release | Not done |
 
-GitHub Actions run #176 passed on Timeline branch head `ce85eed6e8153bfc9810b18c136a9c4d7a47daaa`: 34 tests passed, 0 failed; TypeScript checking and the Vite production build passed. Manual browser testing remains outstanding.
+GitHub Actions run #176 passed on the M07 application-code revision: 34 tests passed, 0 failed; TypeScript checking and the Vite production build passed. M08 changes require their own branch-head CI verification. Manual browser testing remains outstanding.
 
 ## Known limitations
 
 - Project, note, and milestone data are stored locally in the current browser, not synced between devices.
-- Project JSON backup does not include notes or milestones.
+- Combined backup writes all three local collections; rollback is attempted if a write fails.
 - Atlas Graph and Technology Tracker are derived views, not full editors.
 - Manual browser interaction, responsive layout, and keyboard accessibility remain unverified.
 - The stylesheet imports Google Fonts.
 
 ## Next steps
 
-1. Verify the Timeline branch CI: tests, TypeScript, and production build.
+1. Verify M08 branch CI: tests, TypeScript, and production build.
 2. Review any CI failures and fix them.
-3. When a browser is available, test milestone create/edit/delete/search, chronological ordering, project deletion behaviour, responsive layout, and keyboard access.
-4. Plan a combined backup format for projects, notes, and milestones.
-5. Review public repository contents for secrets, personal data, and license correctness before announcing a release.
+3. When a browser is available, test combined export/import, legacy import, empty collections, invalid backups, and storage failure handling.
+4. Test milestone and note workflows, responsive layout, and keyboard access.
+5. Review public repository contents for secrets and personal data before announcing a release.
 
 ## Project rules
 
