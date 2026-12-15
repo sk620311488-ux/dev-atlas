@@ -91,3 +91,12 @@ A factual record of meaningful project changes. Planned work is not recorded as 
 - Vite production build passed.
 - GitHub emitted a non-blocking warning that the current checkout/setup-node action versions use a deprecated Node.js 20 runtime and are being run on Node.js 24. This did not fail the build.
 - Manual browser interaction, responsive layout, and keyboard checks remain pending.
+
+
+## 2026-12-15 — Startup read hardening
+
+- Tightened startup loading to read the localStorage entry once rather than performing a separate existence check followed by a second read.
+- Malformed saved JSON is now treated as an unsafe/unknown startup state, not as a new installation.
+- In either case, the app starts without demo data and skips automatic persistence, protecting potentially recoverable user data from accidental replacement.
+- Added a regression test for malformed stored workspace JSON.
+- This raises the expected automated test count to 26; the latest GitHub Actions run is pending.
