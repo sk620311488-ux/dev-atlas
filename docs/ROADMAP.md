@@ -66,8 +66,8 @@ The roadmap records implementation status, not promises or deadlines. A feature 
 - [x] Distinguish unavailable storage from a confirmed new workspace
 - [x] Avoid demo seeding and automatic writes when startup storage cannot be read
 - [x] Add regression tests for unavailable storage
-- [ ] Verify latest GitHub Actions run
-- [ ] Browser workflow testing
+- [x] Verify latest GitHub Actions run (25 tests, TypeScript check, and Vite production build passed)
+- [ ] Browser workflow testing (pending access to a browser/laptop)
 - [ ] Responsive and keyboard/accessibility review
 - [ ] Review backup/restore recovery path
 
