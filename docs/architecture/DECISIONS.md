@@ -40,7 +40,7 @@ This document records the decisions that explain the current implementation. Pro
 
 **Reasoning:** The first prototype needs simple persistence without a backend or database service.
 
-**Consequence:** Browser data can be cleared or become unavailable. Project records can be exported to JSON; notes are not yet included in that backup. SQLite may be evaluated for a later desktop build.
+**Consequence:** Browser data can be cleared or become unavailable. Project records can be exported to JSON; notes are not yet included in that backup. Both project and note startup loaders treat unreadable or malformed storage as an unsafe state and skip automatic replacement writes. SQLite may be evaluated for a later desktop build.
 
 ## ADR-005 — Render the first Atlas Graph with SVG
 
