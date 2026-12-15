@@ -1,18 +1,29 @@
 import type { NewProject, Project } from '../types/project'
 
 const STORAGE_KEY = 'dev-atlas.projects.v1'
+const VALID_STATUSES = new Set(['In progress', 'Planning', 'Paused'])
 
 function isProject(value: unknown): value is Project {
-  if (typeof value !== 'object' || value === null) return false
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false
   const item = value as Record<string, unknown>
   return (
-    typeof item.id === 'string' &&
-    typeof item.name === 'string' &&
+    typeof item.id === 'string' && item.id.trim().length > 0 &&
+    typeof item.name === 'string' && item.name.trim().length > 0 &&
     typeof item.description === 'string' &&
-    typeof item.status === 'string' &&
+    typeof item.status === 'string' && VALID_STATUSES.has(item.status) &&
     Array.isArray(item.technologies) &&
-    typeof item.updatedAt === 'string'
+    item.technologies.every((technology) => typeof technology === 'string') &&
+    typeof item.updatedAt === 'string' &&
+    Number.isFinite(Date.parse(item.updatedAt))
   )
+}
+
+export function hasStoredWorkspace(): boolean {
+  try {
+    return window.localStorage.getItem(STORAGE_KEY) !== null
+  } catch {
+    return false
+  }
 }
 
 export function loadProjects(): Project[] {
