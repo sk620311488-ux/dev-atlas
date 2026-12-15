@@ -1,98 +1,118 @@
 # DevAtlas — Project Status
 
-This file is the persistent handover note for contributors and future development sessions.
+This is the persistent handover note for future development sessions. Source code and actual check results take priority over plans.
 
 **Last updated:** 2026-12-15  
-**Current phase:** 06 — Technology Tracker (verification in progress)  
+**Current phase:** M06 — Reliability and verification  
 **Current release:** Not released  
+**Repository visibility:** Private  
 **Active branch:** `feat/web-app-shell`  
 **Pull request:** [Draft PR #1](https://github.com/sk620311488-ux/dev-atlas/pull/1)
 
 ## Product summary
 
-DevAtlas is a local-first visual workspace for developers to organise projects, map project-to-technology relationships, keep technical notes, and track development work. It is not an IDE, Git hosting service, cloud provider, or replacement for a full task manager.
+DevAtlas is a local-first browser workspace for organising development projects, viewing project-to-technology connections, keeping technical notes, and tracking technologies. It is not an IDE, Git hosting service, cloud provider, or full task manager.
 
 ## Implemented modules
 
 ### Project Hub
-- Project dashboard with create, edit, delete, and search.
-- Project cards and shared create/edit form.
-- Project data stored in browser localStorage.
-- Project updates preserve the project ID and refresh the update timestamp.
+
+- Dashboard with project cards and summary counts.
+- Create, edit, delete, and search project records.
+- Edit preserves the project ID and refreshes the update timestamp.
+- Project records use browser localStorage.
+- Starter examples are shown only when storage confirms that no workspace exists.
 
 ### Project backup and restore
+
 - Versioned JSON export and validated import.
-- Import limited to 5 MB and asks before replacing the current workspace.
-- Checks app identity, schema version, timestamps, project fields, statuses, and duplicate IDs.
-- Restoring an intentionally empty workspace does not recreate demo projects.
-- Backup contains project records only; it is not cloud sync.
+- Import limited to 5 MB and asks before replacing current project records.
+- Validates app identity, schema version, export timestamp, project fields, statuses, and duplicate IDs.
+- Restoring an intentionally empty workspace does not recreate starter projects.
+- Backup currently contains project records only; Knowledge Library notes are not included.
 
 ### Atlas Graph
-- Derives project and technology nodes from Project Hub data.
+
+- Read-only SVG map derived from project and technology records.
 - Draws project-to-technology connections.
 - Selecting a project highlights its connections.
-- Read-only map; arbitrary manual relationships are not supported.
-- Manual browser testing remains outstanding.
-
-### Reliable local storage
-- Project storage writes return success/failure.
-- The workspace header warns when a project save fails.
-- Automated tests cover save/load, malformed and invalid data, empty workspaces, and storage errors.
-- Browser localStorage is device/browser-specific and can be cleared by the user or browser.
+- Does not support arbitrary architecture nodes, custom edges, or saved graph layouts.
 
 ### Knowledge Library
+
 - Create, edit, delete, and search technical notes.
-- Notes can be linked to a project and are stored separately from project records.
-- Notes remain if their linked project is deleted; the UI labels them as unlinked.
-- Storage failure warning and six automated storage tests are implemented.
-- Manual browser testing remains outstanding.
+- Notes can be linked to projects and are stored separately from project records.
+- Notes remain if a linked project is deleted and are labelled as unlinked.
+- Includes a local storage failure warning.
 
 ### Technology Tracker
-- Derives a unique technology inventory from each project's technology list; it does not maintain a duplicate database.
-- Groups technology names case-insensitively and lists the projects that use each one.
+
+- Derives a unique inventory from project technology lists.
+- Groups names case-insensitively and lists the projects using each technology.
 - Includes basic category labels, summary counts, and search.
-- Four unit tests cover grouping, duplicates, empty input, and sorting.
-- The TypeScript import-resolution issue was fixed by explicitly importing the `.mjs` module; the current branch-head CI job has passed tests, type-checking, and the Vite production build.
+
+### Storage reliability
+
+- Project storage writes return success/failure.
+- Startup distinguishes a confirmed new workspace from unavailable browser storage.
+- If storage cannot be read, DevAtlas starts without demo records, does not automatically write a replacement workspace, and displays an unsaved warning.
+- This prevents a storage access error from being mistaken for a brand-new installation and accidentally seeding demo data over a potentially existing workspace.
+
+## Technology
+
+- React 19
+- TypeScript
+- Vite
+- Handwritten CSS
+- Browser localStorage
+- React-rendered SVG for Atlas Graph
+- Node.js built-in test runner
+- GitHub Actions for automated tests, TypeScript checking, and production build
+
+No AI service, cloud backend, graph library, or additional runtime dependency is required.
 
 ## Verification status
 
-| Check | Current status |
+| Check | Status |
 |---|---|
-| Earlier Project Hub / backup CI | Passed on earlier commits |
-| Knowledge Library automated tests | Passed |
-| Technology inventory unit tests | Passed |
-| Full Node test suite | 22 passed, 0 failed |
-| TypeScript production build | Passed on latest application-code commit `9f1c3e3`; subsequent commits only updated documentation |
-| Vite production bundle | Passed on latest application-code commit `9f1c3e3`; subsequent commits only updated documentation |
-| Manual browser testing | Pending for all modules |
+| Earlier application CI | Passed: 22 tests, TypeScript check, Vite build |
+| Storage-startup regression tests | Added; latest CI pending |
+| Current full test count | Expected 25; confirm from latest CI |
+| Latest TypeScript / production build | Pending latest CI |
+| Manual browser workflow testing | Not yet performed |
+| Responsive and keyboard review | Not yet performed |
 | Release / merge to main | Not done |
 
-The latest application-code commit `9f1c3e3` passed the complete GitHub Actions job. Later commits only changed project documentation; their workflow run is queued. Manual browser testing is still required before calling the MVP fully verified.
+Do not describe the prototype as fully verified or released until the latest CI passes and manual browser testing has been completed.
 
-## Known limitations and risks
+## Known limitations
 
 - Project and note data are stored in browser localStorage, not synced between devices.
+- Browser data can be cleared or storage can become unavailable.
 - Project backups are manual and currently do not include Knowledge Library notes.
-- Browser storage can fail or be cleared; users should export project backups.
-- Knowledge notes remain after their project is deleted and are labelled unlinked.
-- Atlas Graph and Technology Tracker are derived views, not editors of graph relationships or technology metadata.
-- Manual browser interaction and responsive-layout checks have not yet been completed.
+- Atlas Graph and Technology Tracker are derived views, not full editors.
+- Timeline is planned but not implemented.
+- The stylesheet imports Google Fonts, which may require a network request.
+- Manual browser interaction, responsive layout, and keyboard accessibility still need review.
 
 ## Next steps
 
-1. Manually test create/edit/delete/search, backup/restore, note persistence (including the no-project state), graph selection, and Technology Tracker in a browser.
-2. Review responsive layouts and keyboard/accessibility behaviour.
-3. Only after manual verification, consider the next MVP module (Timeline).
+1. Confirm latest GitHub Actions run passes the new storage regression tests, TypeScript check, and production build.
+2. Review any CI failures and fix them before adding features.
+3. When a browser is available, test Project Hub, backup/restore, Knowledge Library, Atlas Graph, Technology Tracker, responsive layout, and keyboard interaction.
+4. Consider a combined backup for projects and notes.
+5. Only after verification, decide whether to implement Timeline.
+6. Before making the repository public, choose and add an explicit open-source license if reuse and redistribution are intended; review repository contents for secrets and personal data.
 
-## Important project rules
+## Project rules
 
-1. Keep work on `feat/web-app-shell`; do not push directly to `main`.
-2. Keep modules small and easy to understand.
-3. No AI dependency, paid API, account system, or cloud backend in the MVP.
-4. Do not add dependencies without a clear need.
-5. Do not mark a feature complete until code, automated checks, and relevant manual checks have been verified.
-6. Update this file after each meaningful milestone or verification change.
+1. Continue on `feat/web-app-shell`; do not push directly to `main`.
+2. Keep modules small and understandable.
+3. No AI dependency, paid API, account system, or cloud backend in the current prototype.
+4. Avoid dependencies without a clear need.
+5. Distinguish automated CI verification from manual browser verification.
+6. Update this status and the development log after meaningful changes.
 
 ## Handover
 
-Read `README.md`, this file, `docs/PRODUCT_SCOPE.md`, `docs/ROADMAP.md`, and `docs/architecture/DECISIONS.md`. Then inspect the current branch and actual source tree. Documentation describes intent; source code and test results determine what is implemented and verified.
+Read `README.md`, this file, `docs/PRODUCT_SCOPE.md`, `docs/ROADMAP.md`, and `docs/architecture/DECISIONS.md`. Then inspect the current branch and source tree. Documentation describes intent; actual code and check results determine what is implemented and verified.
