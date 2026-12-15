@@ -8,49 +8,62 @@ This file is the persistent handover note for contributors and future developmen
 
 ## Current state
 
-- [x] Private GitHub repository created.
-- [x] Product concept, scope, roadmap, and architecture documented.
-- [x] Web application source scaffold committed to `feat/web-app-shell`.
-- [x] Initial dashboard UI and project CRUD prototype added.
-- [x] Browser local-storage adapter added.
-- [x] Local setup documentation added.
-- [x] Project card and create/edit form extracted into feature components.
-- [x] Project edit flow implemented in source.
-- [x] Corrected the unavailable `@types/react-dom` version in package.json.
-- [x] Dependency installation verified by GitHub Actions.
-- [x] TypeScript check verified by GitHub Actions.
-- [x] Production build verified by GitHub Actions.
-- [x] Latest workflow's install and build steps passed.
-- [ ] Browser behaviour checked manually.
+- [x] Private GitHub repository and product foundation documentation.
+- [x] React + TypeScript + Vite web application shell.
+- [x] Project dashboard with create, edit, delete, and search.
+- [x] Browser local-storage persistence.
+- [x] Reusable project card and create/edit form components.
+- [x] JSON project backup export.
+- [x] JSON backup import with confirmation and validation.
+- [x] Backup schema versioning and duplicate-ID checks.
+- [x] Unit tests for backup/restore validation.
+- [x] GitHub Actions configured to run unit tests and production build.
+- [ ] Latest CI run for the backup module confirmed passing.
+- [ ] Manual browser testing of export/import and Project Hub.
 
-## Current milestone — M02 Project Hub
+## Project Hub and backup module
 
-Implemented and CI-verified:
+Implemented in source:
 - Project cards live in `src/features/projects/ProjectCard.tsx`.
-- Create and edit share one form in `src/features/projects/ProjectFormModal.tsx`.
-- App state handles creating, editing, and deleting projects.
-- Editing preserves the project ID and refreshes `updatedAt`.
-- Project action buttons have matching layout styles.
-- Corrected `@types/react-dom` to a published compatible version.
-- GitHub Actions successfully completed dependency installation, TypeScript checking, and the Vite production build for the latest source commit.
+- Create/edit form lives in `src/features/projects/ProjectFormModal.tsx`.
+- Backup controls live in `src/features/projects/ProjectBackupControls.tsx`.
+- Backup format and validation live in `src/lib/projectBackup.mjs`.
+- TypeScript declarations live in `src/lib/projectBackup.d.mts`.
+- Unit tests live in `tests/projectBackup.test.mjs`.
+- The app preserves an intentionally empty workspace rather than recreating starter demo projects after an empty restore.
 
-Manual verification still required:
-- Create a project and confirm it appears.
-- Edit its name/details and confirm the changes appear.
-- Reload the page and confirm local persistence.
-- Search for a project.
-- Delete a project and confirm it disappears.
+Backup behaviour:
+- Export downloads a JSON file named with the current date.
+- Import accepts JSON files up to 5 MB.
+- Restore checks app identity, schema version, date, project fields, status values, and duplicate IDs.
+- Restore asks for confirmation and replaces the current browser workspace.
+- The backup file contains project data only; it does not sync or upload anything.
 
-## Known limitation
+## Verification
 
-Project data is stored in this browser's local storage. It is not synced across devices and is not a backup. Clearing browser data may remove it.
+Previously confirmed on the earlier Project Hub commit:
+- GitHub Actions dependency installation passed.
+- TypeScript check passed.
+- Vite production build passed.
+
+Current backup-module verification:
+- A Node built-in test suite has been added.
+- CI workflow now runs `npm test` and `npm run build`.
+- The latest workflow run has not yet been observed. Do not mark tests or build as CI-verified until the run completes successfully.
+- Manual browser testing is still outstanding.
+
+## Known limitations
+
+- Project data remains in browser local storage unless the user exports a backup.
+- Backups are manual files; there is no automatic cloud sync.
+- Import replaces the current workspace after confirmation; it does not merge projects.
 
 ## Next steps
 
-1. Manually test the complete Project Hub flow in a browser.
-2. Add unit tests for project data validation and storage.
-3. Add export/backup before expanding stored data.
-4. Test storage failure handling.
+1. Confirm latest CI tests and production build pass.
+2. Manually test export, import, invalid backup handling, and an empty workspace restore.
+3. Add local-storage tests and visible storage-write failure feedback.
+4. Continue to the Atlas Graph only after Project Hub is manually checked.
 
 ## Important project rules
 
