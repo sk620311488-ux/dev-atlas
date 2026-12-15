@@ -63,7 +63,7 @@ DevAtlas is a local-first visual workspace for developers to organise projects, 
 | Technology inventory unit tests | Passed |
 | Full Node test suite | 22 passed, 0 failed |
 | TypeScript production build | Passed on latest application-code commit `9f1c3e3`; subsequent commits only updated documentation |
-| Vite production bundle | Passed on current branch-head CI job |
+| Vite production bundle | Passed on latest application-code commit `9f1c3e3`; subsequent commits only updated documentation |
 | Manual browser testing | Pending for all modules |
 | Release / merge to main | Not done |
 
