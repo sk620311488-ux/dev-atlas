@@ -3,7 +3,7 @@
 This file is the persistent handover note for contributors and future development sessions.
 
 **Last updated:** 2026-12-15  
-**Current phase:** 01 — Web application shell  
+**Current phase:** 02 — Project Hub  
 **Current release:** Not released
 
 ## Current state
@@ -14,35 +14,41 @@ This file is the persistent handover note for contributors and future developmen
 - [x] Initial dashboard UI and project CRUD prototype added.
 - [x] Browser local-storage adapter added.
 - [x] Local setup documentation added.
-- [ ] Dependency installation verified.
+- [x] Project card and create/edit form extracted into feature components.
+- [x] Project edit flow implemented in source.
+- [x] Corrected the unavailable `@types/react-dom` version in package.json.
+- [ ] Dependency installation verified by CI.
 - [ ] TypeScript check verified.
 - [ ] Production build verified.
-- [ ] Automated GitHub Actions build check verified.
+- [ ] Browser behaviour checked manually.
+- [ ] Automated GitHub Actions build check passing.
 
-## Current milestone — M01 Web application shell
-
-Goal: create a small React + TypeScript + Vite app with a useful project dashboard.
+## Current milestone — M02 Project Hub
 
 Implemented in source:
-- React app entry point and Vite config.
-- Dashboard layout and responsive styles.
-- Project list, search, create modal, and delete confirmation.
-- Browser local-storage persistence.
-- Example starter projects shown only when no saved projects exist.
+- Project cards now live in `src/features/projects/ProjectCard.tsx`.
+- Create and edit share one form in `src/features/projects/ProjectFormModal.tsx`.
+- App state handles creating, editing, and deleting projects.
+- Editing preserves the project ID and refreshes `updatedAt`.
+- Package version for `@types/react-dom` corrected from the unavailable 19.3.2 range to the published 19.3.0 range.
 
 Verification still required:
-- Install dependencies on a machine with a supported Node.js version.
-- Run `npm run typecheck`.
-- Run `npm run build`.
-- Test project creation, reload persistence, search, and delete in a browser.
+- Latest GitHub Actions run after the dependency correction.
+- `npm run typecheck` and `npm run build`.
+- Browser checks for create, edit, reload persistence, search, and delete.
 
-## Next milestone — M02 Project Hub
+## Known CI issue and diagnosis
 
-- Separate project card and modal components into the projects feature.
-- Add edit project flow.
-- Add safe handling for local-storage write failures.
-- Add unit tests for project operations and storage.
-- Add export/backup before expanding stored data.
+The earlier run reached `npm install` and failed with:
+`No matching version found for @types/react-dom@^19.3.2`.
+The package version was corrected. This is a source-level fix only until a new CI run confirms installation and build.
+
+## Next steps
+
+1. Confirm CI passes with the corrected dependency.
+2. Add unit tests for project data validation and storage.
+3. Add export/backup before expanding stored data.
+4. Test storage failure handling and the complete Project Hub flow.
 
 ## Important project rules
 
