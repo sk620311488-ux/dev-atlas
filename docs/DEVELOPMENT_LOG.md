@@ -33,3 +33,11 @@ A short record of meaningful project changes. Keep this factual; do not mark pla
 - Added project selection to highlight the selected project's technology connections.
 - Reused existing project data; no new backend, AI service, or dependency was introduced.
 - Manual browser verification is still pending.
+
+
+## 2026-12-15 — Reliable Local Storage
+
+- Changed `saveProjects()` to return a success/failure result instead of silently swallowing storage write errors.
+- Added a visible header warning when browser storage cannot save the workspace.
+- Added six unit tests for successful persistence, loading, malformed JSON, invalid records, empty saved workspaces, and storage failures.
+- GitHub Actions verification is pending for this milestone.
