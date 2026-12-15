@@ -12,7 +12,7 @@ DevAtlas is a local-first workspace for organising development projects, explori
 | Module | Current capabilities |
 |---|---|
 | Project Hub | Create, edit, delete, search, and view projects |
-| Project backup | Export project records to versioned JSON and restore after validation |
+| Workspace backup | Export and restore projects, Knowledge Library notes, and Timeline milestones in one versioned JSON file |
 | Atlas Graph | Visualise project-to-technology links and highlight selected connections |
 | Knowledge Library | Create, edit, delete, and search project-linked technical notes |
 | Technology Tracker | Derive a searchable, categorised technology inventory |
@@ -61,7 +61,7 @@ GitHub Actions runs the test suite and production build for pushes to `main` and
 
 - Project, note, and milestone records are stored in the current browser's local storage.
 - Data is not automatically synced between browsers or devices.
-- Project JSON backup currently includes project records only; Knowledge Library notes and Timeline milestones are not included yet.
+- Version 2 workspace backups include projects, notes, and milestones. Older version 1 project-only backups remain importable and leave current notes and milestones unchanged.
 - Clearing browser data can remove locally stored records. Export project backups regularly.
 - If storage is unavailable or saved data is malformed at startup, the relevant module avoids automatic replacement writes and displays a warning.
 - The stylesheet imports fonts from Google Fonts, so the interface may make a network request to load those fonts.
@@ -70,7 +70,7 @@ GitHub Actions runs the test suite and production build for pushes to `main` and
 
 - Manual browser, responsive-layout, and keyboard testing is still required.
 - Atlas Graph is derived and read-only; custom architecture nodes and relationships are not supported.
-- Combined backup for projects, notes, and milestones is not implemented.
+- Backup restore uses browser localStorage; rollback is best-effort if the browser rejects a storage write.
 - Desktop packaging, SQLite persistence, cloud sync, accounts, collaboration, and AI features are not implemented.
 
 ## Documentation
