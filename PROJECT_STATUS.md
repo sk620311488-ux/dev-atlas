@@ -55,7 +55,7 @@ DevAtlas is a local-first browser workspace for organising development projects,
 
 - Project storage writes return success/failure.
 - Startup distinguishes a confirmed new workspace from unavailable browser storage.
-- If storage cannot be read, DevAtlas starts without demo records, does not automatically write a replacement workspace, and displays an unsaved warning.
+- If storage cannot be read or saved workspace JSON is malformed, DevAtlas starts without demo records, does not automatically write a replacement workspace, and displays an unsaved warning. Startup reads the workspace once to avoid a gap between checking existence and loading its contents.
 - This prevents a storage access error from being mistaken for a brand-new installation and accidentally seeding demo data over a potentially existing workspace.
 
 ## Technology
@@ -76,14 +76,14 @@ No AI service, cloud backend, graph library, or additional runtime dependency is
 | Check | Status |
 |---|---|
 | Earlier application CI | Passed: 22 tests, TypeScript check, Vite build |
-| Storage-startup regression tests | Passed in latest CI |
-| Current full test count | 25 passed, 0 failed |
-| Latest TypeScript / production build | Passed |
+| Storage-startup regression tests | 4 new regression cases added; latest CI pending |
+| Current full test count | 26 expected; latest CI pending |
+| Latest TypeScript / production build | Previously passed; latest source change pending CI |
 | Manual browser workflow testing | Not yet performed |
 | Responsive and keyboard review | Not yet performed |
 | Release / merge to main | Not done |
 
-Latest branch-head GitHub Actions run #122 completed successfully: 25 tests passed, TypeScript checking passed, and the Vite production build passed. A non-blocking Node.js action-runtime deprecation warning was reported by GitHub. Manual browser testing is still required before calling the prototype fully verified.
+GitHub Actions run #122 passed on the previous code revision with 25 tests, TypeScript checking, and the Vite production build. A follow-up startup hardening change now reads storage once and adds a malformed-data regression test; the latest CI result is pending. Manual browser testing is still required before calling the prototype fully verified.
 
 ## Known limitations
 
