@@ -18,11 +18,15 @@ function isProject(value: unknown): value is Project {
   )
 }
 
-export function hasStoredWorkspace(): boolean {
+/**
+ * Returns true when a workspace exists, false when none exists, and null
+ * when browser storage cannot be read. Unknown must never be treated as new.
+ */
+export function hasStoredWorkspace(): boolean | null {
   try {
     return window.localStorage.getItem(STORAGE_KEY) !== null
   } catch {
-    return false
+    return null
   }
 }
 
@@ -35,6 +39,27 @@ export function loadProjects(): Project[] {
   } catch {
     return []
   }
+}
+
+/**
+ * Chooses startup data without replacing a possibly inaccessible workspace
+ * with demo content. Starter projects are used only for a confirmed new install.
+ */
+export function loadInitialWorkspace(starterProjects: Project[]): {
+  projects: Project[]
+  storageAvailable: boolean
+} {
+  const workspaceExists = hasStoredWorkspace()
+
+  if (workspaceExists === null) {
+    return { projects: [], storageAvailable: false }
+  }
+
+  if (!workspaceExists) {
+    return { projects: starterProjects, storageAvailable: true }
+  }
+
+  return { projects: loadProjects(), storageAvailable: true }
 }
 
 /**
