@@ -2,105 +2,113 @@
 
 ## 1. Product statement
 
-DevAtlas is a local-first visual workspace for developers to organise projects, map technical architecture, collect project knowledge, and understand how the parts of their development work relate to one another.
+DevAtlas is a local-first workspace for developers to organise projects, understand the technologies used by each project, and keep related technical notes in one place.
 
-It is not intended to replace an IDE, Git hosting platform, task manager, or cloud provider.
+It is not an IDE, Git hosting platform, cloud provider, or replacement for a full task manager.
 
 ## 2. Intended users
 
 - Students learning software development.
 - Indie developers managing multiple projects.
 - Freelancers working across client projects.
-- Developers who want a visual overview of their systems.
+- Developers who want a compact overview of their projects and technology choices.
 
-## 3. Main user problem
+## 3. Problem to solve
 
-A developer's working context is scattered across source-code repositories and local folders, frameworks and services, APIs and databases, architecture diagrams, notes, and project milestones. DevAtlas should make it easier to keep a useful map of this information.
+Development context is spread across repositories, project folders, technology lists, and personal notes. DevAtlas aims to provide one understandable workspace that connects these pieces without requiring an AI service or hosted backend.
 
-## 4. Core experience
+## 4. Current implemented experience
 
-A user opens DevAtlas and sees their projects. They can open a project, record its components and technologies, connect related components on a graph, attach useful notes, and review project milestones.
+The current web prototype includes:
 
-The first version should make this flow reliable before adding advanced automation.
+- **Project Hub:** create, edit, delete, search, and view project records.
+- **Project backup:** export and validated restore of project records using versioned JSON.
+- **Atlas Graph:** a read-only SVG view connecting projects to the technologies listed in their records.
+- **Knowledge Library:** create, edit, delete, and search technical notes linked to projects.
+- **Technology Tracker:** derive a searchable inventory of technologies and show which projects use them.
+- **Local storage feedback:** show when project persistence fails or browser storage is unavailable.
 
-## 5. MVP modules
+The graph currently maps project-to-technology relationships. It does not yet support arbitrary architecture nodes, custom edges, or saved graph layouts.
 
-### 5.1 Project Hub — first priority
+## 5. MVP requirements and boundaries
 
-User stories:
-- Create a project with a name and description.
-- View all projects.
-- Edit project details.
-- Archive or remove a project after confirmation.
-- Open a project workspace.
+### 5.1 Project Hub
 
-Acceptance criteria:
-- Empty state explains how to create the first project.
-- Form fields are validated.
-- Project data survives an app restart once persistence is implemented.
-- Destructive actions require confirmation.
+- Create a project with a name, description, status, and technology list.
+- View, search, edit, and delete projects.
+- Preserve project identity when editing.
+- Confirm before deleting.
+- Store project records in browser local storage.
+- Show a visible warning when persistence fails.
+- Treat unreadable or malformed saved data as unknown, not as a new workspace.
+- Use starter examples only when storage confirms that this is a new workspace.
 
-### 5.2 Atlas Graph — second priority
+### 5.2 Project backup and restore
 
-User stories:
-- Add a component/node to a project.
-- Give a node a type and description.
-- Connect two nodes with a labelled relationship.
-- Move nodes around and save the layout.
-- Reopen the project and see the saved graph.
+- Export project records as versioned JSON.
+- Validate app identity, schema version, timestamps, project fields, and duplicate IDs before restore.
+- Limit imports to 5 MB.
+- Ask before replacing the current project list.
+- Preserve an intentionally empty restored workspace.
+- Future improvement: include Knowledge Library notes in a combined backup.
 
-Initial node types: Application, Frontend, Backend, Database, API, External service, Library/package, Infrastructure.
+### 5.3 Atlas Graph
 
-Initial relationship types: Calls, Reads from, Writes to, Depends on, Hosted on, Connects to.
+- Derive project and technology nodes from Project Hub data.
+- Draw connections from each project to its listed technologies.
+- Allow a project to be selected to highlight its connections.
+- Keep the first version read-only and avoid introducing a graph dependency.
 
-Keep the first graph editor basic. Advanced automatic repository analysis is out of scope.
+Future scope may include user-defined architecture components and relationships, but that is not part of the current implementation.
 
-### 5.3 Knowledge Library
+### 5.4 Knowledge Library
 
-- Create project-linked notes.
-- Attach notes to graph components.
-- Search notes by title and content.
-- Support Markdown basics later.
+- Create, edit, delete, and search notes by title and content.
+- Link notes to existing projects.
+- Keep notes if a linked project is deleted and label them as unlinked.
+- Store notes separately from project records.
+- Show a warning when note persistence fails.
+- Treat unreadable or malformed saved notes as an unsafe startup state and skip automatic writes.
 
-### 5.4 Technology Tracker
+### 5.5 Technology Tracker
 
-- Record technologies used by a project.
-- Store category and optional version.
-- Avoid trying to detect everything automatically in the MVP.
+- Derive a unique technology inventory from project technology lists.
+- Group names case-insensitively.
+- Show the projects using each technology.
+- Provide basic category labels and search.
+- Avoid maintaining a duplicate technology database.
 
-### 5.5 Timeline
+### 5.6 Timeline — planned
 
 - Record milestones with a title, date, and description.
-- Show milestones in chronological order.
-- Automatic Git history import is out of scope for the first version.
+- Show milestones chronologically.
+- Do not begin implementation until the existing modules have been reviewed and tested.
 
-## 6. Explicitly out of scope for the first release
+## 6. Explicitly out of scope for the first web prototype
 
 - AI assistant or AI-generated architecture.
 - Team collaboration and real-time multiplayer.
-- Complex account system.
-- Cloud sync and hosted backend.
+- Account system.
+- Cloud sync or hosted backend.
 - Billing, subscriptions, or advertisements.
 - Automatic full-codebase indexing.
 - Full API client comparable to Postman.
-- Environment variable/secret management.
+- Environment-variable or secret management.
 - Plugin marketplace.
 - Mobile application.
 
-These may be reconsidered after the core product is usable.
+Desktop packaging and SQLite are later evaluation items, not current MVP requirements.
 
 ## 7. Non-functional requirements
 
 - Clear, beginner-friendly interface.
-- Avoid unnecessary network requests.
-- No secrets stored in source control.
-- Data should be exportable before any database migration.
-- Keyboard and accessibility basics should be considered from the start.
-- Errors should explain what the user can do next.
-- Keep dependencies limited and maintainable.
+- Keep dependencies limited.
+- Avoid silently overwriting user data when storage is unavailable.
+- Keep data exportable.
+- Explain errors in a way that helps users recover.
+- Consider keyboard access and responsive layouts.
+- Never commit secrets, tokens, or personal data.
 
-## 8. Success criteria for the first MVP
+## 8. Definition of a verified release
 
-A new user can launch DevAtlas, create a project, add architecture components, connect them on a graph, attach a note, and close/reopen the app without losing saved work.
-
-The MVP is not complete until this full flow has been tested.
+A release requires more than a successful build. The complete project workflow must be checked in a browser, including create/edit/delete/search, backup/restore, note persistence, graph selection, technology search, responsive layouts, and keyboard interactions. Known limitations must be documented before release.
