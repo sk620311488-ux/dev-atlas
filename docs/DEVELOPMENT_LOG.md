@@ -16,4 +16,5 @@ A short record of meaningful project changes. Keep this factual; do not mark pla
 - Added a reusable create/edit form in `src/features/projects/ProjectFormModal.tsx`.
 - Updated the app to support editing existing projects while preserving their IDs and refreshing their update timestamps.
 - Added styling for the project action buttons.
-- CI has not yet confirmed the dependency correction or the new module. Do not treat the build as verified.
+- GitHub Actions confirmed dependency installation, TypeScript checking, and the Vite production build succeeded for the latest source commit.
+- Manual browser testing remains outstanding.
