@@ -3,7 +3,7 @@ import type { Milestone, NewMilestone } from '../types/milestone'
 const STORAGE_KEY = 'dev-atlas.milestones.v1'
 
 function isValidDateOnly(value: string): boolean {
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false
+  if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(value)) return false
   const parsed = new Date(`${value}T00:00:00.000Z`)
   return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value
 }
@@ -16,7 +16,7 @@ function isMilestone(value: unknown): value is Milestone {
     typeof item.projectId === 'string' && item.projectId.trim().length > 0 &&
     typeof item.title === 'string' && item.title.trim().length > 0 &&
     typeof item.description === 'string' &&
-    typeof item.targetDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.targetDate) &&
+    typeof item.targetDate === 'string' && isValidDateOnly(item.targetDate) &&
     typeof item.createdAt === 'string' && Number.isFinite(Date.parse(item.createdAt)) &&
     typeof item.updatedAt === 'string' && Number.isFinite(Date.parse(item.updatedAt))
   )
