@@ -57,7 +57,7 @@ export function KnowledgeLibrary({ projects }: KnowledgeLibraryProps) {
   function startEditing(note: KnowledgeNote) {
     setTitle(note.title)
     setContent(note.content)
-    setProjectId(note.projectId)
+    setProjectId(projects.some((project) => project.id === note.projectId) ? note.projectId : '')
     setEditingId(note.id)
     setMessage('')
   }
@@ -79,17 +79,18 @@ export function KnowledgeLibrary({ projects }: KnowledgeLibraryProps) {
       {message && <div className="notice" role="status"><span>{message}</span><button onClick={() => setMessage('')} aria-label="Dismiss message">×</button></div>}
       {!storageSaved && <div className="knowledge-warning" role="alert">Notes could not be saved in this browser. Export or copy important content before leaving this page.</div>}
 
-      {projects.length === 0 ? (
-        <div className="empty-state"><div className="empty-icon">▤</div><h3>Create a project first</h3><p>Knowledge notes are attached to a project. Add a project to start your library.</p></div>
-      ) : (
-        <div className="knowledge-layout">
+      <div className="knowledge-layout">
+          {projects.length === 0 ? (
+            <div className="empty-state"><div className="empty-icon">▤</div><h3>Create a project to add notes</h3><p>Your saved notes remain available below, even when no projects currently exist.</p></div>
+          ) : (
           <form className="knowledge-editor" onSubmit={handleSubmit}>
             <div className="knowledge-editor-title">{editingId ? 'Edit note' : 'New note'}</div>
             <label className="field-label">Note title<input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. How Supabase RLS works" maxLength={100} required /></label>
-            <label className="field-label">Related project<select value={projectId} onChange={(event) => setProjectId(event.target.value)} required>{projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label>
+            <label className="field-label">Related project<select value={projectId} onChange={(event) => setProjectId(event.target.value)} required><option value="">Choose a project</option>{projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label>
             <label className="field-label">Your notes<textarea value={content} onChange={(event) => setContent(event.target.value)} placeholder="Write an explanation, commands, links, or things you want to remember..." rows={8} maxLength={12000} required /></label>
             <div className="knowledge-editor-footer"><small>{content.length}/12,000 characters</small><div><button type="button" className="secondary-button" onClick={resetForm}>Clear</button><button type="submit" className="primary-button">{editingId ? 'Save changes' : 'Add note'}</button></div></div>
           </form>
+          )}
 
           <div className="knowledge-list-panel">
             <div className="knowledge-search"><span>⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search note titles and content..." aria-label="Search notes" /></div>
@@ -111,7 +112,6 @@ export function KnowledgeLibrary({ projects }: KnowledgeLibraryProps) {
             )}
           </div>
         </div>
-      )}
     </section>
   )
 }
