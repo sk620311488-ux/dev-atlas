@@ -84,7 +84,7 @@ No AI service, cloud backend, graph library, or additional runtime dependency is
 | Responsive and keyboard review | Not yet performed |
 | Release / merge to main | Not done |
 
-GitHub Actions run #122 passed on the previous code revision with 25 tests, TypeScript checking, and the Vite production build. Follow-up hardening now protects both project and note storage from unreadable or malformed startup data; the latest CI result is pending. Manual browser testing is still required before calling the prototype fully verified.
+GitHub Actions run #141 passed on the final application-code revision: 28 tests, TypeScript checking, and the Vite production build all succeeded. Subsequent commits updated documentation only; branch-head workflow run #154 also completed successfully. GitHub reported non-blocking Node.js action-runtime deprecation warnings. Manual browser testing is still required before calling the prototype fully verified.
 
 ## Known limitations
 
