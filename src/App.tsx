@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { ProjectCard } from './features/projects/ProjectCard'
 import { ProjectFormModal } from './features/projects/ProjectFormModal'
 import { ProjectBackupControls } from './features/projects/ProjectBackupControls'
+import { AtlasGraph } from './features/graph/AtlasGraph'
 import { createProject, hasStoredWorkspace, loadProjects, saveProjects } from './lib/projectStorage'
 import type { NewProject, Project } from './types/project'
 
@@ -102,8 +103,8 @@ function App() {
           <button className={activeNav === 'Projects' ? 'nav-item active' : 'nav-item'} onClick={() => setActiveNav('Projects')}>
             <span className="nav-icon">▦</span> Projects <span className="nav-count">{projects.length}</span>
           </button>
-          <button className="nav-item muted" onClick={() => setNotice('Atlas Graph is planned for a later milestone.')}>
-            <span className="nav-icon">◇</span> Atlas Graph <span className="soon">SOON</span>
+          <button className={activeNav === 'Atlas Graph' ? 'nav-item active' : 'nav-item'} onClick={() => setActiveNav('Atlas Graph')}>
+            <span className="nav-icon">◇</span> Atlas Graph
           </button>
           <button className="nav-item muted" onClick={() => setNotice('Knowledge Library is planned for a later milestone.')}>
             <span className="nav-icon">▤</span> Knowledge Library <span className="soon">SOON</span>
@@ -144,6 +145,9 @@ function App() {
             <article className="stat-card"><div className="stat-top"><span>Technologies</span><span className="stat-symbol purple">⌘</span></div><strong>{new Set(projects.flatMap((project) => project.technologies)).size.toString().padStart(2, '0')}</strong><small>Unique tools and frameworks</small></article>
           </section>
 
+          {activeNav === 'Atlas Graph' ? (
+            <AtlasGraph projects={projects} />
+          ) : (
           <section className="projects-section">
             <div className="section-heading">
               <div><h2>Recent projects</h2><p>Your latest work, all together.</p></div>
@@ -168,6 +172,7 @@ function App() {
               </div>
             )}
           </section>
+          )}
 
           <footer className="page-footer"><span>DEVATLAS — BUILT FOR THE WAY YOU BUILD.</span><span>LOCAL-FIRST <b>·</b> NO AI DEPENDENCY</span></footer>
         </div>
