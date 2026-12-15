@@ -4,6 +4,7 @@ import { ProjectFormModal } from './features/projects/ProjectFormModal'
 import { ProjectBackupControls } from './features/projects/ProjectBackupControls'
 import { AtlasGraph } from './features/graph/AtlasGraph'
 import { KnowledgeLibrary } from './features/knowledge/KnowledgeLibrary'
+import { TechnologyTracker } from './features/technologies/TechnologyTracker'
 import { createProject, hasStoredWorkspace, loadProjects, saveProjects } from './lib/projectStorage'
 import type { NewProject, Project } from './types/project'
 
@@ -111,6 +112,9 @@ function App() {
           <button className={activeNav === 'Knowledge Library' ? 'nav-item active' : 'nav-item'} onClick={() => setActiveNav('Knowledge Library')}>
             <span className="nav-icon">▤</span> Knowledge Library
           </button>
+          <button className={activeNav === 'Technology Tracker' ? 'nav-item active' : 'nav-item'} onClick={() => setActiveNav('Technology Tracker')}>
+            <span className="nav-icon">⌘</span> Technology Tracker
+          </button>
           <button className="nav-item muted" onClick={() => setNotice('Timeline is planned for a later milestone.')}>
             <span className="nav-icon">◷</span> Timeline <span className="soon">SOON</span>
           </button>
@@ -138,7 +142,7 @@ function App() {
               <h1>{activeNav === 'Projects' ? 'Your projects' : activeNav === 'Knowledge Library' ? 'Your knowledge, organised.' : activeNav === 'Atlas Graph' ? 'See how it connects.' : 'Good to see you.'}</h1>
               <p className="subtitle">{activeNav === 'Knowledge Library' ? 'Collect technical notes and connect them to your projects.' : activeNav === 'Projects' ? 'Keep every build, idea, and technical detail organised.' : 'Your development world, in one place.'}</p>
             </div>
-            {activeNav !== 'Knowledge Library' && activeNav !== 'Atlas Graph' && <button className="primary-button" onClick={openCreate}><span>＋</span> New project</button>}
+            {activeNav !== 'Knowledge Library' && activeNav !== 'Atlas Graph' && activeNav !== 'Technology Tracker' && <button className="primary-button" onClick={openCreate}><span>＋</span> New project</button>}
           </section>
 
           <section className="stats-grid" aria-label="Workspace summary">
@@ -151,6 +155,8 @@ function App() {
             <AtlasGraph projects={projects} />
           ) : activeNav === 'Knowledge Library' ? (
             <KnowledgeLibrary projects={projects} />
+          ) : activeNav === 'Technology Tracker' ? (
+            <TechnologyTracker projects={projects} />
           ) : (
           <section className="projects-section">
             <div className="section-heading">
