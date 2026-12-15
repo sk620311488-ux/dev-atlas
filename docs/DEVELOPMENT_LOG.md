@@ -41,3 +41,14 @@ A short record of meaningful project changes. Keep this factual; do not mark pla
 - Added a visible header warning when browser storage cannot save the workspace.
 - Added six unit tests for successful persistence, loading, malformed JSON, invalid records, empty saved workspaces, and storage failures.
 - GitHub Actions verification is pending for this milestone.
+
+
+## 2026-12-15 — Knowledge Library (M05)
+
+- Added a KnowledgeNote data model with project association and timestamps.
+- Added a separate versioned localStorage key (dev-atlas.knowledge.v1) for notes.
+- Built the Knowledge Library screen with create, edit, delete, and title/content search.
+- Notes are linked to existing projects; if a project is removed, its note remains and is labelled as unlinked rather than being silently deleted.
+- Added six unit tests for note persistence, validation, malformed data, storage errors, and note creation.
+- Added a visible warning when notes cannot be saved.
+- GitHub Actions verification and manual browser testing are pending.
