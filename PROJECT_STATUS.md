@@ -62,12 +62,12 @@ DevAtlas is a local-first visual workspace for developers to organise projects, 
 | Knowledge Library automated tests | Passed |
 | Technology inventory unit tests | Passed |
 | Full Node test suite | 22 passed, 0 failed |
-| TypeScript production build | Passed on current branch-head CI job |
+| TypeScript production build | Passed on latest application-code commit `9f1c3e3`; subsequent commits only updated documentation |
 | Vite production bundle | Passed on current branch-head CI job |
 | Manual browser testing | Pending for all modules |
 | Release / merge to main | Not done |
 
-The current branch-head GitHub Actions job has completed its test and build steps successfully. Manual browser testing is still required before calling the MVP fully verified.
+The latest application-code commit `9f1c3e3` passed the complete GitHub Actions job. Later commits only changed project documentation; their workflow run is queued. Manual browser testing is still required before calling the MVP fully verified.
 
 ## Known limitations and risks
 
