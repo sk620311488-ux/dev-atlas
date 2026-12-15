@@ -5,6 +5,7 @@ import { ProjectBackupControls } from './features/projects/ProjectBackupControls
 import { AtlasGraph } from './features/graph/AtlasGraph'
 import { KnowledgeLibrary } from './features/knowledge/KnowledgeLibrary'
 import { TechnologyTracker } from './features/technologies/TechnologyTracker'
+import { Timeline } from './features/timeline/Timeline'
 import { createProject, loadInitialWorkspace, saveProjects } from './lib/projectStorage'
 import type { NewProject, Project } from './types/project'
 
@@ -92,6 +93,23 @@ function App() {
 
   const inProgressCount = projects.filter((project) => project.status === 'In progress').length
   const uniqueTechnologyCount = new Set(projects.flatMap((project) => project.technologies.map((technology) => technology.trim().toLowerCase()).filter(Boolean))).size
+  const pageTitles: Record<string, string> = {
+    Overview: 'Good to see you.',
+    Projects: 'Your projects',
+    'Atlas Graph': 'See how it connects.',
+    'Knowledge Library': 'Your knowledge, organised.',
+    'Technology Tracker': 'Your technology stack, mapped.',
+    Timeline: 'Plan what comes next.',
+  }
+  const pageSubtitles: Record<string, string> = {
+    Overview: 'Your development world, in one place.',
+    Projects: 'Keep every build, idea, and technical detail organised.',
+    'Atlas Graph': 'Explore the connections between projects and technologies.',
+    'Knowledge Library': 'Collect technical notes and connect them to your projects.',
+    'Technology Tracker': 'Explore technologies across all your projects.',
+    Timeline: 'Turn project ideas into dated, trackable milestones.',
+  }
+  const hideNewProject = ['Atlas Graph', 'Knowledge Library', 'Technology Tracker', 'Timeline'].includes(activeNav)
 
   return (
     <div className="app-shell">
@@ -118,8 +136,8 @@ function App() {
           <button className={activeNav === 'Technology Tracker' ? 'nav-item active' : 'nav-item'} onClick={() => setActiveNav('Technology Tracker')}>
             <span className="nav-icon">⌘</span> Technology Tracker
           </button>
-          <button className="nav-item muted" onClick={() => setNotice('Timeline is planned for a later milestone.')}>
-            <span className="nav-icon">◷</span> Timeline <span className="soon">SOON</span>
+          <button className={activeNav === 'Timeline' ? 'nav-item active' : 'nav-item'} onClick={() => setActiveNav('Timeline')}>
+            <span className="nav-icon">◷</span> Timeline
           </button>
         </nav>
 
@@ -141,11 +159,11 @@ function App() {
         <div className="content">
           <section className="welcome-row">
             <div>
-              <div className="eyebrow">TUESDAY, YOUR WORKSPACE</div>
-              <h1>{activeNav === 'Projects' ? 'Your projects' : activeNav === 'Knowledge Library' ? 'Your knowledge, organised.' : activeNav === 'Atlas Graph' ? 'See how it connects.' : activeNav === 'Technology Tracker' ? 'Your technology stack, mapped.' : 'Good to see you.'}</h1>
-              <p className="subtitle">{activeNav === 'Knowledge Library' ? 'Collect technical notes and connect them to your projects.' : activeNav === 'Projects' ? 'Keep every build, idea, and technical detail organised.' : activeNav === 'Technology Tracker' ? 'Explore technologies across all your projects.' : activeNav === 'Atlas Graph' ? 'Explore the connections between projects and technologies.' : 'Your development world, in one place.'}</p>
+              <div className="eyebrow">YOUR DEVELOPMENT WORKSPACE</div>
+              <h1>{pageTitles[activeNav] ?? pageTitles.Overview}</h1>
+              <p className="subtitle">{pageSubtitles[activeNav] ?? pageSubtitles.Overview}</p>
             </div>
-            {activeNav !== 'Knowledge Library' && activeNav !== 'Atlas Graph' && activeNav !== 'Technology Tracker' && <button className="primary-button" onClick={openCreate}><span>＋</span> New project</button>}
+            {!hideNewProject && <button className="primary-button" onClick={openCreate}><span>＋</span> New project</button>}
           </section>
 
           <section className="stats-grid" aria-label="Workspace summary">
@@ -160,31 +178,33 @@ function App() {
             <KnowledgeLibrary projects={projects} />
           ) : activeNav === 'Technology Tracker' ? (
             <TechnologyTracker projects={projects} />
+          ) : activeNav === 'Timeline' ? (
+            <Timeline projects={projects} />
           ) : (
-          <section className="projects-section">
-            <div className="section-heading">
-              <div><h2>Recent projects</h2><p>Your latest work, all together.</p></div>
-              <label className="search-box"><span>⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search projects..." aria-label="Search projects" /></label>
-            </div>
-
-            {notice && <div className="notice" role="status"><span>{notice}</span><button onClick={() => setNotice('')} aria-label="Dismiss message">×</button></div>}
-
-            {filteredProjects.length === 0 ? (
-              <div className="empty-state"><div className="empty-icon">⌕</div><h3>No projects found</h3><p>Try another search or create a new project.</p><button className="secondary-button" onClick={() => { setSearch(''); openCreate() }}>Create a project</button></div>
-            ) : (
-              <div className="project-grid">
-                {filteredProjects.map((project) => (
-                  <ProjectCard
-                    key={project.id}
-                    project={project}
-                    onEdit={() => { setShowCreate(false); setEditingProject(project) }}
-                    onDelete={() => handleDelete(project)}
-                  />
-                ))}
-                <button className="add-project-card" onClick={openCreate}><span className="add-circle">＋</span><strong>Create a project</strong><small>Start mapping your next idea</small></button>
+            <section className="projects-section">
+              <div className="section-heading">
+                <div><h2>Recent projects</h2><p>Your latest work, all together.</p></div>
+                <label className="search-box"><span>⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search projects..." aria-label="Search projects" /></label>
               </div>
-            )}
-          </section>
+
+              {notice && <div className="notice" role="status"><span>{notice}</span><button onClick={() => setNotice('')} aria-label="Dismiss message">×</button></div>}
+
+              {filteredProjects.length === 0 ? (
+                <div className="empty-state"><div className="empty-icon">⌕</div><h3>No projects found</h3><p>Try another search or create a new project.</p><button className="secondary-button" onClick={() => { setSearch(''); openCreate() }}>Create a project</button></div>
+              ) : (
+                <div className="project-grid">
+                  {filteredProjects.map((project) => (
+                    <ProjectCard
+                      key={project.id}
+                      project={project}
+                      onEdit={() => { setShowCreate(false); setEditingProject(project) }}
+                      onDelete={() => handleDelete(project)}
+                    />
+                  ))}
+                  <button className="add-project-card" onClick={openCreate}><span className="add-circle">＋</span><strong>Create a project</strong><small>Start mapping your next idea</small></button>
+                </div>
+              )}
+            </section>
           )}
 
           <footer className="page-footer"><span>DEVATLAS — BUILT FOR THE WAY YOU BUILD.</span><span>LOCAL-FIRST <b>·</b> NO AI DEPENDENCY</span></footer>
