@@ -70,7 +70,7 @@ A short record of meaningful project changes. Keep this factual; do not mark pla
 - Corrected the project dashboard technology count to be case-insensitive and ignore blank entries, matching the Technology Tracker's inventory rules.
 - Added specific subtitles for the Atlas Graph and Technology Tracker screens.
 - Adjusted Knowledge Library so previously saved notes remain visible even when the workspace has no projects; adding or re-linking a note still requires selecting a current project.
-- Re-verification through GitHub Actions is pending.
+- Follow-up GitHub Actions verification passed on the latest application-code commit; 22 tests, TypeScript, and Vite build succeeded.
 
 
 ## 2026-12-15 — M06 verification
