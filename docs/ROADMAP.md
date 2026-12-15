@@ -67,7 +67,7 @@ The roadmap records implementation status, not promises or deadlines. A feature 
 - [x] Avoid demo seeding and automatic writes when project storage cannot be read or parsed
 - [x] Apply the same startup protection to Knowledge Library notes
 - [x] Add regression tests for unavailable storage
-- [ ] Verify latest GitHub Actions run after project and note storage hardening
+- [x] Verify latest GitHub Actions run after project and note storage hardening (28 tests, TypeScript check, and Vite production build passed)
 - [ ] Browser workflow testing (pending access to a browser/laptop)
 - [ ] Responsive and keyboard/accessibility review
 - [ ] Review backup/restore recovery path
