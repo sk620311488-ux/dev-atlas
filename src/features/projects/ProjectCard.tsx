@@ -18,13 +18,13 @@ export function ProjectCard({ project, onEdit, onDelete }: ProjectCardProps) {
       <div className="project-card-top">
         <div className="project-monogram">{initials || 'P'}</div>
         <div className="project-actions">
-          <button className="icon-button" onClick={onEdit} aria-label={\`Edit \${project.name}\`} title="Edit project">✎</button>
-          <button className="icon-button" onClick={onDelete} aria-label={\`Delete \${project.name}\`} title="Delete project">···</button>
+          <button className="icon-button" onClick={onEdit} aria-label={"Edit " + project.name} title="Edit project">✎</button>
+          <button className="icon-button" onClick={onDelete} aria-label={"Delete " + project.name} title="Delete project">···</button>
         </div>
       </div>
       <div className="project-title-row">
         <h3>{project.name}</h3>
-        <span className={\`project-status \${project.status.toLowerCase().replace(' ', '-')}\`}><i />{project.status}</span>
+        <span className={"project-status " + project.status.toLowerCase().replace(' ', '-')}><i />{project.status}</span>
       </div>
       <p className="project-description">{project.description || 'No description added yet.'}</p>
       <div className="tech-list">
