@@ -3,88 +3,64 @@
 The roadmap records implementation status, not promises or deadlines. A feature is not fully verified until automated checks and relevant manual checks are complete.
 
 ## M00 — Repository foundation
-
 - [x] Product definition and scope
 - [x] Architecture decisions
 - [x] Contribution guide
 - [x] Project status and handover notes
 
 ## M01 — Web application shell and Project Hub
-
 - [x] React + TypeScript + Vite application
-- [x] Responsive dashboard layout and navigation
-- [x] Project cards and summary counts
-- [x] Create, edit, delete, and search projects
-- [x] Browser localStorage persistence
-- [x] Starter workspace examples
-- [x] Automated storage tests
-- [ ] Manual browser and responsive verification
+- [x] Responsive dashboard and navigation
+- [x] Project cards, create/edit/delete/search, and local persistence
+- [ ] Manual browser, responsive, and keyboard verification
 
 ## M02 — Project backup and restore
+- [x] Versioned JSON export and validated project restore
+- [x] File size limit, replacement confirmation, and empty-workspace restore
+- [ ] Include Knowledge Library notes and Timeline milestones in a combined backup
 
-- [x] Versioned JSON backup format
-- [x] Export project records
-- [x] Validate imported backup data
-- [x] File size limit and replace confirmation
-- [x] Empty workspace restore behaviour
-- [x] Automated backup tests
-- [ ] Include Knowledge Library notes in a future combined backup
-
-## M03 — Atlas Graph first version
-
-- [x] Derive project and technology nodes from project records
+## M03 — Atlas Graph
+- [x] Derive project and technology nodes
 - [x] Draw project-to-technology connections with SVG
 - [x] Select a project and highlight its links
-- [x] Empty state and clear-selection control
 - [ ] Manual interaction and responsive verification
-- [ ] Future decision: whether custom architecture nodes/edges are needed
+- [ ] Evaluate whether custom architecture nodes/edges are needed
 
 ## M04 — Knowledge Library
-
-- [x] Create and edit notes
-- [x] Delete notes with confirmation
-- [x] Link notes to projects
-- [x] Search note titles and content
-- [x] Preserve notes when a project is deleted
-- [x] Separate local storage and storage warning
+- [x] Create, edit, delete, search, and link notes to projects
+- [x] Preserve notes when a linked project is deleted
+- [x] Local storage warning and startup protection
 - [x] Automated storage tests
 - [ ] Manual browser verification
 - [ ] Include notes in combined backup
 
 ## M05 — Technology Tracker
-
-- [x] Derive technology inventory from projects
-- [x] Group technology names case-insensitively
-- [x] Categorise common technologies
-- [x] Search technologies, categories, and project names
+- [x] Derive and categorise technology inventory
+- [x] Case-insensitive grouping and search
 - [x] Automated inventory tests
 - [ ] Manual browser verification
 
 ## M06 — Reliability and verification
-
-- [x] Report project storage write failures
-- [x] Distinguish unavailable storage from a confirmed new workspace
-- [x] Avoid demo seeding and automatic writes when project storage cannot be read or parsed
-- [x] Apply the same startup protection to Knowledge Library notes
-- [x] Add regression tests for unavailable storage
-- [x] Verify latest GitHub Actions run after project and note storage hardening (28 tests, TypeScript check, and Vite production build passed)
-- [ ] Browser workflow testing (pending access to a browser/laptop)
+- [x] Protect Project Hub and Knowledge Library from unsafe startup writes
+- [x] Add regression tests for unavailable and malformed storage
+- [x] Previous branch CI passed 28 tests, TypeScript check, and Vite production build
+- [ ] Verify the Timeline feature branch CI
+- [ ] Browser workflow testing
 - [ ] Responsive and keyboard/accessibility review
-- [ ] Review backup/restore recovery path
 
-## M07 — Timeline (not started)
-
-- [ ] Define milestone data model and acceptance criteria
-- [ ] Add milestone creation and editing
-- [ ] Show milestones chronologically
-- [ ] Add automated tests
+## M07 — Timeline
+- [x] Define milestone model and storage format
+- [x] Add milestone creation and editing
+- [x] Add milestone deletion and search
+- [x] Show milestones chronologically with date status
+- [x] Preserve milestones as unlinked when a project is deleted
+- [x] Add automated storage tests
+- [ ] Manual browser verification
 
 ## Later evaluation — not commitments
-
 - Desktop packaging with Tauri.
 - SQLite persistence for desktop.
-- Combined backup for projects and notes.
+- Combined backup for projects, notes, and milestones.
 - Optional sync or collaboration.
-- Git repository links and imports.
 
-Do not start later modules simply to increase feature count. First complete verification of the current web prototype.
+Do not start later modules simply to increase feature count. Complete browser verification and improve data portability before expanding scope.
