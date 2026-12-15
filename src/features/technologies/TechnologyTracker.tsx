@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { Project } from '../../types/project'
-import { buildTechnologyInventory } from '../../lib/technologyInventory'
+import { buildTechnologyInventory } from '../../lib/technologyInventory.mjs'
 
 interface TechnologyTrackerProps {
   projects: Project[]
