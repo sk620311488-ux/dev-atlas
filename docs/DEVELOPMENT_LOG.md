@@ -131,4 +131,5 @@ A factual record of meaningful project changes. Planned work is not recorded as 
 - Added automated storage tests, including validation of impossible calendar dates.
 - Added responsive Timeline styling without introducing runtime dependencies.
 - Updated README, product scope, roadmap, and project status to reflect the implementation and public repository visibility.
-- Manual browser verification remains pending. The Timeline branch's own CI result must be checked before claiming automated verification.
+- GitHub Actions run #176 passed on branch head `ce85eed6e8153bfc9810b18c136a9c4d7a47daaa`: 34 tests passed, 0 failed; TypeScript checking and the Vite production build passed.
+- Manual browser verification remains pending.
