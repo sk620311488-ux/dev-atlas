@@ -76,14 +76,14 @@ No AI service, cloud backend, graph library, or additional runtime dependency is
 | Check | Status |
 |---|---|
 | Earlier application CI | Passed: 22 tests, TypeScript check, Vite build |
-| Storage-startup regression tests | Added; latest CI pending |
-| Current full test count | Expected 25; confirm from latest CI |
-| Latest TypeScript / production build | Pending latest CI |
+| Storage-startup regression tests | Passed in latest CI |
+| Current full test count | 25 passed, 0 failed |
+| Latest TypeScript / production build | Passed |
 | Manual browser workflow testing | Not yet performed |
 | Responsive and keyboard review | Not yet performed |
 | Release / merge to main | Not done |
 
-Do not describe the prototype as fully verified or released until the latest CI passes and manual browser testing has been completed.
+Latest branch-head GitHub Actions run #122 completed successfully: 25 tests passed, TypeScript checking passed, and the Vite production build passed. A non-blocking Node.js action-runtime deprecation warning was reported by GitHub. Manual browser testing is still required before calling the prototype fully verified.
 
 ## Known limitations
 
