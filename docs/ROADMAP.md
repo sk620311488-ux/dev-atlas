@@ -1,91 +1,89 @@
 # Development Roadmap
 
-The roadmap is milestone-based, not deadline-based. A milestone is complete only when its acceptance criteria are met.
+The roadmap records implementation status, not promises or deadlines. A feature is not fully verified until automated checks and relevant manual checks are complete.
 
 ## M00 — Repository foundation
 
-- [x] Product definition
-- [x] MVP boundaries
+- [x] Product definition and scope
 - [x] Architecture decisions
-- [x] Project status tracker
 - [x] Contribution guide
+- [x] Project status and handover notes
 
-## M01 — Web application shell
+## M01 — Web application shell and Project Hub
 
-- [ ] Create React + TypeScript + Vite application.
-- [ ] Add Tailwind CSS.
-- [ ] Establish a small app layout and navigation.
-- [ ] Add formatting, linting, and type-check scripts.
-- [ ] Add a basic test setup.
-- [ ] Document setup commands.
-- [ ] Verify clean install and production build.
+- [x] React + TypeScript + Vite application
+- [x] Responsive dashboard layout and navigation
+- [x] Project cards and summary counts
+- [x] Create, edit, delete, and search projects
+- [x] Browser localStorage persistence
+- [x] Starter workspace examples
+- [x] Automated storage tests
+- [ ] Manual browser and responsive verification
 
-**Exit condition:** the app can be installed, started, tested, and built using documented commands.
+## M02 — Project backup and restore
 
-## M02 — Project Hub
+- [x] Versioned JSON backup format
+- [x] Export project records
+- [x] Validate imported backup data
+- [x] File size limit and replace confirmation
+- [x] Empty workspace restore behaviour
+- [x] Automated backup tests
+- [ ] Include Knowledge Library notes in a future combined backup
 
-- [ ] Project list view and empty state.
-- [ ] Create project form.
-- [ ] Edit project details.
-- [ ] Archive/delete with confirmation.
-- [ ] Project detail view.
-- [ ] Initial persistence.
-- [ ] Unit tests for project operations.
+## M03 — Atlas Graph first version
 
-**Exit condition:** users can manage projects and data persists across restarts.
-
-## M03 — Atlas Graph
-
-- [ ] Graph canvas.
-- [ ] Add and edit nodes.
-- [ ] Connect nodes.
-- [ ] Label relationships.
-- [ ] Save graph layout and data.
-- [ ] Reopen saved graph.
-- [ ] Validate graph data.
-- [ ] Test graph persistence and key operations.
-
-**Exit condition:** a user can create, save, close, and reopen a small architecture map.
+- [x] Derive project and technology nodes from project records
+- [x] Draw project-to-technology connections with SVG
+- [x] Select a project and highlight its links
+- [x] Empty state and clear-selection control
+- [ ] Manual interaction and responsive verification
+- [ ] Future decision: whether custom architecture nodes/edges are needed
 
 ## M04 — Knowledge Library
 
-- [ ] Create and edit notes.
-- [ ] Link notes to projects.
-- [ ] Link notes to graph nodes.
-- [ ] Search notes.
-- [ ] Markdown support after basic notes work.
+- [x] Create and edit notes
+- [x] Delete notes with confirmation
+- [x] Link notes to projects
+- [x] Search note titles and content
+- [x] Preserve notes when a project is deleted
+- [x] Separate local storage and storage warning
+- [x] Automated storage tests
+- [ ] Manual browser verification
+- [ ] Include notes in combined backup
 
-## M05 — Technology Tracker and Timeline
+## M05 — Technology Tracker
 
-- [ ] Add technologies to a project.
-- [ ] Categorise technologies.
-- [ ] Add project milestones.
-- [ ] Display chronological timeline.
+- [x] Derive technology inventory from projects
+- [x] Group technology names case-insensitively
+- [x] Categorise common technologies
+- [x] Search technologies, categories, and project names
+- [x] Automated inventory tests
+- [ ] Manual browser verification
 
-## M06 — Desktop application
+## M06 — Reliability and verification
 
-- [ ] Evaluate Tauri integration with the working web app.
-- [ ] Add desktop packaging.
-- [ ] Choose and implement SQLite persistence.
-- [ ] Test local data storage and backup/export.
-- [ ] Document desktop build process.
+- [x] Report project storage write failures
+- [x] Distinguish unavailable storage from a confirmed new workspace
+- [x] Avoid demo seeding and automatic writes when startup storage cannot be read
+- [x] Add regression tests for unavailable storage
+- [ ] Verify latest GitHub Actions run
+- [ ] Browser workflow testing
+- [ ] Responsive and keyboard/accessibility review
+- [ ] Review backup/restore recovery path
 
-## M07 — Quality and first release
+## M07 — Timeline (not started)
 
-- [ ] End-to-end test for the main user journey.
-- [ ] Accessibility and keyboard review.
-- [ ] Performance review on modest hardware.
-- [ ] User-facing documentation.
-- [ ] Export/backup path.
-- [ ] Release checklist and versioning.
+- [ ] Define milestone data model and acceptance criteria
+- [ ] Add milestone creation and editing
+- [ ] Show milestones chronologically
+- [ ] Add automated tests
 
-## Later ideas — not commitments
+## Later evaluation — not commitments
 
-- Git repository links/import.
-- Project templates.
-- API documentation workspace.
-- Environment overview (never store secrets in plain text).
-- Optional sync.
-- Collaboration.
+- Desktop packaging with Tauri.
+- SQLite persistence for desktop.
+- Combined backup for projects and notes.
+- Optional sync or collaboration.
+- Git repository links and imports.
 
-Do not start later ideas until the first release criteria are satisfied.
+Do not start later modules simply to increase feature count. First complete verification of the current web prototype.
