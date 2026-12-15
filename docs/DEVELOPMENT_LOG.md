@@ -25,3 +25,11 @@ A short record of meaningful project changes. Keep this factual; do not mark pla
 - Updated GitHub Actions to run `npm test` before the TypeScript check and production build.
 - Push and pull-request CI runs passed: dependency install, unit tests, type-check, and production build.
 - Manual browser testing is still required.
+
+
+## 2026-12-15 — Atlas Graph first version
+
+- Added a visual map that connects each project to the technologies listed in its project record.
+- Added project selection to highlight the selected project's technology connections.
+- Reused existing project data; no new backend, AI service, or dependency was introduced.
+- Manual browser verification is still pending.
