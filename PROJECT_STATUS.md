@@ -3,7 +3,7 @@
 This is the persistent handover note for future development sessions. Source code and actual check results take priority over plans.
 
 **Last updated:** 2026-12-16  
-**Current phase:** M07 — Timeline implementation and verification  
+**Current phase:** M07 — Timeline automated checks passed; manual verification pending  
 **Current release:** Not released  
 **Repository visibility:** Public  
 **Active feature branch:** `feat/timeline`  
@@ -47,13 +47,13 @@ No AI service, cloud backend, graph library, or additional runtime dependency is
 |---|---|
 | Previous branch tests | 28 passed, 0 failed |
 | Previous branch TypeScript / production build | Passed |
-| Timeline automated tests | Added; branch CI pending |
-| Timeline TypeScript / production build | Branch CI pending |
+| Timeline automated tests | Passed: 34 tests, 0 failed |
+| Timeline TypeScript / production build | Passed |
 | Manual browser testing | Not yet performed |
 | Responsive and keyboard review | Not yet performed |
 | Release | Not done |
 
-The previous 28-test result belongs to the earlier web-app-shell branch. Do not assume it verifies the Timeline branch until its own GitHub Actions run completes.
+GitHub Actions run #176 passed on Timeline branch head `ce85eed6e8153bfc9810b18c136a9c4d7a47daaa`: 34 tests passed, 0 failed; TypeScript checking and the Vite production build passed. Manual browser testing remains outstanding.
 
 ## Known limitations
 
