@@ -4,7 +4,7 @@
 
 DevAtlas is a local-first workspace for organising development projects, exploring project-to-technology connections, keeping technical notes, and tracking the tools used across projects.
 
-> **Current state:** Working web prototype; automated verification in progress. Not yet released.
+> **Current state:** Working web prototype; latest GitHub Actions checks passed. Manual browser verification is still pending. Not yet released.
 > **Repository:** Private development repository. Work is maintained on `feat/web-app-shell`; `main` remains the foundation branch.
 
 ## What is implemented
