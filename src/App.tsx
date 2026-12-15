@@ -139,7 +139,7 @@ function App() {
           <section className="welcome-row">
             <div>
               <div className="eyebrow">TUESDAY, YOUR WORKSPACE</div>
-              <h1>{activeNav === 'Projects' ? 'Your projects' : activeNav === 'Knowledge Library' ? 'Your knowledge, organised.' : activeNav === 'Atlas Graph' ? 'See how it connects.' : 'Good to see you.'}</h1>
+              <h1>{activeNav === 'Projects' ? 'Your projects' : activeNav === 'Knowledge Library' ? 'Your knowledge, organised.' : activeNav === 'Atlas Graph' ? 'See how it connects.' : activeNav === 'Technology Tracker' ? 'Your technology stack, mapped.' : 'Good to see you.'}</h1>
               <p className="subtitle">{activeNav === 'Knowledge Library' ? 'Collect technical notes and connect them to your projects.' : activeNav === 'Projects' ? 'Keep every build, idea, and technical detail organised.' : 'Your development world, in one place.'}</p>
             </div>
             {activeNav !== 'Knowledge Library' && activeNav !== 'Atlas Graph' && activeNav !== 'Technology Tracker' && <button className="primary-button" onClick={openCreate}><span>＋</span> New project</button>}
