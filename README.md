@@ -105,4 +105,4 @@ GitHub Actions runs the test suite and production build for pushes to `main` and
 
 ## License
 
-No open-source license has been selected. The repository is currently private. Before making it public, the project owner must choose and add an explicit license if they want to grant others permission to reuse, modify, or distribute the code. Without a license, default copyright applies.
+DevAtlas is licensed under the [MIT License](LICENSE). See the `LICENSE` file for the full license text.
