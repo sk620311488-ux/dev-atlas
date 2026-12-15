@@ -49,6 +49,12 @@ test('filters invalid milestone records', () => {
   assert.deepEqual(loadInitialMilestones(), { milestones: [sample], storageAvailable: true })
 })
 
+test('rejects impossible calendar dates', () => {
+  const invalid = { ...sample, targetDate: '2026-02-30' }
+  useStorage(JSON.stringify([invalid]))
+  assert.deepEqual(loadInitialMilestones(), { milestones: [], storageAvailable: true })
+})
+
 test('reports storage write failures', () => {
   useStorage(null, true)
   assert.equal(saveMilestones([sample]), false)
