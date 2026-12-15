@@ -11,6 +11,15 @@ const sampleProject = {
   updatedAt: '2026-12-15T10:00:00.000Z',
 }
 
+function rawBackup(projects) {
+  return JSON.stringify({
+    app: 'DevAtlas',
+    schemaVersion: 1,
+    exportedAt: '2026-12-15T11:00:00.000Z',
+    projects,
+  })
+}
+
 test('backup can be exported and restored without changing project data', () => {
   const backup = createBackup([sampleProject], '2026-12-15T11:00:00.000Z')
   const restored = parseBackup(JSON.stringify(backup))
@@ -28,12 +37,16 @@ test('restore rejects unsupported backup versions', () => {
 })
 
 test('restore rejects invalid project records', () => {
-  const backup = createBackup([sampleProject])
-  backup.projects[0].status = 'Unknown'
-  assert.throws(() => parseBackup(JSON.stringify(backup)), /invalid project/)
+  assert.throws(() => parseBackup(rawBackup([{ ...sampleProject, status: 'Unknown' }])), /invalid project/)
 })
 
 test('restore rejects duplicate project IDs', () => {
-  const backup = createBackup([sampleProject, { ...sampleProject, name: 'Duplicate' }])
-  assert.throws(() => parseBackup(JSON.stringify(backup)), /duplicate project IDs/)
+  assert.throws(
+    () => parseBackup(rawBackup([sampleProject, { ...sampleProject, name: 'Duplicate' }])),
+    /duplicate project IDs/,
+  )
+})
+
+test('restore supports an intentionally empty workspace', () => {
+  assert.deepEqual(parseBackup(rawBackup([])), [])
 })
