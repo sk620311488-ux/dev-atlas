@@ -153,7 +153,7 @@ function App() {
       <main className="main-panel">
         <header className="topbar">
           <div className="breadcrumb">Workspace <span>/</span> <strong>{activeNav}</strong></div>
-          <div className="topbar-right"><ProjectBackupControls projects={projects} onRestore={(restored) => { setProjects(restored); setNotice('Backup restored successfully.') }} /><span className={storageSaved ? "status-pill" : "status-pill storage-warning"} role="status"><i /> {storageSaved ? "All changes saved locally" : "Changes are not saved"}</span><div className="avatar">SK</div></div>
+          <div className="topbar-right"><ProjectBackupControls projects={projects} onRestore={(restored) => { setProjects(restored); setActiveNav('Overview'); setNotice('Workspace backup restored successfully.') }} /><span className={storageSaved ? "status-pill" : "status-pill storage-warning"} role="status"><i /> {storageSaved ? "All changes saved locally" : "Changes are not saved"}</span><div className="avatar">SK</div></div>
         </header>
 
         <div className="content">
