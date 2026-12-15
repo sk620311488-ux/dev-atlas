@@ -81,3 +81,13 @@ A factual record of meaningful project changes. Planned work is not recorded as 
 - Updated Architecture Decisions to record actual choices: localStorage, handwritten CSS, and React/SVG graph rendering.
 - Updated the contribution guide with accurate setup and test commands.
 - Updated the project status and handover notes to reflect the storage fix and pending CI.
+
+
+## 2026-12-15 — M06 CI verification
+
+- Latest branch-head GitHub Actions run #122 completed successfully on commit `6884964b882787f431c7ad6da187c9e94f20303b`.
+- All 25 Node tests passed; 0 failed.
+- TypeScript checking passed.
+- Vite production build passed.
+- GitHub emitted a non-blocking warning that the current checkout/setup-node action versions use a deprecated Node.js 20 runtime and are being run on Node.js 24. This did not fail the build.
+- Manual browser interaction, responsive layout, and keyboard checks remain pending.
