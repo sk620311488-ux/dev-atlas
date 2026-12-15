@@ -49,17 +49,26 @@ export function loadInitialWorkspace(starterProjects: Project[]): {
   projects: Project[]
   storageAvailable: boolean
 } {
-  const workspaceExists = hasStoredWorkspace()
+  try {
+    // Read once so a temporary storage failure cannot occur between a
+    // separate existence check and the actual workspace load.
+    const raw = window.localStorage.getItem(STORAGE_KEY)
 
-  if (workspaceExists === null) {
+    if (raw === null) {
+      return { projects: starterProjects, storageAvailable: true }
+    }
+
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) {
+      return { projects: [], storageAvailable: false }
+    }
+
+    return { projects: parsed.filter(isProject), storageAvailable: true }
+  } catch {
+    // Malformed or inaccessible storage is not a confirmed new installation.
+    // Do not seed or automatically persist demo data in this state.
     return { projects: [], storageAvailable: false }
   }
-
-  if (!workspaceExists) {
-    return { projects: starterProjects, storageAvailable: true }
-  }
-
-  return { projects: loadProjects(), storageAvailable: true }
 }
 
 /**
