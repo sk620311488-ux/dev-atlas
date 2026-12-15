@@ -3,7 +3,7 @@
 This is the persistent handover note for future development sessions. Source code and actual check results take priority over plans.
 
 **Last updated:** 2026-12-16  
-**Current phase:** M08 — Combined backup implementation; branch CI pending  
+**Current phase:** M08 — Combined backup automated checks passed; manual verification pending  
 **Current release:** Not released  
 **Repository visibility:** Public  
 **Active feature branch:** `feat/combined-backup`  
@@ -58,12 +58,12 @@ No AI service, cloud backend, graph library, or additional runtime dependency is
 | Previous branch TypeScript / production build | Passed |
 | Timeline automated tests | Passed: 34 tests, 0 failed on M07 application revision |
 | Timeline TypeScript / production build | Passed on M07 application revision |
-| M08 branch tests / TypeScript / build | Pending CI |
+| M08 branch tests / TypeScript / build | Passed on application-code revision: 38 tests, 0 failed |
 | Manual browser testing | Not yet performed |
 | Responsive and keyboard review | Not yet performed |
 | Release | Not done |
 
-GitHub Actions run #176 passed on the M07 application-code revision: 34 tests passed, 0 failed; TypeScript checking and the Vite production build passed. M08 changes require their own branch-head CI verification. Manual browser testing remains outstanding.
+GitHub Actions run #176 passed on the M07 application-code revision: 34 tests passed, 0 failed; TypeScript checking and the Vite production build passed. M08 application-code revision passed GitHub Actions run #189: 38 tests passed, 0 failed; TypeScript checking and Vite production build passed. Documentation-only branch-head run #194 was still running at last check. Manual browser testing remains outstanding.
 
 ## Known limitations
 
