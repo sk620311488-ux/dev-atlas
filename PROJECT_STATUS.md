@@ -17,38 +17,40 @@ This file is the persistent handover note for contributors and future developmen
 - [x] Project card and create/edit form extracted into feature components.
 - [x] Project edit flow implemented in source.
 - [x] Corrected the unavailable `@types/react-dom` version in package.json.
-- [ ] Dependency installation verified by CI.
-- [ ] TypeScript check verified.
-- [ ] Production build verified.
+- [x] Dependency installation verified by GitHub Actions.
+- [x] TypeScript check verified by GitHub Actions.
+- [x] Production build verified by GitHub Actions.
+- [x] Latest workflow's install and build steps passed.
 - [ ] Browser behaviour checked manually.
-- [ ] Automated GitHub Actions build check passing.
 
 ## Current milestone — M02 Project Hub
 
-Implemented in source:
-- Project cards now live in `src/features/projects/ProjectCard.tsx`.
+Implemented and CI-verified:
+- Project cards live in `src/features/projects/ProjectCard.tsx`.
 - Create and edit share one form in `src/features/projects/ProjectFormModal.tsx`.
 - App state handles creating, editing, and deleting projects.
 - Editing preserves the project ID and refreshes `updatedAt`.
-- Package version for `@types/react-dom` corrected from the unavailable 19.3.2 range to the published 19.3.0 range.
+- Project action buttons have matching layout styles.
+- Corrected `@types/react-dom` to a published compatible version.
+- GitHub Actions successfully completed dependency installation, TypeScript checking, and the Vite production build for the latest source commit.
 
-Verification still required:
-- Latest GitHub Actions run after the dependency correction.
-- `npm run typecheck` and `npm run build`.
-- Browser checks for create, edit, reload persistence, search, and delete.
+Manual verification still required:
+- Create a project and confirm it appears.
+- Edit its name/details and confirm the changes appear.
+- Reload the page and confirm local persistence.
+- Search for a project.
+- Delete a project and confirm it disappears.
 
-## Known CI issue and diagnosis
+## Known limitation
 
-The earlier run reached `npm install` and failed with:
-`No matching version found for @types/react-dom@^19.3.2`.
-The package version was corrected. This is a source-level fix only until a new CI run confirms installation and build.
+Project data is stored in this browser's local storage. It is not synced across devices and is not a backup. Clearing browser data may remove it.
 
 ## Next steps
 
-1. Confirm CI passes with the corrected dependency.
+1. Manually test the complete Project Hub flow in a browser.
 2. Add unit tests for project data validation and storage.
 3. Add export/backup before expanding stored data.
-4. Test storage failure handling and the complete Project Hub flow.
+4. Test storage failure handling.
 
 ## Important project rules
 
