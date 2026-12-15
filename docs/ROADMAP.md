@@ -64,9 +64,10 @@ The roadmap records implementation status, not promises or deadlines. A feature 
 
 - [x] Report project storage write failures
 - [x] Distinguish unavailable storage from a confirmed new workspace
-- [x] Avoid demo seeding and automatic writes when startup storage cannot be read or parsed
+- [x] Avoid demo seeding and automatic writes when project storage cannot be read or parsed
+- [x] Apply the same startup protection to Knowledge Library notes
 - [x] Add regression tests for unavailable storage
-- [ ] Verify latest GitHub Actions run after atomic startup-read hardening
+- [ ] Verify latest GitHub Actions run after project and note storage hardening
 - [ ] Browser workflow testing (pending access to a browser/laptop)
 - [ ] Responsive and keyboard/accessibility review
 - [ ] Review backup/restore recovery path
