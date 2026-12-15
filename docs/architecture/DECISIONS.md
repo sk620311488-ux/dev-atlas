@@ -1,63 +1,73 @@
 # Architecture Decision Records
 
-This document records decisions and their reasoning. Decisions can change, but changes should be deliberate and documented.
+This document records the decisions that explain the current implementation. Proposed ideas are labelled clearly and must not be mistaken for shipped technology.
 
 ## ADR-001 — Start with a web application
 
-**Status:** Accepted
+**Status:** Accepted and implemented
 
-**Decision:** Build the first working interface as a React + TypeScript web app using Vite.
+**Decision:** Build the first working interface with React, TypeScript, and Vite.
 
-**Reasoning:** Fast development feedback, browser access without desktop packaging, later Tauri compatibility, and useful TypeScript checks.
+**Reasoning:** Fast feedback, a familiar web stack, and the option to evaluate desktop packaging later.
 
-**Consequence:** Keep browser-specific code isolated so desktop integration does not spread across every module.
+**Consequence:** Browser-specific persistence remains isolated in library modules.
 
-## ADR-002 — Desktop through Tauri after the web MVP
+## ADR-002 — Desktop through Tauri after web validation
 
 **Status:** Proposed
 
-**Decision:** Use Tauri for the desktop version after the main web experience is stable.
+**Decision:** Evaluate Tauri only after the web prototype's core workflows are stable.
 
-**Reasoning:** Reuse the web UI while gaining native desktop capabilities.
+**Reasoning:** Avoid desktop packaging and native integration complexity before validating the product.
 
-**Consequence:** Do not add desktop complexity to the first web milestone.
+**Consequence:** The current app is a browser application, not a desktop application.
 
 ## ADR-003 — Local-first and no AI dependency
 
-**Status:** Accepted
+**Status:** Accepted and implemented for the current prototype
 
-**Decision:** Core product functionality must not require an AI provider, paid API, or permanently available cloud backend.
+**Decision:** Core features must not depend on an AI provider, paid API, or hosted application backend.
 
-**Reasoning:** Predictable cost, offline-friendly behaviour, user control, and a useful product without external model dependencies.
+**Reasoning:** Predictable cost, simpler operation, and user control over local records.
 
-**Consequence:** Cloud sync and AI are not part of the MVP.
+**Consequence:** Project and note data currently use browser localStorage. This is browser/device-specific and is not cloud sync or a durable database guarantee.
 
-## ADR-004 — Start with simple persistence
+## ADR-004 — Use browser localStorage for the first prototype
 
-**Status:** Proposed
+**Status:** Accepted and implemented
 
-**Decision:** Use a simple persistence layer for the first web prototype; evaluate SQLite for the Tauri desktop application.
+**Decision:** Use browser localStorage for project and note records in the web prototype. Keep persistence operations in dedicated library modules.
 
-**Reasoning:** Avoid solving database and native integration problems before validating the core workflow.
+**Reasoning:** The first prototype needs simple persistence without a backend or database service.
 
-**Consequence:** Define repository/data interfaces so the persistence implementation can change without rewriting UI components. Browser storage is not equivalent to a durable desktop database.
+**Consequence:** Browser data can be cleared or become unavailable. Project records can be exported to JSON; notes are not yet included in that backup. SQLite may be evaluated for a later desktop build.
 
-## ADR-005 — Use React Flow for the Atlas Graph
+## ADR-005 — Render the first Atlas Graph with SVG
 
-**Status:** Proposed
+**Status:** Accepted and implemented
 
-**Decision:** Evaluate React Flow for the graph editor.
+**Decision:** Use React and SVG to render a read-only project-to-technology map.
 
-**Reasoning:** It provides an established foundation for nodes, edges, and interactive graph canvases.
+**Reasoning:** The current graph is derived from existing project records and does not need a full graph editor or additional runtime dependency.
 
-**Consequence:** Keep graph domain types independent from the graph library's internal types.
+**Consequence:** Custom architecture nodes, custom edges, drag-and-drop layout, and graph persistence are not supported yet. Re-evaluate a graph library only if those requirements become real.
 
 ## ADR-006 — Keep modules small
 
-**Status:** Accepted
+**Status:** Accepted and implemented
 
-**Decision:** Each major feature has a clear module boundary and its own tests/documentation where useful.
+**Decision:** Separate project, graph, knowledge, and technology features into focused components and data modules.
 
-**Reasoning:** The product should remain understandable to a small team and beginner contributors.
+**Reasoning:** Keep the code understandable and easier to test.
 
 **Consequence:** Avoid premature microservices, plugin systems, event buses, and generic frameworks.
+
+## ADR-007 — Verify before expanding
+
+**Status:** Accepted
+
+**Decision:** Finish automated checks and manual verification of current modules before starting the next feature module.
+
+**Reasoning:** More features do not compensate for an unreliable foundation.
+
+**Consequence:** Timeline remains unstarted until current browser workflows have been reviewed.
