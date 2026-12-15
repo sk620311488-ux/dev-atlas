@@ -71,3 +71,12 @@ A short record of meaningful project changes. Keep this factual; do not mark pla
 - Added specific subtitles for the Atlas Graph and Technology Tracker screens.
 - Adjusted Knowledge Library so previously saved notes remain visible even when the workspace has no projects; adding or re-linking a note still requires selecting a current project.
 - Re-verification through GitHub Actions is pending.
+
+
+## 2026-12-15 — M06 verification
+
+- Fixed the TypeScript module-resolution issue in Technology Tracker by importing the JavaScript module with its explicit `.mjs` extension.
+- GitHub Actions for the current branch-head commit `9f1c3e3b953108e3af5b9f88494387f005b20d2d` completed the unit-test and type-check/production-build steps successfully.
+- The full Node test suite reported 22 passed and 0 failed.
+- TypeScript checking and Vite production build passed.
+- Manual browser testing remains outstanding; the project is not yet released or merged to `main`.
