@@ -3,7 +3,7 @@
 This file is the persistent handover note for contributors and future development sessions.
 
 **Last updated:** 2026-12-15  
-**Current phase:** 03 — Atlas Graph  
+**Current phase:** 04 — Reliable Local Storage  
 **Current release:** Not released
 
 ## Current state
@@ -20,6 +20,10 @@ This file is the persistent handover note for contributors and future developmen
 - [x] GitHub Actions tests and production build passing.
 - [ ] Manual browser testing of export/import and Project Hub.
 - [x] Atlas Graph first version: automatic project-to-technology map with selectable project highlighting.
+- [x] Local storage save operation reports success or failure.
+- [x] Header displays a warning when workspace persistence fails.
+- [x] Unit tests cover saving, loading, invalid data, empty workspaces, and storage failures.
+- [ ] Confirm the new local-storage tests and production build in GitHub Actions.
 
 ## Project Hub and backup module
 
@@ -62,10 +66,17 @@ Manual browser testing is still outstanding. CI does not verify that a person ca
 - Selecting a project highlights its technology connections; clearing selection restores the full map.
 - The graph is a visual view of existing project data; it does not yet support manually creating arbitrary relationships.
 
+## Reliable Local Storage
+
+- `saveProjects()` now returns `true` only when the browser accepts the write; failures return `false`.
+- The workspace header changes to a warning when persistence fails, instead of claiming that changes were saved.
+- `tests/projectStorage.test.mjs` covers successful writes, valid reads, malformed JSON, invalid records, empty saved workspaces, and unavailable storage.
+- The app remains usable for the current session if storage fails, but changes may be lost after a reload. Export a backup when storage is working.
+
 ## Next steps
 
-1. Manually test Project Hub backup/restore and the Atlas Graph in a browser.
-2. Add local-storage tests and visible storage-write failure feedback.
+1. Confirm GitHub Actions for this milestone.
+2. Manually test Project Hub, backup/restore, Atlas Graph, and the storage warning in a browser.
 3. Consider graph editing only after the read-only map is verified.
 
 ## Important project rules
