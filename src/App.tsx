@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
+import { ProjectCard } from './features/projects/ProjectCard'
+import { ProjectFormModal } from './features/projects/ProjectFormModal'
 import { createProject, loadProjects, saveProjects } from './lib/projectStorage'
-import type { NewProject, Project, ProjectStatus } from './types/project'
+import type { NewProject, Project } from './types/project'
 
 const starterProjects: Project[] = [
   {
@@ -28,6 +30,7 @@ function App() {
   })
   const [search, setSearch] = useState('')
   const [showCreate, setShowCreate] = useState(false)
+  const [editingProject, setEditingProject] = useState<Project | null>(null)
   const [activeNav, setActiveNav] = useState('Overview')
   const [notice, setNotice] = useState('')
 
@@ -46,11 +49,31 @@ function App() {
     )
   }, [projects, search])
 
-  function handleCreate(input: NewProject) {
-    const project = createProject(input)
-    setProjects((current) => [project, ...current])
+  function openCreate() {
+    setEditingProject(null)
+    setShowCreate(true)
+  }
+
+  function handleSave(input: NewProject) {
+    if (editingProject) {
+      setProjects((current) => current.map((project) =>
+        project.id === editingProject.id
+          ? { ...project, ...input, updatedAt: new Date().toISOString() }
+          : project,
+      ))
+      setNotice(`“${input.name}” was updated.`)
+    } else {
+      const project = createProject(input)
+      setProjects((current) => [project, ...current])
+      setNotice(`“${project.name}” was added to your workspace.`)
+    }
     setShowCreate(false)
-    setNotice(`“${project.name}” was added to your workspace.`)
+    setEditingProject(null)
+  }
+
+  function closeProjectForm() {
+    setShowCreate(false)
+    setEditingProject(null)
   }
 
   function handleDelete(project: Project) {
@@ -111,7 +134,7 @@ function App() {
               <h1>{activeNav === 'Projects' ? 'Your projects' : 'Good to see you.'}</h1>
               <p className="subtitle">{activeNav === 'Projects' ? 'Keep every build, idea, and technical detail organised.' : 'Your development world, in one place.'}</p>
             </div>
-            <button className="primary-button" onClick={() => setShowCreate(true)}><span>＋</span> New project</button>
+            <button className="primary-button" onClick={openCreate}><span>＋</span> New project</button>
           </section>
 
           <section className="stats-grid" aria-label="Workspace summary">
@@ -129,11 +152,18 @@ function App() {
             {notice && <div className="notice" role="status"><span>{notice}</span><button onClick={() => setNotice('')} aria-label="Dismiss message">×</button></div>}
 
             {filteredProjects.length === 0 ? (
-              <div className="empty-state"><div className="empty-icon">⌕</div><h3>No projects found</h3><p>Try another search or create a new project.</p><button className="secondary-button" onClick={() => { setSearch(''); setShowCreate(true) }}>Create a project</button></div>
+              <div className="empty-state"><div className="empty-icon">⌕</div><h3>No projects found</h3><p>Try another search or create a new project.</p><button className="secondary-button" onClick={() => { setSearch(''); openCreate() }}>Create a project</button></div>
             ) : (
               <div className="project-grid">
-                {filteredProjects.map((project) => <ProjectCard key={project.id} project={project} onDelete={() => handleDelete(project)} />)}
-                <button className="add-project-card" onClick={() => setShowCreate(true)}><span className="add-circle">＋</span><strong>Create a project</strong><small>Start mapping your next idea</small></button>
+                {filteredProjects.map((project) => (
+                  <ProjectCard
+                    key={project.id}
+                    project={project}
+                    onEdit={() => { setShowCreate(false); setEditingProject(project) }}
+                    onDelete={() => handleDelete(project)}
+                  />
+                ))}
+                <button className="add-project-card" onClick={openCreate}><span className="add-circle">＋</span><strong>Create a project</strong><small>Start mapping your next idea</small></button>
               </div>
             )}
           </section>
@@ -142,52 +172,13 @@ function App() {
         </div>
       </main>
 
-      {showCreate && <CreateProjectModal onClose={() => setShowCreate(false)} onCreate={handleCreate} />}
-    </div>
-  )
-}
-
-function ProjectCard({ project, onDelete }: { project: Project; onDelete: () => void }) {
-  const initials = project.name.split(/\s+/).slice(0, 2).map((word) => word[0]?.toUpperCase() ?? '').join('')
-  return (
-    <article className="project-card">
-      <div className="project-card-top"><div className="project-monogram">{initials || 'P'}</div><button className="icon-button" onClick={onDelete} aria-label={`Delete ${project.name}`} title="Delete project">···</button></div>
-      <div className="project-title-row"><h3>{project.name}</h3><span className={`project-status ${project.status.toLowerCase().replace(' ', '-')}`}><i />{project.status}</span></div>
-      <p className="project-description">{project.description || 'No description added yet.'}</p>
-      <div className="tech-list">{project.technologies.slice(0, 4).map((technology) => <span key={technology}>{technology}</span>)}{project.technologies.length > 4 && <span>+{project.technologies.length - 4}</span>}</div>
-      <div className="project-card-footer"><span>UPDATED {new Date(project.updatedAt).toLocaleDateString()}</span><span className="open-arrow">↗</span></div>
-    </article>
-  )
-}
-
-function CreateProjectModal({ onClose, onCreate }: { onClose: () => void; onCreate: (project: NewProject) => void }) {
-  const [name, setName] = useState('')
-  const [description, setDescription] = useState('')
-  const [status, setStatus] = useState<ProjectStatus>('Planning')
-  const [technologies, setTechnologies] = useState('')
-  const [error, setError] = useState('')
-
-  function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (!name.trim()) {
-      setError('A project name is required.')
-      return
-    }
-    onCreate({ name: name.trim(), description: description.trim(), status, technologies: technologies.split(',').map((item) => item.trim()).filter(Boolean) })
-  }
-
-  return (
-    <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
-      <section className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-        <div className="modal-heading"><div><div className="eyebrow">NEW WORKSPACE ITEM</div><h2 id="modal-title">Create a project</h2><p>Give your project a home in DevAtlas.</p></div><button className="modal-close" onClick={onClose} aria-label="Close dialog">×</button></div>
-        <form onSubmit={submit}>
-          <label className="field-label">Project name <span>*</span><input autoFocus value={name} onChange={(event) => { setName(event.target.value); setError('') }} placeholder="e.g. My next big idea" maxLength={60} /></label>
-          <label className="field-label">Description<textarea value={description} onChange={(event) => setDescription(event.target.value)} placeholder="What are you building?" rows={3} maxLength={240} /></label>
-          <div className="form-row"><label className="field-label">Status<select value={status} onChange={(event) => setStatus(event.target.value as ProjectStatus)}><option>Planning</option><option>In progress</option><option>Paused</option></select></label><label className="field-label">Technologies<input value={technologies} onChange={(event) => setTechnologies(event.target.value)} placeholder="React, TypeScript" /><small>Separate with commas</small></label></div>
-          {error && <p className="form-error" role="alert">{error}</p>}
-          <div className="modal-actions"><button type="button" className="secondary-button" onClick={onClose}>Cancel</button><button type="submit" className="primary-button">Create project <span>→</span></button></div>
-        </form>
-      </section>
+      {(showCreate || editingProject) && (
+        <ProjectFormModal
+          initialProject={editingProject ?? undefined}
+          onClose={closeProjectForm}
+          onSave={handleSave}
+        />
+      )}
     </div>
   )
 }
