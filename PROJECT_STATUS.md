@@ -3,7 +3,7 @@
 This file is the persistent handover note for contributors and future development sessions.
 
 **Last updated:** 2026-12-15  
-**Current phase:** 05 — Knowledge Library  
+**Current phase:** 06 — Technology Tracker  
 **Current release:** Not released
 
 ## Current state
@@ -28,7 +28,7 @@ This file is the persistent handover note for contributors and future developmen
 - [x] Create, edit, delete, and search notes by title/content.
 - [x] Persist notes separately in browser local storage with write-failure feedback.
 - [x] Add six Knowledge Library storage unit tests.
-- [ ] Confirm Knowledge Library tests and production build in GitHub Actions.
+- [x] Knowledge Library tests and production build passed in GitHub Actions.\n- [x] Technology Tracker derived from existing project technology records.\n- [x] Search technologies, categories, and associated projects.\n- [x] Add unit tests for grouping, duplicate handling, empty data, and sorting.\n- [ ] Confirm Technology Tracker tests and production build in GitHub Actions.\n- [ ] Manually test Technology Tracker in a browser.
 
 ## Project Hub and backup module
 
