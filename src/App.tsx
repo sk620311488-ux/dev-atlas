@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ProjectCard } from './features/projects/ProjectCard'
 import { ProjectFormModal } from './features/projects/ProjectFormModal'
-import { createProject, loadProjects, saveProjects } from './lib/projectStorage'
+import { ProjectBackupControls } from './features/projects/ProjectBackupControls'
+import { createProject, hasStoredWorkspace, loadProjects, saveProjects } from './lib/projectStorage'
 import type { NewProject, Project } from './types/project'
 
 const starterProjects: Project[] = [
@@ -26,7 +27,7 @@ const starterProjects: Project[] = [
 function App() {
   const [projects, setProjects] = useState<Project[]>(() => {
     const saved = loadProjects()
-    return saved.length > 0 ? saved : starterProjects
+    return hasStoredWorkspace() ? saved : starterProjects
   })
   const [search, setSearch] = useState('')
   const [showCreate, setShowCreate] = useState(false)
@@ -124,7 +125,7 @@ function App() {
       <main className="main-panel">
         <header className="topbar">
           <div className="breadcrumb">Workspace <span>/</span> <strong>{activeNav}</strong></div>
-          <div className="topbar-right"><span className="status-pill"><i /> All changes saved locally</span><div className="avatar">SK</div></div>
+          <div className="topbar-right"><ProjectBackupControls projects={projects} onRestore={(restored) => { setProjects(restored); setNotice('Backup restored successfully.') }} /><span className="status-pill"><i /> All changes saved locally</span><div className="avatar">SK</div></div>
         </header>
 
         <div className="content">
