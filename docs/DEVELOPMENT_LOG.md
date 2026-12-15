@@ -120,3 +120,15 @@ A factual record of meaningful project changes. Planned work is not recorded as 
 - The passing run includes the new project and Knowledge Library startup protections for unavailable or malformed browser storage.
 - GitHub reported non-blocking Node.js runtime deprecation warnings for `actions/checkout@v4` and `actions/setup-node@v4`; the job still succeeded.
 - Manual browser, responsive-layout, and keyboard checks remain pending.
+
+
+## 2026-12-16 — M07 Timeline first implementation
+
+- Added a milestone model with project association, title, optional description, target date, and timestamps.
+- Added a dedicated localStorage store with safe startup handling for empty, malformed, and inaccessible data.
+- Added a Timeline screen with create, edit, delete, search, chronological ordering, and past/today/upcoming date labels.
+- Preserved milestones when a linked project is deleted; the timeline labels those records as unlinked.
+- Added automated storage tests, including validation of impossible calendar dates.
+- Added responsive Timeline styling without introducing runtime dependencies.
+- Updated README, product scope, roadmap, and project status to reflect the implementation and public repository visibility.
+- Manual browser verification remains pending. The Timeline branch's own CI result must be checked before claiming automated verification.
