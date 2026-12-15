@@ -5,7 +5,7 @@ import { ProjectBackupControls } from './features/projects/ProjectBackupControls
 import { AtlasGraph } from './features/graph/AtlasGraph'
 import { KnowledgeLibrary } from './features/knowledge/KnowledgeLibrary'
 import { TechnologyTracker } from './features/technologies/TechnologyTracker'
-import { createProject, hasStoredWorkspace, loadProjects, saveProjects } from './lib/projectStorage'
+import { createProject, loadInitialWorkspace, saveProjects } from './lib/projectStorage'
 import type { NewProject, Project } from './types/project'
 
 const starterProjects: Project[] = [
@@ -28,20 +28,22 @@ const starterProjects: Project[] = [
 ]
 
 function App() {
-  const [projects, setProjects] = useState<Project[]>(() => {
-    const saved = loadProjects()
-    return hasStoredWorkspace() ? saved : starterProjects
-  })
+  const [initialWorkspace] = useState(() => loadInitialWorkspace(starterProjects))
+  const [projects, setProjects] = useState<Project[]>(initialWorkspace.projects)
   const [search, setSearch] = useState('')
   const [showCreate, setShowCreate] = useState(false)
   const [editingProject, setEditingProject] = useState<Project | null>(null)
   const [activeNav, setActiveNav] = useState('Overview')
   const [notice, setNotice] = useState('')
-  const [storageSaved, setStorageSaved] = useState(true)
+  const [storageSaved, setStorageSaved] = useState(initialWorkspace.storageAvailable)
 
   useEffect(() => {
+    if (!initialWorkspace.storageAvailable) {
+      setStorageSaved(false)
+      return
+    }
     setStorageSaved(saveProjects(projects))
-  }, [projects])
+  }, [projects, initialWorkspace.storageAvailable])
 
   const filteredProjects = useMemo(() => {
     const query = search.trim().toLowerCase()
