@@ -17,8 +17,7 @@ This file is the persistent handover note for contributors and future developmen
 - [x] JSON backup import with confirmation and validation.
 - [x] Backup schema versioning and duplicate-ID checks.
 - [x] Unit tests for backup/restore validation.
-- [x] GitHub Actions configured to run unit tests and production build.
-- [ ] Latest CI run for the backup module confirmed passing.
+- [x] GitHub Actions tests and production build passing.
 - [ ] Manual browser testing of export/import and Project Hub.
 
 ## Project Hub and backup module
@@ -41,16 +40,13 @@ Backup behaviour:
 
 ## Verification
 
-Previously confirmed on the earlier Project Hub commit:
-- GitHub Actions dependency installation passed.
+GitHub Actions completed successfully for both the push and pull-request workflow runs on the backup-module commit:
+- Dependency installation passed.
+- Node unit tests passed.
 - TypeScript check passed.
 - Vite production build passed.
 
-Current backup-module verification:
-- A Node built-in test suite has been added.
-- CI workflow now runs `npm test` and `npm run build`.
-- The latest workflow run has not yet been observed. Do not mark tests or build as CI-verified until the run completes successfully.
-- Manual browser testing is still outstanding.
+Manual browser testing is still outstanding. CI does not verify that a person can use the export/import buttons correctly in a real browser.
 
 ## Known limitations
 
@@ -60,10 +56,9 @@ Current backup-module verification:
 
 ## Next steps
 
-1. Confirm latest CI tests and production build pass.
-2. Manually test export, import, invalid backup handling, and an empty workspace restore.
-3. Add local-storage tests and visible storage-write failure feedback.
-4. Continue to the Atlas Graph only after Project Hub is manually checked.
+1. Manually test export, import, invalid backup handling, and an empty workspace restore.
+2. Add local-storage tests and visible storage-write failure feedback.
+3. Continue to the Atlas Graph only after Project Hub is manually checked.
 
 ## Important project rules
 
