@@ -3,95 +3,98 @@
 This file is the persistent handover note for contributors and future development sessions.
 
 **Last updated:** 2026-12-15  
-**Current phase:** 06 — Technology Tracker  
-**Current release:** Not released
+**Current phase:** 06 — Technology Tracker (verification in progress)  
+**Current release:** Not released  
+**Active branch:** `feat/web-app-shell`  
+**Pull request:** [Draft PR #1](https://github.com/sk620311488-ux/dev-atlas/pull/1)
 
-## Current state
+## Product summary
 
-- [x] Private GitHub repository and product foundation documentation.
-- [x] React + TypeScript + Vite web application shell.
-- [x] Project dashboard with create, edit, delete, and search.
-- [x] Browser local-storage persistence.
-- [x] Reusable project card and create/edit form components.
-- [x] JSON project backup export.
-- [x] JSON backup import with confirmation and validation.
-- [x] Backup schema versioning and duplicate-ID checks.
-- [x] Unit tests for backup/restore validation.
-- [x] GitHub Actions tests and production build passing.
-- [ ] Manual browser testing of export/import and Project Hub.
-- [x] Atlas Graph first version: automatic project-to-technology map with selectable project highlighting.
-- [x] Local storage save operation reports success or failure.
-- [x] Header displays a warning when workspace persistence fails.
-- [x] Unit tests cover saving, loading, invalid data, empty workspaces, and storage failures.
-- [ ] Confirm the new local-storage tests and production build in GitHub Actions.
-- [x] Knowledge Library navigation and project-linked note editor.
-- [x] Create, edit, delete, and search notes by title/content.
-- [x] Persist notes separately in browser local storage with write-failure feedback.
-- [x] Add six Knowledge Library storage unit tests.
-- [x] Knowledge Library tests and production build passed in GitHub Actions.\n- [x] Technology Tracker derived from existing project technology records.\n- [x] Search technologies, categories, and associated projects.\n- [x] Add unit tests for grouping, duplicate handling, empty data, and sorting.\n- [ ] Confirm Technology Tracker tests and production build in GitHub Actions.\n- [ ] Manually test Technology Tracker in a browser.
+DevAtlas is a local-first visual workspace for developers to organise projects, map project-to-technology relationships, keep technical notes, and track development work. It is not an IDE, Git hosting service, cloud provider, or replacement for a full task manager.
 
-## Project Hub and backup module
+## Implemented modules
 
-Implemented in source:
-- Project cards live in `src/features/projects/ProjectCard.tsx`.
-- Create/edit form lives in `src/features/projects/ProjectFormModal.tsx`.
-- Backup controls live in `src/features/projects/ProjectBackupControls.tsx`.
-- Backup format and validation live in `src/lib/projectBackup.mjs`.
-- TypeScript declarations live in `src/lib/projectBackup.d.mts`.
-- Unit tests live in `tests/projectBackup.test.mjs`.
-- The app preserves an intentionally empty workspace rather than recreating starter demo projects after an empty restore.
+### Project Hub
+- Project dashboard with create, edit, delete, and search.
+- Project cards and shared create/edit form.
+- Project data stored in browser localStorage.
+- Project updates preserve the project ID and refresh the update timestamp.
 
-Backup behaviour:
-- Export downloads a JSON file named with the current date.
-- Import accepts JSON files up to 5 MB.
-- Restore checks app identity, schema version, date, project fields, status values, and duplicate IDs.
-- Restore asks for confirmation and replaces the current browser workspace.
-- The backup file contains project data only; it does not sync or upload anything.
+### Project backup and restore
+- Versioned JSON export and validated import.
+- Import limited to 5 MB and asks before replacing the current workspace.
+- Checks app identity, schema version, timestamps, project fields, statuses, and duplicate IDs.
+- Restoring an intentionally empty workspace does not recreate demo projects.
+- Backup contains project records only; it is not cloud sync.
 
-## Verification
+### Atlas Graph
+- Derives project and technology nodes from Project Hub data.
+- Draws project-to-technology connections.
+- Selecting a project highlights its connections.
+- Read-only map; arbitrary manual relationships are not supported.
+- Manual browser testing remains outstanding.
 
-GitHub Actions completed successfully for both the push and pull-request workflow runs on the backup-module commit:
-- Dependency installation passed.
-- Node unit tests passed.
-- TypeScript check passed.
-- Vite production build passed.
+### Reliable local storage
+- Project storage writes return success/failure.
+- The workspace header warns when a project save fails.
+- Automated tests cover save/load, malformed and invalid data, empty workspaces, and storage errors.
+- Browser localStorage is device/browser-specific and can be cleared by the user or browser.
 
-Manual browser testing is still outstanding. CI does not verify that a person can use the export/import buttons correctly in a real browser.
+### Knowledge Library
+- Create, edit, delete, and search technical notes.
+- Notes can be linked to a project and are stored separately from project records.
+- Notes remain if their linked project is deleted; the UI labels them as unlinked.
+- Storage failure warning and six automated storage tests are implemented.
+- Manual browser testing remains outstanding.
 
-## Known limitations
+### Technology Tracker
+- Derives a unique technology inventory from each project's technology list; it does not maintain a duplicate database.
+- Groups technology names case-insensitively and lists the projects that use each one.
+- Includes basic category labels, summary counts, and search.
+- Four unit tests cover grouping, duplicates, empty input, and sorting.
+- Latest CI run found a TypeScript module-resolution error; the import extension fix is being applied and must be re-verified.
 
-- Project data remains in browser local storage unless the user exports a backup.
-- Backups are manual files; there is no automatic cloud sync.
-- Import replaces the current workspace after confirmation; it does not merge projects.
+## Verification status
 
-## Atlas Graph
+| Check | Current status |
+|---|---|
+| Earlier Project Hub / backup CI | Passed on earlier commits |
+| Knowledge Library automated tests | Passed in the latest observed run |
+| Technology inventory unit tests | Passed in the latest observed run |
+| Full Node test suite | 22 passed, 0 failed in latest observed run |
+| TypeScript production build | Failed on Technology Tracker import resolution; fix committed, rerun pending |
+| Vite production bundle | Not reached in the failing run because TypeScript stopped the build |
+| Manual browser testing | Pending for all modules |
+| Release / merge to main | Not done |
 
-- The graph derives its nodes from the current project list and each project's technologies.
-- Projects and unique technologies are shown as separate node groups with connecting lines.
-- Selecting a project highlights its technology connections; clearing selection restores the full map.
-- The graph is a visual view of existing project data; it does not yet support manually creating arbitrary relationships.
+Do not mark the current branch verified until GitHub Actions passes after the latest fix. A successful test command alone does not establish that the TypeScript check or production build passes.
 
-## Reliable Local Storage
+## Known limitations and risks
 
-- `saveProjects()` now returns `true` only when the browser accepts the write; failures return `false`.
-- The workspace header changes to a warning when persistence fails, instead of claiming that changes were saved.
-- `tests/projectStorage.test.mjs` covers successful writes, valid reads, malformed JSON, invalid records, empty saved workspaces, and unavailable storage.
-- The app remains usable for the current session if storage fails, but changes may be lost after a reload. Export a backup when storage is working.
+- Project and note data are stored in browser localStorage, not synced between devices.
+- Project backups are manual and currently do not include Knowledge Library notes.
+- Browser storage can fail or be cleared; users should export project backups.
+- Knowledge notes remain after their project is deleted and are labelled unlinked.
+- Atlas Graph and Technology Tracker are derived views, not editors of graph relationships or technology metadata.
+- Manual browser interaction and responsive-layout checks have not yet been completed.
 
 ## Next steps
 
-1. Confirm GitHub Actions for this milestone.
-2. Manually test Project Hub, backup/restore, Atlas Graph, and the storage warning in a browser.
-3. Consider graph editing only after the read-only map is verified.
+1. Confirm the Technology Tracker import fix with the complete GitHub Actions workflow: tests, TypeScript, and Vite build.
+2. Inspect and fix any further errors found by CI.
+3. Review navigation, page headings, shared workspace summary, and backup controls across each screen.
+4. Manually test create/edit/delete/search, backup/restore, note persistence, graph selection, and Technology Tracker in a browser.
+5. Only after verification, consider the next MVP module (Timeline).
 
 ## Important project rules
 
-1. Do not add features outside the MVP without a clear user need.
-2. No AI, paid API, account system, or cloud backend in the MVP.
-3. Keep modules small and easy to understand.
-4. Do not mark a feature complete until it has been run and checked.
-5. Update this file after each milestone.
+1. Keep work on `feat/web-app-shell`; do not push directly to `main`.
+2. Keep modules small and easy to understand.
+3. No AI dependency, paid API, account system, or cloud backend in the MVP.
+4. Do not add dependencies without a clear need.
+5. Do not mark a feature complete until code, automated checks, and relevant manual checks have been verified.
+6. Update this file after each meaningful milestone or verification change.
 
 ## Handover
 
-Read `README.md`, this file, `docs/PRODUCT_SCOPE.md`, `docs/ROADMAP.md`, and `docs/architecture/DECISIONS.md`. Then inspect the current branch and actual source tree. Docs describe intent; code and test results determine implementation status.
+Read `README.md`, this file, `docs/PRODUCT_SCOPE.md`, `docs/ROADMAP.md`, and `docs/architecture/DECISIONS.md`. Then inspect the current branch and actual source tree. Documentation describes intent; source code and test results determine what is implemented and verified.
