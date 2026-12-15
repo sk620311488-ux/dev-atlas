@@ -3,7 +3,7 @@
 This file is the persistent handover note for contributors and future development sessions.
 
 **Last updated:** 2026-12-15  
-**Current phase:** 02 — Project Hub  
+**Current phase:** 03 — Atlas Graph  
 **Current release:** Not released
 
 ## Current state
@@ -19,6 +19,7 @@ This file is the persistent handover note for contributors and future developmen
 - [x] Unit tests for backup/restore validation.
 - [x] GitHub Actions tests and production build passing.
 - [ ] Manual browser testing of export/import and Project Hub.
+- [x] Atlas Graph first version: automatic project-to-technology map with selectable project highlighting.
 
 ## Project Hub and backup module
 
@@ -54,11 +55,18 @@ Manual browser testing is still outstanding. CI does not verify that a person ca
 - Backups are manual files; there is no automatic cloud sync.
 - Import replaces the current workspace after confirmation; it does not merge projects.
 
+## Atlas Graph
+
+- The graph derives its nodes from the current project list and each project's technologies.
+- Projects and unique technologies are shown as separate node groups with connecting lines.
+- Selecting a project highlights its technology connections; clearing selection restores the full map.
+- The graph is a visual view of existing project data; it does not yet support manually creating arbitrary relationships.
+
 ## Next steps
 
-1. Manually test export, import, invalid backup handling, and an empty workspace restore.
+1. Manually test Project Hub backup/restore and the Atlas Graph in a browser.
 2. Add local-storage tests and visible storage-write failure feedback.
-3. Continue to the Atlas Graph only after Project Hub is manually checked.
+3. Consider graph editing only after the read-only map is verified.
 
 ## Important project rules
 
