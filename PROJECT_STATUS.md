@@ -52,22 +52,22 @@ DevAtlas is a local-first visual workspace for developers to organise projects, 
 - Groups technology names case-insensitively and lists the projects that use each one.
 - Includes basic category labels, summary counts, and search.
 - Four unit tests cover grouping, duplicates, empty input, and sorting.
-- Latest CI run found a TypeScript module-resolution error; the import extension fix is being applied and must be re-verified.
+- The TypeScript import-resolution issue was fixed by explicitly importing the `.mjs` module; the current branch-head CI job has passed tests, type-checking, and the Vite production build.
 
 ## Verification status
 
 | Check | Current status |
 |---|---|
 | Earlier Project Hub / backup CI | Passed on earlier commits |
-| Knowledge Library automated tests | Passed in the latest observed run |
-| Technology inventory unit tests | Passed in the latest observed run |
-| Full Node test suite | 22 passed, 0 failed in latest observed run |
-| TypeScript production build | Failed on Technology Tracker import resolution; fix committed, rerun pending |
-| Vite production bundle | Not reached in the failing run because TypeScript stopped the build |
+| Knowledge Library automated tests | Passed |
+| Technology inventory unit tests | Passed |
+| Full Node test suite | 22 passed, 0 failed |
+| TypeScript production build | Passed on current branch-head CI job |
+| Vite production bundle | Passed on current branch-head CI job |
 | Manual browser testing | Pending for all modules |
 | Release / merge to main | Not done |
 
-Do not mark the current branch verified until GitHub Actions passes after the latest fix. A successful test command alone does not establish that the TypeScript check or production build passes.
+The current branch-head GitHub Actions job has completed its test and build steps successfully. Manual browser testing is still required before calling the MVP fully verified.
 
 ## Known limitations and risks
 
@@ -80,11 +80,9 @@ Do not mark the current branch verified until GitHub Actions passes after the la
 
 ## Next steps
 
-1. Confirm the Technology Tracker import fix with the complete GitHub Actions workflow: tests, TypeScript, and Vite build.
-2. Inspect and fix any further errors found by CI.
-3. Review navigation, page headings, shared workspace summary, and backup controls across each screen.
-4. Manually test create/edit/delete/search, backup/restore, note persistence, graph selection, and Technology Tracker in a browser.
-5. Only after verification, consider the next MVP module (Timeline).
+1. Manually test create/edit/delete/search, backup/restore, note persistence (including the no-project state), graph selection, and Technology Tracker in a browser.
+2. Review responsive layouts and keyboard/accessibility behaviour.
+3. Only after manual verification, consider the next MVP module (Timeline).
 
 ## Important project rules
 
