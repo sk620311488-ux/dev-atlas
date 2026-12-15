@@ -16,13 +16,27 @@ function isKnowledgeNote(value: unknown): value is KnowledgeNote {
 }
 
 export function loadKnowledgeNotes(): KnowledgeNote[] {
+  return loadInitialKnowledgeNotes().notes
+}
+
+/**
+ * Reads the notes once and distinguishes an empty library from unreadable
+ * or malformed storage so the UI cannot automatically overwrite unknown data.
+ */
+export function loadInitialKnowledgeNotes(): {
+  notes: KnowledgeNote[]
+  storageAvailable: boolean
+} {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY)
-    if (!raw) return []
+    if (raw === null) return { notes: [], storageAvailable: true }
+
     const parsed: unknown = JSON.parse(raw)
-    return Array.isArray(parsed) ? parsed.filter(isKnowledgeNote) : []
+    if (!Array.isArray(parsed)) return { notes: [], storageAvailable: false }
+
+    return { notes: parsed.filter(isKnowledgeNote), storageAvailable: true }
   } catch {
-    return []
+    return { notes: [], storageAvailable: false }
   }
 }
 
