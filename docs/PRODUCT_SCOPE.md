@@ -40,6 +40,7 @@ The graph currently maps project-to-technology relationships. It does not yet su
 - Confirm before deleting.
 - Store project records in browser local storage.
 - Show a visible warning when persistence fails.
+- Treat unreadable or malformed saved data as unknown, not as a new workspace.
 - Use starter examples only when storage confirms that this is a new workspace.
 
 ### 5.2 Project backup and restore
@@ -67,6 +68,7 @@ Future scope may include user-defined architecture components and relationships,
 - Keep notes if a linked project is deleted and label them as unlinked.
 - Store notes separately from project records.
 - Show a warning when note persistence fails.
+- Treat unreadable or malformed saved notes as an unsafe startup state and skip automatic writes.
 
 ### 5.5 Technology Tracker
 
