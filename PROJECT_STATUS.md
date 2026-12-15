@@ -55,7 +55,8 @@ DevAtlas is a local-first browser workspace for organising development projects,
 
 - Project storage writes return success/failure.
 - Startup distinguishes a confirmed new workspace from unavailable browser storage.
-- If storage cannot be read or saved workspace JSON is malformed, DevAtlas starts without demo records, does not automatically write a replacement workspace, and displays an unsaved warning. Startup reads the workspace once to avoid a gap between checking existence and loading its contents.
+- If project storage cannot be read or saved project JSON is malformed, DevAtlas starts without demo records, does not automatically write a replacement workspace, and displays an unsaved warning. Startup reads the workspace once.
+- Knowledge Library uses the same protection: unreadable or malformed note storage starts in a warning state and skips automatic writes rather than saving an empty list over unknown data.
 - This prevents a storage access error from being mistaken for a brand-new installation and accidentally seeding demo data over a potentially existing workspace.
 
 ## Technology
@@ -76,14 +77,14 @@ No AI service, cloud backend, graph library, or additional runtime dependency is
 | Check | Status |
 |---|---|
 | Earlier application CI | Passed: 22 tests, TypeScript check, Vite build |
-| Storage-startup regression tests | 4 new regression cases added; latest CI pending |
-| Current full test count | 26 expected; latest CI pending |
+| Project and note storage regression tests | Added; latest CI pending |
+| Current full test count | 28 expected; latest CI pending |
 | Latest TypeScript / production build | Previously passed; latest source change pending CI |
 | Manual browser workflow testing | Not yet performed |
 | Responsive and keyboard review | Not yet performed |
 | Release / merge to main | Not done |
 
-GitHub Actions run #122 passed on the previous code revision with 25 tests, TypeScript checking, and the Vite production build. A follow-up startup hardening change now reads storage once and adds a malformed-data regression test; the latest CI result is pending. Manual browser testing is still required before calling the prototype fully verified.
+GitHub Actions run #122 passed on the previous code revision with 25 tests, TypeScript checking, and the Vite production build. Follow-up hardening now protects both project and note storage from unreadable or malformed startup data; the latest CI result is pending. Manual browser testing is still required before calling the prototype fully verified.
 
 ## Known limitations
 
