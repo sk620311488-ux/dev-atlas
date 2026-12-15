@@ -52,3 +52,13 @@ A short record of meaningful project changes. Keep this factual; do not mark pla
 - Added six unit tests for note persistence, validation, malformed data, storage errors, and note creation.
 - Added a visible warning when notes cannot be saved.
 - GitHub Actions verification and manual browser testing are pending.
+
+
+## 2026-12-15 — Technology Tracker (M06)
+
+- Added a derived technology inventory based on project technology lists; no second technology database is maintained.
+- Grouped technologies case-insensitively and listed the projects that use each technology.
+- Added simple category labels, search, and workspace summary counts.
+- Added four unit tests for grouping, duplicate handling, empty data, and alphabetical sorting.
+- No new runtime dependencies were introduced.
+- GitHub Actions verification and manual browser testing are pending.
