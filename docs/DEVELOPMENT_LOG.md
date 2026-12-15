@@ -133,3 +133,15 @@ A factual record of meaningful project changes. Planned work is not recorded as 
 - Updated README, product scope, roadmap, and project status to reflect the implementation and public repository visibility.
 - GitHub Actions run #176 passed on branch head `ce85eed6e8153bfc9810b18c136a9c4d7a47daaa`: 34 tests passed, 0 failed; TypeScript checking and the Vite production build passed.
 - Manual browser verification remains pending.
+
+
+## 2026-12-16 — M08 Combined Workspace Backup
+
+- Replaced project-only version 1 export with version 2 workspace backup containing projects, Knowledge Library notes, and Timeline milestones.
+- Added validation for each collection, record fields, timestamps, collection size, and duplicate IDs before import.
+- Kept compatibility with legacy version 1 project-only backups. Importing a version 1 file restores projects while preserving the current notes and milestones.
+- Updated the import confirmation to explain whether one collection or the full workspace will be replaced.
+- Added a restore writer that attempts to roll back previous localStorage values if a later collection write fails.
+- Added tests for complete round-trip, empty collections, legacy compatibility, invalid records, duplicate IDs, size limits, all-collection restore, legacy preservation, and failed-write rollback.
+- Updated README, Product Scope, Roadmap, and Project Status.
+- M08 branch CI and manual browser verification remain pending.

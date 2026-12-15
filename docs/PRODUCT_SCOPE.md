@@ -20,7 +20,7 @@ Development context is spread across repositories, project folders, technology l
 ## 4. Current implemented experience
 
 - **Project Hub:** create, edit, delete, search, and view project records.
-- **Project backup:** export and validated restore of project records using versioned JSON.
+- **Workspace backup:** export and validated restore of projects, Knowledge Library notes, and Timeline milestones using versioned JSON. Legacy project-only version 1 backups remain supported.
 - **Atlas Graph:** read-only SVG view connecting projects to listed technologies.
 - **Knowledge Library:** create, edit, delete, and search technical notes linked to projects.
 - **Technology Tracker:** searchable inventory of technologies and the projects using them.
@@ -39,11 +39,11 @@ The graph maps project-to-technology relationships. It does not support arbitrar
 - Use starter examples only when storage confirms a new workspace.
 
 ### 5.2 Project backup and restore
-- Export project records as versioned JSON.
-- Validate app identity, schema version, timestamps, project fields, and duplicate IDs.
-- Limit imports to 5 MB and ask before replacing current project records.
-- Preserve an intentionally empty restored workspace.
-- Future improvement: include notes and milestones in a combined backup.
+- Export projects, notes, and milestones together as version 2 JSON.
+- Validate app identity, schema version, timestamps, all collection records, collection limits, and duplicate IDs.
+- Limit imports to 5 MB and ask before replacing the complete workspace. Version 1 imports replace projects only and preserve current notes and milestones.
+- Preserve intentionally empty collections during restore.
+- Write the collections as a recoverable operation and attempt rollback if a storage write fails.
 
 ### 5.3 Atlas Graph
 - Derive project and technology nodes from Project Hub data.
