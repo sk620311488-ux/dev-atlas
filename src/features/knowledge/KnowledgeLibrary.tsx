@@ -2,25 +2,30 @@ import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { Project } from '../../types/project'
 import type { KnowledgeNote } from '../../types/knowledge'
-import { createKnowledgeNote, loadKnowledgeNotes, saveKnowledgeNotes } from '../../lib/knowledgeStorage'
+import { createKnowledgeNote, loadInitialKnowledgeNotes, saveKnowledgeNotes } from '../../lib/knowledgeStorage'
 
 interface KnowledgeLibraryProps {
   projects: Project[]
 }
 
 export function KnowledgeLibrary({ projects }: KnowledgeLibraryProps) {
-  const [notes, setNotes] = useState<KnowledgeNote[]>(loadKnowledgeNotes)
+  const [initialNotes] = useState(loadInitialKnowledgeNotes)
+  const [notes, setNotes] = useState<KnowledgeNote[]>(initialNotes.notes)
   const [search, setSearch] = useState('')
   const [title, setTitle] = useState('')
   const [content, setContent] = useState('')
   const [projectId, setProjectId] = useState(projects[0]?.id ?? '')
   const [editingId, setEditingId] = useState<string | null>(null)
   const [message, setMessage] = useState('')
-  const [storageSaved, setStorageSaved] = useState(true)
+  const [storageSaved, setStorageSaved] = useState(initialNotes.storageAvailable)
 
   useEffect(() => {
+    if (!initialNotes.storageAvailable) {
+      setStorageSaved(false)
+      return
+    }
     setStorageSaved(saveKnowledgeNotes(notes))
-  }, [notes])
+  }, [notes, initialNotes.storageAvailable])
 
   const filteredNotes = useMemo(() => {
     const query = search.trim().toLowerCase()
