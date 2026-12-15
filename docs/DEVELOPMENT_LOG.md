@@ -51,7 +51,7 @@ A short record of meaningful project changes. Keep this factual; do not mark pla
 - Notes are linked to existing projects; if a project is removed, its note remains and is labelled as unlinked rather than being silently deleted.
 - Added six unit tests for note persistence, validation, malformed data, storage errors, and note creation.
 - Added a visible warning when notes cannot be saved.
-- GitHub Actions verification and manual browser testing are pending.
+- Initial CI run: all 22 Node tests passed, but the TypeScript build failed because the component import omitted the explicit `.mjs` extension required to resolve the paired `.d.mts` declaration. The import was corrected; a fresh complete CI run is required.\n- Manual browser testing is pending.
 
 
 ## 2026-12-15 — Technology Tracker (M06)
