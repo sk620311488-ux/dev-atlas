@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createKnowledgeNote, loadKnowledgeNotes, saveKnowledgeNotes } from '../src/lib/knowledgeStorage.ts'
+import { createKnowledgeNote, loadInitialKnowledgeNotes, loadKnowledgeNotes, saveKnowledgeNotes } from '../src/lib/knowledgeStorage.ts'
 
 const sampleNote = {
   id: 'note-1',
@@ -61,4 +61,18 @@ test('createKnowledgeNote creates timestamps and an id', () => {
   assert.equal(note.id, 'new-note-id')
   assert.equal(note.title, 'A note')
   assert.equal(note.createdAt, note.updatedAt)
+})
+
+
+test('initial notes distinguish an empty library from inaccessible storage', () => {
+  useStorage()
+  assert.deepEqual(loadInitialKnowledgeNotes(), { notes: [], storageAvailable: true })
+
+  useStorage(null, true)
+  assert.deepEqual(loadInitialKnowledgeNotes(), { notes: [], storageAvailable: false })
+})
+
+test('malformed stored notes are not mistaken for an empty library', () => {
+  useStorage('{broken')
+  assert.deepEqual(loadInitialKnowledgeNotes(), { notes: [], storageAvailable: false })
 })
