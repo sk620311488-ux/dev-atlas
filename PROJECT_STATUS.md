@@ -3,58 +3,55 @@
 This file is the persistent handover note for contributors and future development sessions.
 
 **Last updated:** 2026-12-15  
-**Current phase:** 00 — Foundation  
+**Current phase:** 01 — Web application shell  
 **Current release:** Not released
 
 ## Current state
 
 - [x] Private GitHub repository created.
-- [x] Product name and core concept established.
-- [x] Initial product scope documented.
-- [x] Initial architecture decisions documented.
-- [ ] Web app scaffold created.
-- [ ] First app screen running locally.
-- [ ] Project create/list flow implemented.
-- [ ] Basic tests added.
+- [x] Product concept, scope, roadmap, and architecture documented.
+- [x] Web application source scaffold committed to `feat/web-app-shell`.
+- [x] Initial dashboard UI and project CRUD prototype added.
+- [x] Browser local-storage adapter added.
+- [x] Local setup documentation added.
+- [ ] Dependency installation verified.
+- [ ] TypeScript check verified.
+- [ ] Production build verified.
+- [ ] Automated GitHub Actions build check verified.
 
-## Current milestone — M00 Repository foundation
+## Current milestone — M01 Web application shell
 
-Goal: make the repository understandable and keep project decisions outside chat history.
+Goal: create a small React + TypeScript + Vite app with a useful project dashboard.
 
-Completion criteria:
-- [x] README explains the product and current status.
-- [x] Product scope is documented.
-- [x] Roadmap is documented.
-- [x] Architecture decisions are documented.
-- [x] Contribution workflow is documented.
-- [ ] Initial app scaffold is created and verified.
+Implemented in source:
+- React app entry point and Vite config.
+- Dashboard layout and responsive styles.
+- Project list, search, create modal, and delete confirmation.
+- Browser local-storage persistence.
+- Example starter projects shown only when no saved projects exist.
 
-## Next milestone — M01 Web application shell
+Verification still required:
+- Install dependencies on a machine with a supported Node.js version.
+- Run `npm run typecheck`.
+- Run `npm run build`.
+- Test project creation, reload persistence, search, and delete in a browser.
 
-Goal: create the smallest working React + TypeScript + Vite app.
+## Next milestone — M02 Project Hub
 
-Expected outcome:
-- App starts with one documented command.
-- A clean DevAtlas application shell renders.
-- No database, graph editor, authentication, cloud sync, or AI integration yet.
-- Basic test and lint/type-check commands are available.
+- Separate project card and modal components into the projects feature.
+- Add edit project flow.
+- Add safe handling for local-storage write failures.
+- Add unit tests for project operations and storage.
+- Add export/backup before expanding stored data.
 
 ## Important project rules
 
-1. Do not add a feature just because it sounds useful. It must support the MVP.
-2. Do not introduce backend/cloud services until a concrete requirement needs them.
-3. Do not add AI features or paid API dependencies.
-4. Do not build all modules at once.
-5. Update this file whenever a milestone changes.
-6. Keep setup instructions accurate and test them before marking them complete.
+1. Do not add features outside the MVP without a clear user need.
+2. No AI, paid API, account system, or cloud backend in the MVP.
+3. Keep modules small and easy to understand.
+4. Do not mark a feature complete until it has been run and checked.
+5. Update this file after each milestone.
 
-## Handover note
+## Handover
 
-When continuing work in a new chat or development session, read:
-1. `README.md`
-2. `PROJECT_STATUS.md`
-3. `docs/PRODUCT_SCOPE.md`
-4. `docs/ROADMAP.md`
-5. `docs/architecture/DECISIONS.md`
-
-Then inspect the actual source tree and latest commits. Documentation describes intended behaviour; the codebase is the source of truth for implemented behaviour.
+Read `README.md`, this file, `docs/PRODUCT_SCOPE.md`, `docs/ROADMAP.md`, and `docs/architecture/DECISIONS.md`. Then inspect the current branch and actual source tree. Docs describe intent; code and test results determine implementation status.
