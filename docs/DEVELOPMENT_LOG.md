@@ -100,3 +100,12 @@ A factual record of meaningful project changes. Planned work is not recorded as 
 - In either case, the app starts without demo data and skips automatic persistence, protecting potentially recoverable user data from accidental replacement.
 - Added a regression test for malformed stored workspace JSON.
 - This raises the expected automated test count to 26; the latest GitHub Actions run is pending.
+
+
+## 2026-12-15 — Knowledge Library storage protection
+
+- Found the same startup risk in Knowledge Library: a failed or malformed note read could look like an empty note list, after which the mount effect could write an empty list.
+- Added `loadInitialKnowledgeNotes()`, which reads the notes once and distinguishes a genuinely empty library from unavailable or malformed storage.
+- Knowledge Library now skips automatic writes when startup storage is unknown and shows its existing unsaved warning.
+- Added regression tests for inaccessible note storage and malformed note JSON.
+- Expected full test count is now 28; latest GitHub Actions verification is pending.
