@@ -8,13 +8,19 @@ A short record of meaningful project changes. Keep this factual; do not mark pla
 - Confirmed default branch is `main`.
 - Documented product scope, phased roadmap, architecture decisions, contribution workflow, and project status.
 
-## 2026-12-15 — Project Hub module
+## 2026-12-15 — Project Hub
 
-- Inspected GitHub Actions run logs. The workflow failed during `npm install`, not during Node setup.
-- Identified the unavailable `@types/react-dom@^19.3.2` range and changed it to `^19.3.0`.
-- Extracted the project card into `src/features/projects/ProjectCard.tsx`.
-- Added a reusable create/edit form in `src/features/projects/ProjectFormModal.tsx`.
-- Updated the app to support editing existing projects while preserving their IDs and refreshing their update timestamps.
-- Added styling for the project action buttons.
-- GitHub Actions confirmed dependency installation, TypeScript checking, and the Vite production build succeeded for the latest source commit.
-- Manual browser testing remains outstanding.
+- Extracted project cards and the shared create/edit form into feature components.
+- Added project editing while preserving IDs and refreshing update timestamps.
+- Corrected an unavailable React DOM type package version.
+- GitHub Actions confirmed dependency installation, TypeScript checking, and Vite production build on an earlier Project Hub commit.
+
+## 2026-12-15 — Project backup and restore
+
+- Added versioned JSON backup creation and strict restore validation.
+- Added export and import controls to the workspace header.
+- Added a 5 MB import file limit and confirmation before replacing workspace data.
+- Fixed empty-workspace initialisation so restoring an empty project list does not repopulate demo projects.
+- Added Node built-in tests for round-trip restore, malformed JSON, unsupported versions, invalid records, duplicate IDs, and empty workspaces.
+- Updated GitHub Actions to run `npm test` before the TypeScript check and production build.
+- CI for this new module is pending; manual browser testing is still required.
