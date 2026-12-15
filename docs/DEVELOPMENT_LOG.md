@@ -6,6 +6,14 @@ A short record of meaningful project changes. Keep this factual; do not mark pla
 
 - Confirmed private repository `sk620311488-ux/dev-atlas`.
 - Confirmed default branch is `main`.
-- Confirmed initial repository contained README and Node `.gitignore`.
 - Documented product scope, phased roadmap, architecture decisions, contribution workflow, and project status.
-- No application code has been created or tested yet.
+
+## 2026-12-15 — Project Hub module
+
+- Inspected GitHub Actions run logs. The workflow failed during `npm install`, not during Node setup.
+- Identified the unavailable `@types/react-dom@^19.3.2` range and changed it to `^19.3.0`.
+- Extracted the project card into `src/features/projects/ProjectCard.tsx`.
+- Added a reusable create/edit form in `src/features/projects/ProjectFormModal.tsx`.
+- Updated the app to support editing existing projects while preserving their IDs and refreshing their update timestamps.
+- Added styling for the project action buttons.
+- CI has not yet confirmed the dependency correction or the new module. Do not treat the build as verified.
