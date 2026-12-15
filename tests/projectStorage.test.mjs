@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { hasStoredWorkspace, loadProjects, saveProjects } from '../src/lib/projectStorage.ts'
+import { hasStoredWorkspace, loadInitialWorkspace, loadProjects, saveProjects } from '../src/lib/projectStorage.ts'
 
 const sampleProject = {
   id: 'project-1',
@@ -56,9 +56,28 @@ test('hasStoredWorkspace distinguishes an empty saved workspace from no workspac
   assert.equal(hasStoredWorkspace(), false)
 })
 
-test('storage failures are reported instead of being silently treated as saved', () => {
+test('storage read failures are unknown, not a new workspace', () => {
+  useStorage(null, true)
+  assert.equal(hasStoredWorkspace(), null)
+})
+
+test('initial workspace uses starter projects only when storage confirms a new install', () => {
+  const starters = [sampleProject]
+  useStorage()
+  assert.deepEqual(loadInitialWorkspace(starters), { projects: starters, storageAvailable: true })
+
+  useStorage('[]')
+  assert.deepEqual(loadInitialWorkspace(starters), { projects: [], storageAvailable: true })
+})
+
+test('unavailable storage starts safely without demo data or automatic persistence', () => {
+  useStorage(null, true)
+  assert.deepEqual(loadInitialWorkspace([sampleProject]), { projects: [], storageAvailable: false })
+})
+
+test('storage write failures are reported instead of being silently treated as saved', () => {
   useStorage(null, true)
   assert.equal(saveProjects([sampleProject]), false)
   assert.equal(loadProjects().length, 0)
-  assert.equal(hasStoredWorkspace(), false)
+  assert.equal(hasStoredWorkspace(), null)
 })
