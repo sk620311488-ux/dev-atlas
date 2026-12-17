@@ -222,8 +222,8 @@ export function CodeAtlas() {
             <p>Choose a project folder on desktop, or select multiple source files. Selected source files are analysed locally; their contents are not uploaded or saved.</p>
           </div>
           <div className="repository-import-actions">
-            <button type="button" onClick={() => openFilePicker('folder')}>Choose folder</button>
-            <button type="button" onClick={() => openFilePicker('files')}>Choose files</button>
+            <button type="button" onClick={() => { setForceFullRescan(false); openFilePicker('folder') }}>Choose folder</button>
+            <button type="button" onClick={() => { setForceFullRescan(false); openFilePicker('files') }}>Choose files</button>
             <button type="button" onClick={() => { setForceFullRescan(true); openFilePicker('folder') }}>Full rescan</button>
           </div>
         </div>
