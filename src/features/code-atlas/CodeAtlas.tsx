@@ -6,6 +6,15 @@ import {
   saveRepositoryIndex,
 } from '../../lib/repositoryIndex.mjs'
 import type { RepositoryIndex } from '../../lib/repositoryIndex.mjs'
+import {
+  buildSymbolIndex,
+  clearSymbolIndex,
+  loadSymbolIndex,
+  saveSymbolIndex,
+  MAX_SYMBOL_SOURCE_FILE_BYTES,
+  MAX_SYMBOL_SOURCE_TOTAL_BYTES,
+} from '../../lib/symbolIndex.mjs'
+import type { SymbolIndex } from '../../lib/symbolIndex.mjs'
 
 type AtlasNode = {
   id: string
@@ -45,6 +54,9 @@ export function CodeAtlas() {
   const [scale, setScale] = useState(1)
   const [expanded, setExpanded] = useState(true)
   const [repository, setRepository] = useState<RepositoryIndex | null>(() => loadRepositoryIndex())
+  const [symbols, setSymbols] = useState<SymbolIndex | null>(() => loadSymbolIndex())
+  const [selectedSymbolId, setSelectedSymbolId] = useState<string | null>(null)
+  const [isIndexingSymbols, setIsIndexingSymbols] = useState(false)
   const [importMessage, setImportMessage] = useState('')
   const fileInputRef = useRef<HTMLInputElement>(null)
   const selected = nodes.find((node) => node.id === selectedId) ?? nodes[0]
@@ -64,6 +76,13 @@ export function CodeAtlas() {
     if (!normalized) return repository.files
     return repository.files.filter((file) => [file.path, file.name, file.language, file.kind].join(' ').toLowerCase().includes(normalized))
   }, [repository, query])
+  const filteredSymbols = useMemo(() => {
+    if (!symbols) return []
+    const normalized = query.trim().toLowerCase()
+    if (!normalized) return symbols.symbols
+    return symbols.symbols.filter((symbol) => [symbol.name, symbol.kind, symbol.path, symbol.language, symbol.signature].join(' ').toLowerCase().includes(normalized))
+  }, [symbols, query])
+  const selectedSymbol = symbols?.symbols.find((symbol) => symbol.id === selectedSymbolId) ?? null
 
   function openFilePicker(mode: 'folder' | 'files') {
     const input = fileInputRef.current
@@ -78,7 +97,7 @@ export function CodeAtlas() {
     input.click()
   }
 
-  function handleRepositorySelection(event: ChangeEvent<HTMLInputElement>) {
+  async function handleRepositorySelection(event: ChangeEvent<HTMLInputElement>) {
     const selectedFiles = Array.from(event.currentTarget.files ?? [])
     const index = buildRepositoryIndex(selectedFiles)
     event.currentTarget.value = ''
@@ -89,21 +108,60 @@ export function CodeAtlas() {
     }
 
     setRepository(index)
-    const saved = saveRepositoryIndex(index)
-    setImportMessage(
-      saved
-        ? `Indexed ${index.summary.totalFiles} supported files from ${index.repositoryName}. Only file metadata was saved locally.`
-        : 'Files were indexed for this session, but browser storage could not save the index.',
-    )
+    setSymbols(null)
+    setSelectedSymbolId(null)
+    const indexSaved = saveRepositoryIndex(index)
+    setIsIndexingSymbols(true)
+    setImportMessage('Repository file metadata indexed. Reading selected source files locally for symbol extraction…')
+
+    try {
+      const selectedByPath = new Map(selectedFiles.map((file) => [
+        (file.webkitRelativePath || file.name).replace(/\\\\/g, '/').replace(/^\\.\\//, ''),
+        file,
+      ]))
+      const sourceFiles: Array<{ path: string; language: 'dart' | 'python'; content: string }> = []
+      let totalBytes = 0
+
+      for (const indexedFile of index.files) {
+        if (indexedFile.kind !== 'source') continue
+        const file = selectedByPath.get(indexedFile.path)
+        if (!file) continue
+        if (file.size > MAX_SYMBOL_SOURCE_FILE_BYTES || totalBytes + file.size > MAX_SYMBOL_SOURCE_TOTAL_BYTES) continue
+        try {
+          const content = await file.text()
+          totalBytes += file.size
+          sourceFiles.push({
+            path: indexedFile.path,
+            language: indexedFile.language as 'dart' | 'python',
+            content,
+          })
+        } catch {
+          // Keep the file index even if an individual local file cannot be read.
+        }
+      }
+
+      const symbolResult = buildSymbolIndex(sourceFiles)
+      setSymbols(symbolResult)
+      setSelectedSymbolId(symbolResult.symbols[0]?.id ?? null)
+      const symbolsSaved = saveSymbolIndex(symbolResult)
+      setImportMessage(
+        `Indexed ${index.summary.totalFiles} files and found ${symbolResult.summary.totalSymbols} declaration candidates in ${symbolResult.summary.scannedFiles} source files. Source contents were processed locally and are not stored. ${!indexSaved || !symbolsSaved ? 'Browser storage could not save all metadata.' : ''}`,
+      )
+    } finally {
+      setIsIndexingSymbols(false)
+    }
   }
 
   function removeRepositoryIndex() {
-    const removed = clearRepositoryIndex()
+    const removedIndex = clearRepositoryIndex()
+    const removedSymbols = clearSymbolIndex()
     setRepository(null)
+    setSymbols(null)
+    setSelectedSymbolId(null)
     setImportMessage(
-      removed
-        ? 'The saved repository file index was removed. Your original files were not changed.'
-        : 'The index was cleared from this view, but browser storage did not confirm deletion.',
+      removedIndex && removedSymbols
+        ? 'The saved repository and symbol indexes were removed. Your original files were not changed.'
+        : 'The indexes were cleared from this view, but browser storage did not confirm every deletion.',
     )
   }
 
@@ -142,6 +200,36 @@ export function CodeAtlas() {
               <span><strong>{repository.summary.dartFiles}</strong> Dart</span>
               <span><strong>{repository.summary.pythonFiles}</strong> Python</span>
               <span><strong>{repository.summary.manifestFiles}</strong> manifests</span>
+            </div>
+            <div className="repository-symbol-panel">
+              <div className="repository-symbol-heading">
+                <strong>Symbol index</strong>
+                <span>{isIndexingSymbols ? 'SCANNING LOCALLY…' : `${symbols?.summary.totalSymbols ?? 0} DECLARATIONS`}</span>
+              </div>
+              {symbols?.summary.skippedFiles ? <p className="repository-import-message">{symbols.summary.skippedFiles} source files were skipped by the local size/read limits.</p> : null}
+              {symbols && symbols.summary.totalSymbols > 0 ? (
+                <div className="repository-symbol-list">
+                  {filteredSymbols.slice(0, 200).map((symbol) => (
+                    <button type="button" key={symbol.id} className={`repository-symbol-row${selectedSymbolId === symbol.id ? ' selected' : ''}`} onClick={() => setSelectedSymbolId(symbol.id)}>
+                      <span className={`repository-symbol-kind ${symbol.kind}`}>{symbol.kind}</span>
+                      <strong>{symbol.name}</strong>
+                      <span className="repository-symbol-location">{symbol.path}:{symbol.line}</span>
+                    </button>
+                  ))}
+                  {filteredSymbols.length === 0 && <p className="repository-empty">No symbols match this search.</p>}
+                  {filteredSymbols.length > 200 && <p className="repository-empty">Showing 200 of {filteredSymbols.length} symbols. Refine your search.</p>}
+                </div>
+              ) : (
+                <p className="repository-empty">{isIndexingSymbols ? 'Reading selected source files…' : 'No declaration candidates found in the selected source files.'}</p>
+              )}
+              {selectedSymbol && (
+                <div className="repository-symbol-detail">
+                  <strong>{selectedSymbol.name}</strong>
+                  <code>{selectedSymbol.signature}</code>
+                  <span>{selectedSymbol.language.toUpperCase()} · {selectedSymbol.path}:{selectedSymbol.line}</span>
+                </div>
+              )}
+              <p className="repository-privacy-note">Declaration extraction is line-based and heuristic, not a complete compiler parser. Source text is not persisted or uploaded.</p>
             </div>
             {repository.summary.truncated && <p className="repository-import-message">The file index reached its 5,000-file safety limit. Import a smaller project or a focused folder.</p>}
             <div className="repository-file-list" aria-label="Indexed repository files">
@@ -223,7 +311,7 @@ export function CodeAtlas() {
           {selected.children && <div className="atlas-related"><span>CONTAINS / CONNECTS TO</span><div>{selected.children.map((id) => <button key={id} type="button" onClick={() => setSelectedId(id)}>{nodes.find((node) => node.id === id)?.title} ↗</button>)}</div></div>}
         </>}
       </aside>
-      <p className="atlas-footnote">Imported repository file index is real metadata. The node canvas above remains labelled sample data until symbol analysis is implemented.</p>
+      <p className="atlas-footnote">Imported file and symbol indexes are real local analysis results. The node canvas above remains labelled sample data until verified dependency relationships are implemented.</p>
     </section>
   )
 }
