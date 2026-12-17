@@ -121,6 +121,7 @@ The roadmap records implementation status, not promises or deadlines. A feature 
 - [x] Add an explicit full-rescan action
 - [x] Keep source text transient and preserve the 1 MiB/file, 20 MiB/scan, and 10,000-symbol limits
 - [x] Add automated tests for classification, cache reuse, deletion, full rescan, and storage failures
+- [x] Pass GitHub Actions run #293: 67 tests, TypeScript check, and production build
 - [ ] Verify repeated folder import, changed-file detection, deletion, and full rescan in a browser
 - [ ] Consider content hashing or stronger file identity if metadata-only change detection proves insufficient
 
