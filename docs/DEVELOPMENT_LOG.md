@@ -119,3 +119,15 @@ A factual record of meaningful project changes. Planned work is not recorded as 
 - Added responsive styling and a visible DEMO DATA indicator. The prototype uses sample data only and does not scan, upload, or analyse a repository.
 - No graph runtime dependency or AI provider was added.
 - Updated project status, roadmap, and architecture documentation. Automated CI and manual browser verification are pending.
+
+
+## 2026-12-17 — M12 Repository Import & File Index (first implementation)
+
+- Audited the Code Atlas component, app routing, project status, roadmap, package configuration, and existing storage/test conventions before implementation.
+- Added an explicit folder picker where supported and a multi-file selection fallback.
+- Added metadata-only indexing for Dart/Flutter and Python source files plus common project manifests.
+- Added filtering of common generated/dependency directories, unsafe relative-path rejection, duplicate removal, deterministic path sorting, and a 5,000-file safety limit.
+- Persisted only repository name, paths, file sizes, extensions, language labels, and summary counts in browser localStorage. Source file contents are not read or uploaded.
+- Added a repository file list and index summary to Code Atlas. The existing node canvas remains explicitly labelled sample data until symbol and dependency analysis are implemented.
+- Added automated tests for Flutter/Dart, Python, mixed repositories, ignored folders, duplicate and unsafe paths, persistence, storage failures, and malformed saved indexes.
+- GitHub Actions verification for these M12 changes is pending; browser/manual testing is also pending.
