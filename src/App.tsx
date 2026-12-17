@@ -7,6 +7,7 @@ import { KnowledgeLibrary } from './features/knowledge/KnowledgeLibrary'
 import { TechnologyTracker } from './features/technologies/TechnologyTracker'
 import { Timeline } from './features/timeline/Timeline'
 import { WorkspaceHealth } from './features/recovery/WorkspaceHealth'
+import { CodeAtlas } from './features/code-atlas/CodeAtlas'
 import { createProject, loadInitialWorkspace, saveProjects } from './lib/projectStorage'
 import type { NewProject, Project } from './types/project'
 
@@ -99,6 +100,7 @@ function App() {
     Overview: 'Good to see you.',
     Projects: 'Your projects',
     'Atlas Graph': 'See how it connects.',
+    'Code Atlas': 'Explore your software visually.',
     'Knowledge Library': 'Your knowledge, organised.',
     'Technology Tracker': 'Your technology stack, mapped.',
     Timeline: 'Plan what comes next.',
@@ -108,12 +110,13 @@ function App() {
     Overview: 'Your development world, in one place.',
     Projects: 'Keep every build, idea, and technical detail organised.',
     'Atlas Graph': 'Explore the connections between projects and technologies.',
+    'Code Atlas': 'A Blueprint-inspired canvas for understanding code architecture.',
     'Knowledge Library': 'Collect technical notes and connect them to your projects.',
     'Technology Tracker': 'Explore technologies across all your projects.',
     Timeline: 'Turn project ideas into dated, trackable milestones.',
     'Storage Health': 'Check what this browser can safely read and how to recover it.',
   }
-  const hideNewProject = ['Atlas Graph', 'Knowledge Library', 'Technology Tracker', 'Timeline', 'Storage Health'].includes(activeNav)
+  const hideNewProject = ['Atlas Graph', 'Code Atlas', 'Knowledge Library', 'Technology Tracker', 'Timeline', 'Storage Health'].includes(activeNav)
 
   return (
     <div className="app-shell">
@@ -144,6 +147,9 @@ function App() {
           </button>
           <button className={activeNav === 'Atlas Graph' ? 'nav-item active' : 'nav-item'} onClick={() => { setActiveNav('Atlas Graph'); setMobileNavOpen(false) }}>
             <span className="nav-icon">◇</span> Atlas Graph
+          </button>
+          <button className={activeNav === 'Code Atlas' ? 'nav-item active' : 'nav-item'} onClick={() => { setActiveNav('Code Atlas'); setMobileNavOpen(false) }}>
+            <span className="nav-icon">⌘</span> Code Atlas <span className="soon">NEW</span>
           </button>
           <button className={activeNav === 'Knowledge Library' ? 'nav-item active' : 'nav-item'} onClick={() => { setActiveNav('Knowledge Library'); setMobileNavOpen(false) }}>
             <span className="nav-icon">▤</span> Knowledge Library
@@ -192,6 +198,8 @@ function App() {
 
           {activeNav === 'Atlas Graph' ? (
             <AtlasGraph projects={projects} />
+          ) : activeNav === 'Code Atlas' ? (
+            <CodeAtlas />
           ) : activeNav === 'Knowledge Library' ? (
             <KnowledgeLibrary projects={projects} />
           ) : activeNav === 'Technology Tracker' ? (
