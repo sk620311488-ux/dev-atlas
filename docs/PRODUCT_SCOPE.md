@@ -2,7 +2,7 @@
 
 ## 1. Product statement
 
-DevAtlas is a local-first workspace for developers to organise projects, understand the technologies used by each project, keep related technical notes, and plan project milestones.
+DevAtlas is a local-first visual workspace for developers to organise projects, understand the technologies used by each project, keep related technical notes, and plan project milestones.
 
 It is not an IDE, Git hosting platform, cloud provider, or replacement for a full task manager.
 
@@ -25,7 +25,8 @@ Development context is spread across repositories, project folders, technology l
 - **Knowledge Library:** create, edit, delete, and search technical notes linked to projects.
 - **Technology Tracker:** searchable inventory of technologies and the projects using them.
 - **Timeline:** create, edit, delete, search, and chronologically view project milestones.
-- **Local storage feedback:** warn when project, note, or milestone persistence is unavailable.
+- **Storage Health:** read-only inspection of project, note, and milestone storage, with backup-first recovery guidance.
+- **Mobile navigation:** accessible menu control reveals the workspace destinations on small screens and closes after a destination is selected.
 
 The graph maps project-to-technology relationships. It does not support arbitrary architecture nodes, custom edges, or saved graph layouts.
 
@@ -38,7 +39,7 @@ The graph maps project-to-technology relationships. It does not support arbitrar
 - Store project records in browser local storage.
 - Use starter examples only when storage confirms a new workspace.
 
-### 5.2 Project backup and restore
+### 5.2 Workspace backup and restore
 - Export projects, notes, and milestones together as version 2 JSON.
 - Validate app identity, schema version, timestamps, all collection records, collection limits, and duplicate IDs.
 - Limit imports to 5 MB and ask before replacing the complete workspace. Version 1 imports replace projects only and preserve current notes and milestones.
@@ -68,7 +69,18 @@ The graph maps project-to-technology relationships. It does not support arbitrar
 - Display milestones in chronological order and allow search.
 - Preserve milestones if a project is deleted, labelling them as unlinked.
 - Store milestones locally and warn when storage cannot be read or written.
-- Combined backup with projects and notes remains future work.
+- Include milestones in version 2 combined workspace backups.
+
+### 5.7 Storage Health
+- Inspect project, note, and milestone collections without mutating stored data.
+- Distinguish empty, healthy, partially invalid, malformed, and unavailable storage.
+- Show record counts when they can be determined.
+- Recommend exporting readable data before attempting backup restoration.
+
+### 5.8 Mobile navigation
+- Provide a visible menu toggle at the mobile breakpoint.
+- Expose every workspace destination, including Atlas Graph and Storage Health.
+- Announce the menu's expanded/collapsed state and close it after navigation.
 
 ## 6. Explicitly out of scope for the first web prototype
 
@@ -79,7 +91,7 @@ The graph maps project-to-technology relationships. It does not support arbitrar
 - Automatic full-codebase indexing.
 - Full API client comparable to Postman.
 - Environment-variable or secret management.
-- Plugin marketplace or mobile application.
+- Plugin marketplace or native mobile application.
 
 Desktop packaging and SQLite are later evaluation items, not current MVP requirements.
 
@@ -95,4 +107,4 @@ Desktop packaging and SQLite are later evaluation items, not current MVP require
 
 ## 8. Definition of a verified release
 
-A release requires browser checks for create/edit/delete/search, backup/restore, note persistence, graph selection, technology search, milestone management, responsive layouts, and keyboard interactions. Known limitations must be documented before release.
+A release requires browser checks for create/edit/delete/search, backup/restore, note persistence, graph selection, technology search, milestone management, Storage Health states, responsive navigation, and keyboard interactions. Screen-reader behaviour should be reviewed. Known limitations must be documented before release.
