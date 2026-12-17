@@ -6,6 +6,7 @@ import { AtlasGraph } from './features/graph/AtlasGraph'
 import { KnowledgeLibrary } from './features/knowledge/KnowledgeLibrary'
 import { TechnologyTracker } from './features/technologies/TechnologyTracker'
 import { Timeline } from './features/timeline/Timeline'
+import { WorkspaceHealth } from './features/recovery/WorkspaceHealth'
 import { createProject, loadInitialWorkspace, saveProjects } from './lib/projectStorage'
 import type { NewProject, Project } from './types/project'
 
@@ -100,6 +101,7 @@ function App() {
     'Knowledge Library': 'Your knowledge, organised.',
     'Technology Tracker': 'Your technology stack, mapped.',
     Timeline: 'Plan what comes next.',
+    'Storage Health': 'Protect your workspace data.',
   }
   const pageSubtitles: Record<string, string> = {
     Overview: 'Your development world, in one place.',
@@ -108,8 +110,9 @@ function App() {
     'Knowledge Library': 'Collect technical notes and connect them to your projects.',
     'Technology Tracker': 'Explore technologies across all your projects.',
     Timeline: 'Turn project ideas into dated, trackable milestones.',
+    'Storage Health': 'Check what this browser can safely read and how to recover it.',
   }
-  const hideNewProject = ['Atlas Graph', 'Knowledge Library', 'Technology Tracker', 'Timeline'].includes(activeNav)
+  const hideNewProject = ['Atlas Graph', 'Knowledge Library', 'Technology Tracker', 'Timeline', 'Storage Health'].includes(activeNav)
 
   return (
     <div className="app-shell">
@@ -138,6 +141,9 @@ function App() {
           </button>
           <button className={activeNav === 'Timeline' ? 'nav-item active' : 'nav-item'} onClick={() => setActiveNav('Timeline')}>
             <span className="nav-icon">◷</span> Timeline
+          </button>
+          <button className={activeNav === 'Storage Health' ? 'nav-item active' : 'nav-item'} onClick={() => setActiveNav('Storage Health')}>
+            <span className="nav-icon">♡</span> Storage Health
           </button>
         </nav>
 
@@ -180,6 +186,8 @@ function App() {
             <TechnologyTracker projects={projects} />
           ) : activeNav === 'Timeline' ? (
             <Timeline projects={projects} />
+          ) : activeNav === 'Storage Health' ? (
+            <WorkspaceHealth projects={projects} projectStorageAvailable={initialWorkspace.storageAvailable} />
           ) : (
             <section className="projects-section">
               <div className="section-heading">
