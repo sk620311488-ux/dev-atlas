@@ -156,3 +156,6 @@ A factual record of meaningful project changes. Planned work is not recorded as 
 - Added automated tests for all diagnostic states and the three-collection summary.
 - Added navigation and responsive styling.
 - CI and manual browser verification are pending.
+
+- Corrected the storage diagnostic declaration typing after CI identified a mismatch; the final M09 branch head passed GitHub Actions run #210 with 44 tests, TypeScript checking, and the Vite production build.
+- Manual browser verification remains pending.
