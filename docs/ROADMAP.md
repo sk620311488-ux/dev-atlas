@@ -87,16 +87,19 @@ The roadmap records implementation status, not promises or deadlines. A feature 
 - [x] Add a Blueprint-inspired canvas with module, file, service, and test node styles
 - [x] Add relationship wires, node selection, an inspector, search, zoom, and reset controls
 - [x] Label initial architecture content clearly as sample/demo data
-- [ ] Add repository import and a safe file index
+- [x] Add repository import and a safe metadata-only file index (M12 first slice)
 - [ ] Verify canvas behaviour at desktop and mobile widths
-- [ ] Pass GitHub Actions tests, TypeScript check, and production build
+- [x] Previous canvas commits passed GitHub Actions tests, TypeScript check, and production build
 
-## M12 — Repository Import & File Index (proposed)
-- [ ] Import a repository from an explicitly selected source
-- [ ] Index supported source files and classify file types
-- [ ] Ignore generated/dependency folders safely
-- [ ] Persist repository metadata locally and support re-indexing
-- [ ] Replace demo graph nodes with imported repository data
+## M12 — Repository Import & File Index (in progress)
+- [x] Import a project folder where browser folder selection is supported, with multi-file selection as a fallback
+- [x] Index Dart (`.dart`) and Python (`.py`) source files plus common project manifests
+- [x] Ignore common generated/dependency folders and reject unsafe relative paths
+- [x] Persist metadata-only repository indexes locally and allow re-import/removal
+- [x] Cap an index at 5,000 files and display a clear truncation notice
+- [ ] Verify folder and multi-file selection, persistence, filtering, and removal in a browser
+- [ ] Replace demo canvas nodes with imported file/folder nodes after the file index is verified
+- [ ] Add symbol extraction for Dart and Python in a later module
 
 ## Later evaluation — not commitments
 - Desktop packaging with Tauri.
