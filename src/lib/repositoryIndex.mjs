@@ -16,7 +16,7 @@ const MANIFEST_NAMES = new Set([
 const IGNORED_DIRECTORIES = new Set([
   '.git', '.dart_tool', '.idea', '.pytest_cache', '.mypy_cache', '.tox',
   '.venv', '.next', '.gradle', '__pycache__', 'build', 'coverage',
-  'dist', 'node_modules', ' Pods', 'target', 'venv', 'vendor',
+  'dist', 'node_modules', 'pods', 'target', 'venv', 'vendor',
 ])
 
 function getDefaultStorage() {
