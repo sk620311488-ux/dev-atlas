@@ -144,4 +144,4 @@ A factual record of meaningful project changes. Planned work is not recorded as 
 - Added 1 MiB per-file, 20 MiB per-scan, and 10,000-symbol safety limits.
 - Added automated tests for Dart/Python declarations, nested Python functions, metadata persistence, malformed/unavailable storage, and file-size limits.
 - The recogniser is intentionally described as heuristic, not a complete compiler parser. Verified dependency edges and graph integration remain future work.
-- GitHub Actions verification and manual browser testing are pending.
+- GitHub Actions run [#272](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50092427876) passed all 61 tests, TypeScript checking, and the production build. Manual browser testing remains pending.
