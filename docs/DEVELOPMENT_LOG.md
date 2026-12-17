@@ -145,3 +145,15 @@ A factual record of meaningful project changes. Planned work is not recorded as 
 - Added automated tests for Dart/Python declarations, nested Python functions, metadata persistence, malformed/unavailable storage, and file-size limits.
 - The recogniser is intentionally described as heuristic, not a complete compiler parser. Verified dependency edges and graph integration remain future work.
 - GitHub Actions run [#277](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50092700555) passed all 61 tests, TypeScript checking, and the production build. Manual browser testing remains pending.
+
+
+## 2026-12-17 — M14 Incremental Repository Scanning (first implementation)
+
+- Created dedicated branch `feat/incremental-code-scanning` from the M13 symbol-intelligence branch; `main` remains untouched.
+- Added a local incremental scan cache containing file metadata and per-file symbol metadata, never source text.
+- Added path/language/size/last-modified comparison to classify selected source files as new, changed, unchanged, or deleted.
+- Reused cached symbols for unchanged files, re-analysed only new/changed files, replaced stale symbols for changed files, and removed symbols for deleted files.
+- Added a Full rescan action for cases where metadata comparison is insufficient or users want a fresh analysis.
+- Preserved the 1 MiB per-file, 20 MiB per-scan, and 10,000-symbol limits. The 20 MiB read budget applies to files actually re-analysed during the current scan.
+- Added automated tests for change classification, reuse, replacement, deletion, full rescan, and local-storage failure handling.
+- Metadata-based detection can miss a content change if path, size, and last-modified time all remain identical; a full rescan is the fallback. Browser verification remains pending.
