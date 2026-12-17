@@ -1,0 +1,9 @@
+export interface StorageInspection {
+  key: string
+  status: 'empty' | 'healthy' | 'partial' | 'corrupt' | 'unavailable'
+  recordCount: number | null
+  validCount: number | null
+  bytes: number | null
+}
+export function inspectStorageCollection(storage: Storage, key: string, loadedCount: number): StorageInspection
+export function inspectWorkspaceStorage(storage: Storage, counts: { projects: number; notes: number; milestones: number }): StorageInspection[]
