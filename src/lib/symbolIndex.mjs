@@ -1,12 +1,12 @@
 export const REPOSITORY_SYMBOLS_KEY = 'dev-atlas.repository-symbols.v1'
 export const MAX_SYMBOL_SOURCE_FILE_BYTES = 1024 * 1024
 export const MAX_SYMBOL_SOURCE_TOTAL_BYTES = 20 * 1024 * 1024
-export const MAX_INDEXED_SYMBOLS = 20000
+export const MAX_INDEXED_SYMBOLS = 10000
 
 const IDENTIFIER = '[A-Za-z_$][\\w$]*'
 
 function indentation(line) {
-  return line.match(/^\s*/)?.[0].replace(/\\t/g, '  ').length ?? 0
+  return line.match(/^\s*/)?.[0].replace(/\t/g, '  ').length ?? 0
 }
 
 function addSymbol(output, file, kind, name, line, signature) {
@@ -18,18 +18,20 @@ function addSymbol(output, file, kind, name, line, signature) {
     language: file.language,
     path: file.path,
     line,
-    signature: signature.trim().slice(0, 240),
+    signature: signature.trim().slice(0, 160),
   })
 }
 
 function extractPython(source, file, output) {
   const classStack = []
+  const functionStack = []
   const lines = source.split(/\r?\n/)
   for (let index = 0; index < lines.length && output.length < MAX_INDEXED_SYMBOLS; index += 1) {
     const text = lines[index]
     if (!text.trim() || text.trimStart().startsWith('#')) continue
     const indent = indentation(text)
     while (classStack.length && indent <= classStack.at(-1).indent) classStack.pop()
+    while (functionStack.length && indent <= functionStack.at(-1).indent) functionStack.pop()
 
     const classMatch = text.match(new RegExp(`^\\s*class\\s+(${IDENTIFIER})\\b`))
     if (classMatch) {
@@ -40,7 +42,8 @@ function extractPython(source, file, output) {
 
     const functionMatch = text.match(new RegExp(`^\\s*(?:async\\s+)?def\\s+(${IDENTIFIER})\\s*\\(`))
     if (functionMatch) {
-      addSymbol(output, file, classStack.length ? 'method' : 'function', functionMatch[1], index + 1, text)
+      addSymbol(output, file, classStack.length && functionStack.length === 0 ? 'method' : 'function', functionMatch[1], index + 1, text)
+      functionStack.push({ indent })
     }
   }
 }
