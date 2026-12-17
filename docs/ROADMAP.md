@@ -82,6 +82,22 @@ The roadmap records implementation status, not promises or deadlines. A feature 
 - [ ] Manual mobile browser verification
 - [ ] Keyboard and screen-reader verification
 
+## M11 — Code Atlas Blueprint Canvas foundation
+- [x] Add a separate Code Atlas destination without changing the existing Atlas Graph
+- [x] Add a Blueprint-inspired canvas with module, file, service, and test node styles
+- [x] Add relationship wires, node selection, an inspector, search, zoom, and reset controls
+- [x] Label initial architecture content clearly as sample/demo data
+- [ ] Add repository import and a safe file index
+- [ ] Verify canvas behaviour at desktop and mobile widths
+- [ ] Pass GitHub Actions tests, TypeScript check, and production build
+
+## M12 — Repository Import & File Index (proposed)
+- [ ] Import a repository from an explicitly selected source
+- [ ] Index supported source files and classify file types
+- [ ] Ignore generated/dependency folders safely
+- [ ] Persist repository metadata locally and support re-indexing
+- [ ] Replace demo graph nodes with imported repository data
+
 ## Later evaluation — not commitments
 - Desktop packaging with Tauri.
 - SQLite persistence for desktop.
