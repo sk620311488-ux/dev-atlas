@@ -130,4 +130,4 @@ A factual record of meaningful project changes. Planned work is not recorded as 
 - Persisted only repository name, paths, file sizes, extensions, language labels, and summary counts in browser localStorage. Source file contents are not read or uploaded.
 - Added a repository file list and index summary to Code Atlas. The existing node canvas remains explicitly labelled sample data until symbol and dependency analysis are implemented.
 - Added automated tests for Flutter/Dart, Python, mixed repositories, ignored folders, duplicate and unsafe paths, persistence, storage failures, and malformed saved indexes.
-- GitHub Actions verification for these M12 changes is pending; browser/manual testing is also pending.
+- GitHub Actions run [#251](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50091024861) passed all 53 tests, TypeScript checking, and the production build. Browser/manual testing is still pending.
