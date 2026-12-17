@@ -124,7 +124,7 @@ export function buildSymbolIndex(sourceFiles, indexedAt = new Date().toISOString
       scannedFiles,
       skippedFiles,
       scannedBytes,
-      truncated: symbols.length > MAX_INDEXED_SYMBOLS,
+      truncated: symbols.length >= MAX_INDEXED_SYMBOLS,
     },
   }
 }
