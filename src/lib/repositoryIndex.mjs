@@ -28,9 +28,11 @@ function getDefaultStorage() {
 }
 
 function normalisePath(value) {
-  const path = String(value ?? '').replace(/\\/g, '/').replace(/^\.\//, '')
-  if (!path || path.startsWith('/') || path.split('/').some((part) => part === '..')) return null
-  return path
+  const rawPath = String(value ?? '').replace(/\\/g, '/')
+  if (!rawPath || rawPath.startsWith('/') || /^[a-z]:\\//i.test(rawPath)) return null
+  const parts = rawPath.split('/').filter((part) => part && part !== '.')
+  if (!parts.length || parts.some((part) => part === '..')) return null
+  return parts.join('/')
 }
 
 function isIgnoredPath(path) {
@@ -46,16 +48,22 @@ function isValidIndex(value) {
   return Boolean(
     value && typeof value === 'object' &&
     value.schemaVersion === 1 &&
-    typeof value.repositoryName === 'string' &&
-    typeof value.indexedAt === 'string' &&
+    typeof value.repositoryName === 'string' && value.repositoryName.trim().length > 0 &&
+    typeof value.indexedAt === 'string' && Number.isFinite(Date.parse(value.indexedAt)) &&
+    ['flutter', 'dart', 'python', 'mixed', 'unknown'].includes(value.projectType) &&
     Array.isArray(value.files) &&
     value.files.length <= MAX_INDEXED_FILES &&
     value.files.every((file) =>
-      file && typeof file.path === 'string' &&
+      file && typeof file.path === 'string' && file.path.length > 0 &&
+      typeof file.name === 'string' && typeof file.extension === 'string' &&
       (file.language === 'dart' || file.language === 'python' || file.language === 'config') &&
       (file.kind === 'source' || file.kind === 'manifest') &&
       Number.isFinite(file.size) && file.size >= 0
-    )
+    ) &&
+    value.summary && typeof value.summary === 'object' &&
+    ['totalFiles', 'dartFiles', 'pythonFiles', 'manifestFiles', 'ignoredCount'].every((key) =>
+      Number.isInteger(value.summary[key]) && value.summary[key] >= 0
+    ) && typeof value.summary.truncated === 'boolean'
   )
 }
 
@@ -81,8 +89,8 @@ export function buildRepositoryIndex(inputFiles, indexedAt = new Date().toISOStr
     if (!repositoryName && parts.length > 1) repositoryName = parts[0]
     const name = parts.at(-1)
     const extension = extensionOf(name)
-    const sourceLanguage = SOURCE_EXTENSIONS.get(extension)
     const isManifest = MANIFEST_NAMES.has(name.toLowerCase())
+    const sourceLanguage = isManifest ? null : SOURCE_EXTENSIONS.get(extension)
 
     if (!sourceLanguage && !isManifest) {
       ignoredCount += 1
