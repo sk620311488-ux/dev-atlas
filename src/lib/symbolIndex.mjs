@@ -6,7 +6,7 @@ export const MAX_INDEXED_SYMBOLS = 20000
 const IDENTIFIER = '[A-Za-z_$][\\w$]*'
 
 function indentation(line) {
-  return line.match(/^\\s*/)?.[0].replace(/\\t/g, '  ').length ?? 0
+  return line.match(/^\s*/)?.[0].replace(/\\t/g, '  ').length ?? 0
 }
 
 function addSymbol(output, file, kind, name, line, signature) {
@@ -24,7 +24,7 @@ function addSymbol(output, file, kind, name, line, signature) {
 
 function extractPython(source, file, output) {
   const classStack = []
-  const lines = source.split(/\\r?\\n/)
+  const lines = source.split(/\r?\n/)
   for (let index = 0; index < lines.length && output.length < MAX_INDEXED_SYMBOLS; index += 1) {
     const text = lines[index]
     if (!text.trim() || text.trimStart().startsWith('#')) continue
@@ -46,7 +46,7 @@ function extractPython(source, file, output) {
 }
 
 function extractDart(source, file, output) {
-  const lines = source.split(/\\r?\\n/)
+  const lines = source.split(/\r?\n/)
   let braceDepth = 0
   for (let index = 0; index < lines.length && output.length < MAX_INDEXED_SYMBOLS; index += 1) {
     const text = lines[index]
@@ -59,7 +59,7 @@ function extractDart(source, file, output) {
     let match = text.match(new RegExp(`^\\s*(?:(?:abstract|base|final|interface|sealed)\\s+)?class\\s+(${IDENTIFIER})\\b`))
     if (match) addSymbol(output, file, 'class', match[1], index + 1, text)
     else if ((match = text.match(new RegExp(`^\\s*enum\\s+(${IDENTIFIER})\\b`)))) addSymbol(output, file, 'enum', match[1], index + 1, text)
-    else if ((match = text.match(new RegExp(`^\\s* mixin\\s+(${IDENTIFIER})\\b`.replace('^\\s* ', '^\\s*'))))) addSymbol(output, file, 'mixin', match[1], index + 1, text)
+    else if ((match = text.match(new RegExp(`^\\s*mixin\\s+(${IDENTIFIER})\\b`)))) addSymbol(output, file, 'mixin', match[1], index + 1, text)
     else if ((match = text.match(new RegExp(`^\\s*typedef\\s+(${IDENTIFIER})\\b`)))) addSymbol(output, file, 'typedef', match[1], index + 1, text)
     else if ((match = text.match(new RegExp(`^\\s*extension(?:\\s+(${IDENTIFIER}))?\\s+on\\s+`)))) addSymbol(output, file, 'extension', match[1] || 'unnamed extension', index + 1, text)
     else if ((match = text.match(new RegExp(`^\\s*(?:static\\s+)?(?:get|set)\\s+(${IDENTIFIER})\\b`)))) addSymbol(output, file, 'accessor', match[1], index + 1, text)
