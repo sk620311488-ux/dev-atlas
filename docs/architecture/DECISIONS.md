@@ -103,3 +103,19 @@ This document records the decisions that explain the current implementation. Pro
 - Persist metadata only in local browser storage, with a bounded file count.
 - Keep sample canvas relationships distinct from verified code relationships.
 - Add Dart/Python symbol analysis as a separate later milestone.
+
+
+## ADR-010 — First-pass local symbol extraction before dependency graphs
+
+**Status:** Accepted for the first symbol-intelligence implementation
+
+**Decision:** After explicit user selection of a Dart/Python project, read supported source files locally in the browser and extract declaration candidates with a small deterministic recogniser. Persist only symbol metadata (name, kind, path, line, and a bounded signature); never persist or upload source contents.
+
+**Reasoning:** Validate the file-to-symbol workflow without introducing compiler toolchains, parser dependencies, cloud processing, or AI cost. The first implementation should be useful but must be honest about heuristic limits.
+
+**Consequences:**
+- Bound source reading to 1 MiB per file and 20 MiB per scan, and cap the symbol index at 10,000 records.
+- Label results as declaration candidates and identify the recogniser as line-based/heuristic.
+- Keep sample canvas nodes separate from real imported file/symbol metadata.
+- Do not create dependency edges until they can be grounded in deterministic source evidence.
+- Consider language-specific parser adapters only when the lightweight recogniser's limitations are understood.
