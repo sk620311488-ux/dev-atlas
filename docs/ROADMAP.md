@@ -97,6 +97,7 @@ The roadmap records implementation status, not promises or deadlines. A feature 
 - [x] Ignore common generated/dependency folders and reject unsafe relative paths
 - [x] Persist metadata-only repository indexes locally and allow re-import/removal
 - [x] Cap an index at 5,000 files and display a clear truncation notice
+- [x] Pass GitHub Actions run #251: 53 tests, TypeScript check, and production build
 - [ ] Verify folder and multi-file selection, persistence, filtering, and removal in a browser
 - [ ] Replace demo canvas nodes with imported file/folder nodes after the file index is verified
 - [ ] Add symbol extraction for Dart and Python in a later module
