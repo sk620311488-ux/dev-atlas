@@ -25,6 +25,11 @@ function isValidCache(value) {
     value && typeof value === 'object' && value.schemaVersion === 1 &&
     typeof value.indexedAt === 'string' && Number.isFinite(Date.parse(value.indexedAt)) &&
     Array.isArray(value.files) &&
+    Array.isArray(value.symbols) && value.symbols.length <= MAX_INDEXED_SYMBOLS &&
+    value.symbols.every(isSymbol) &&
+    value.summary && ['totalSymbols', 'classes', 'functions', 'methods', 'other', 'scannedFiles', 'skippedFiles', 'scannedBytes'].every((key) =>
+      Number.isInteger(value.summary[key]) && value.summary[key] >= 0
+    ) && typeof value.summary.truncated === 'boolean' &&
     value.files.every((file) =>
       isDescriptor(file) && Array.isArray(file.symbols) &&
       file.symbols.every((symbol) => isSymbol(symbol) && symbol.path === file.path)
