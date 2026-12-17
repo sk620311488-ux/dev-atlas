@@ -87,3 +87,19 @@ This document records the decisions that explain the current implementation. Pro
 - Source code must not be sent to an external AI provider without explicit user consent.
 - Core graph exploration must remain useful without AI or paid APIs.
 - The current canvas prototype contains sample data only. Repository import, parsing, verified graph edges, and AI integration are future work.
+
+
+## ADR-009 — Start repository analysis with Dart/Flutter and Python file metadata
+
+**Status:** Accepted for the first repository-index milestone
+
+**Decision:** The first Code Atlas import/index scope supports Dart/Flutter and Python only. The initial browser importer records relative paths, file names, extensions, sizes, language labels, and common project manifests. It does not read source contents or claim to understand symbols or dependencies.
+
+**Reasoning:** Begin with the project types the developer actually builds, keep the first import step small, and validate safe local indexing before adding parsers or AI.
+
+**Consequences:**
+- Use browser folder selection where available and multi-file selection as a fallback.
+- Ignore common generated/dependency folders and reject unsafe relative paths.
+- Persist metadata only in local browser storage, with a bounded file count.
+- Keep sample canvas relationships distinct from verified code relationships.
+- Add Dart/Python symbol analysis as a separate later milestone.
