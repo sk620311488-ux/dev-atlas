@@ -81,11 +81,11 @@ No AI service, cloud backend, graph library, or additional runtime dependency is
 | Manual browser testing | Not yet performed |
 | Responsive, keyboard, and screen-reader review | Not yet performed |
 | M12 repository index automated verification | Passed: 53 tests, TypeScript check, and production build on run #251 |
-| M13 symbol extraction automated verification | Pending CI for `feat/code-atlas-symbol-intelligence` |
+| M13 symbol extraction automated verification | Passed: 61 tests, TypeScript check, and production build on run #272 |
 | M11–M13 manual browser/mobile verification | Not yet performed; import, source scanning, persistence, and responsive symbol list need browser testing |
 | Release | Not done |
 
-M10 workflow run [#219](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50065230777) completed successfully on commit `3060d0fc3971d1bc336447754a0cefbda8c57653`. M12 workflow run [#251](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50091024861) completed successfully on commit `d83d65afb2360746b4738e36b913d2986357c69f`: all 53 tests passed, followed by successful TypeScript checking and production build. M13 CI is pending. Do not infer a manual browser check from CI.
+M10 workflow run [#219](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50065230777) completed successfully on commit `3060d0fc3971d1bc336447754a0cefbda8c57653`. M12 workflow run [#251](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50091024861) completed successfully on commit `d83d65afb2360746b4738e36b913d2986357c69f`: all 53 tests passed, followed by successful TypeScript checking and production build. M13 workflow run [#272](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50092427876) completed successfully on commit `ab60c795c332d41aaf497473d995a7788905e478`: all 61 tests passed, followed by successful TypeScript checking and production build. Do not infer a manual browser check from CI.
 
 ## Known limitations
 
