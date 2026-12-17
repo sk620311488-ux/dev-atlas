@@ -116,17 +116,18 @@ export function CodeAtlas() {
 
     try {
       const selectedByPath = new Map(selectedFiles.map((file) => [
-        (file.webkitRelativePath || file.name).replace(/\\\\/g, '/').replace(/^\\.\\//, ''),
+        (file.webkitRelativePath || file.name).replace(/\\/g, '/').replace(/^\.\//, ''),
         file,
       ]))
       const sourceFiles: Array<{ path: string; language: 'dart' | 'python'; content: string }> = []
       let totalBytes = 0
+      let skippedSourceFiles = 0
 
       for (const indexedFile of index.files) {
         if (indexedFile.kind !== 'source') continue
         const file = selectedByPath.get(indexedFile.path)
         if (!file) continue
-        if (file.size > MAX_SYMBOL_SOURCE_FILE_BYTES || totalBytes + file.size > MAX_SYMBOL_SOURCE_TOTAL_BYTES) continue
+        if (file.size > MAX_SYMBOL_SOURCE_FILE_BYTES || totalBytes + file.size > MAX_SYMBOL_SOURCE_TOTAL_BYTES) { skippedSourceFiles += 1; continue }
         try {
           const content = await file.text()
           totalBytes += file.size
@@ -136,11 +137,13 @@ export function CodeAtlas() {
             content,
           })
         } catch {
+          skippedSourceFiles += 1
           // Keep the file index even if an individual local file cannot be read.
         }
       }
 
       const symbolResult = buildSymbolIndex(sourceFiles)
+      symbolResult.summary.skippedFiles += skippedSourceFiles
       setSymbols(symbolResult)
       setSelectedSymbolId(symbolResult.symbols[0]?.id ?? null)
       const symbolsSaved = saveSymbolIndex(symbolResult)
@@ -171,7 +174,7 @@ export function CodeAtlas() {
         <div>
           <div className="code-atlas-kicker">CODE ATLAS / CANVAS PREVIEW</div>
           <h2>Explore how software fits together.</h2>
-          <p>Import a Flutter/Dart or Python project to create a local file index. Symbol and dependency analysis comes later.</p>
+          <p>Import a Flutter/Dart or Python project to build a local file and declaration index. Dependency analysis comes later.</p>
         </div>
         <span className="demo-indicator"><i /> CANVAS DEMO</span>
       </div>
@@ -180,7 +183,7 @@ export function CodeAtlas() {
         <div className="repository-import-heading">
           <div>
             <h3 id="repository-import-title">Repository import</h3>
-            <p>Choose a project folder on desktop, or select multiple source files. DevAtlas reads file names and paths only.</p>
+            <p>Choose a project folder on desktop, or select multiple source files. Selected source files are analysed locally; their contents are not uploaded or saved.</p>
           </div>
           <div className="repository-import-actions">
             <button type="button" onClick={() => openFilePicker('folder')}>Choose folder</button>
@@ -220,7 +223,7 @@ export function CodeAtlas() {
                   {filteredSymbols.length > 200 && <p className="repository-empty">Showing 200 of {filteredSymbols.length} symbols. Refine your search.</p>}
                 </div>
               ) : (
-                <p className="repository-empty">{isIndexingSymbols ? 'Reading selected source files…' : 'No declaration candidates found in the selected source files.'}</p>
+                <p className="repository-empty">{isIndexingSymbols ? 'Reading selected source files…' : 'No declaration candidates found in the selected source files. This first-pass recogniser may miss complex or multiline declarations.'}</p>
               )}
               {selectedSymbol && (
                 <div className="repository-symbol-detail">
