@@ -113,7 +113,18 @@ The roadmap records implementation status, not promises or deadlines. A feature 
 - [ ] Manually verify import, symbol results, persistence, and responsive layout
 - [ ] Improve multiline and complex declaration recognition; a complete parser is not included in this first pass
 
-## M14 — Verified Dependency Graph (planned)
+## M14 — Incremental Repository Scanning (first implementation)
+- [x] Compare selected source-file path, language, size, and last-modified metadata with the previous local scan
+- [x] Classify files as new, changed, unchanged, or deleted
+- [x] Reuse cached symbol metadata for unchanged files and analyse only new/changed files
+- [x] Replace symbols for changed files and remove symbols for deleted files
+- [x] Add an explicit full-rescan action
+- [x] Keep source text transient and preserve the 1 MiB/file, 20 MiB/scan, and 10,000-symbol limits
+- [x] Add automated tests for classification, cache reuse, deletion, full rescan, and storage failures
+- [ ] Verify repeated folder import, changed-file detection, deletion, and full rescan in a browser
+- [ ] Consider content hashing or stronger file identity if metadata-only change detection proves insufficient
+
+## M15 — Verified Dependency Graph (planned)
 - [ ] Extract import relationships from supported Dart/Python files
 - [ ] Distinguish direct imports from inferred relationships
 - [ ] Link verified symbols/files to graph nodes with source evidence
