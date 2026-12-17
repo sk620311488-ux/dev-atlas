@@ -15,6 +15,13 @@ import {
   MAX_SYMBOL_SOURCE_TOTAL_BYTES,
 } from '../../lib/symbolIndex.mjs'
 import type { SymbolIndex } from '../../lib/symbolIndex.mjs'
+import {
+  buildIncrementalScanPlan,
+  clearIncrementalScanCache,
+  loadIncrementalScanCache,
+  mergeIncrementalSymbolCache,
+  saveIncrementalScanCache,
+} from '../../lib/incrementalScan.mjs'
 
 type AtlasNode = {
   id: string
@@ -58,6 +65,7 @@ export function CodeAtlas() {
   const [selectedSymbolId, setSelectedSymbolId] = useState<string | null>(null)
   const [isIndexingSymbols, setIsIndexingSymbols] = useState(false)
   const [importMessage, setImportMessage] = useState('')
+  const [forceFullRescan, setForceFullRescan] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const selected = nodes.find((node) => node.id === selectedId) ?? nodes[0]
   const visibleNodes = useMemo(() => {
@@ -99,6 +107,8 @@ export function CodeAtlas() {
 
   async function handleRepositorySelection(event: ChangeEvent<HTMLInputElement>) {
     const selectedFiles = Array.from(event.currentTarget.files ?? [])
+    const forceRescan = forceFullRescan
+    setForceFullRescan(false)
     const index = buildRepositoryIndex(selectedFiles)
     event.currentTarget.value = ''
 
@@ -112,43 +122,68 @@ export function CodeAtlas() {
     setSelectedSymbolId(null)
     const indexSaved = saveRepositoryIndex(index)
     setIsIndexingSymbols(true)
-    setImportMessage('Repository file metadata indexed. Reading selected source files locally for symbol extraction…')
+    setImportMessage('Comparing local file metadata and preparing an incremental scan…')
 
     try {
       const selectedByPath = new Map(selectedFiles.map((file) => [
         (file.webkitRelativePath || file.name).replace(/\\/g, '/').replace(/^\.\//, ''),
         file,
       ]))
-      const sourceFiles: Array<{ path: string; language: 'dart' | 'python'; content: string }> = []
+      const sourceDescriptors = index.files
+        .filter((file) => file.kind === 'source')
+        .map((file) => {
+          const selected = selectedByPath.get(file.path)
+          return selected ? {
+            path: file.path,
+            language: file.language as 'dart' | 'python',
+            size: selected.size,
+            lastModified: selected.lastModified,
+          } : null
+        })
+        .filter((file): file is NonNullable<typeof file> => file !== null)
+      const previousCache = loadIncrementalScanCache()
+      const plan = buildIncrementalScanPlan(previousCache, sourceDescriptors, forceRescan)
+      const scannedFiles: Array<{
+        path: string
+        language: 'dart' | 'python'
+        size: number
+        lastModified: number
+        symbols: ReturnType<typeof buildSymbolIndex>['symbols']
+      }> = []
       let totalBytes = 0
       let skippedSourceFiles = 0
 
-      for (const indexedFile of index.files) {
-        if (indexedFile.kind !== 'source') continue
-        const file = selectedByPath.get(indexedFile.path)
-        if (!file) continue
-        if (file.size > MAX_SYMBOL_SOURCE_FILE_BYTES || totalBytes + file.size > MAX_SYMBOL_SOURCE_TOTAL_BYTES) { skippedSourceFiles += 1; continue }
+      for (const descriptor of [...plan.newFiles, ...plan.changedFiles]) {
+        const file = selectedByPath.get(descriptor.path)
+        if (!file) { skippedSourceFiles += 1; continue }
+        if (file.size > MAX_SYMBOL_SOURCE_FILE_BYTES || totalBytes + file.size > MAX_SYMBOL_SOURCE_TOTAL_BYTES) {
+          skippedSourceFiles += 1
+          continue
+        }
         try {
           const content = await file.text()
           totalBytes += file.size
-          sourceFiles.push({
-            path: indexedFile.path,
-            language: indexedFile.language as 'dart' | 'python',
+          const result = buildSymbolIndex([{
+            path: descriptor.path,
+            language: descriptor.language,
             content,
-          })
+          }])
+          scannedFiles.push({ ...descriptor, symbols: result.symbols })
         } catch {
           skippedSourceFiles += 1
-          // Keep the file index even if an individual local file cannot be read.
+          // Keep the file metadata, but do not retain stale symbols for an unreadable changed file.
         }
       }
 
-      const symbolResult = buildSymbolIndex(sourceFiles)
-      symbolResult.summary.skippedFiles += skippedSourceFiles
+      const symbolResult = mergeIncrementalSymbolCache(previousCache, plan, scannedFiles)
+      symbolResult.summary.skippedFiles = skippedSourceFiles
       setSymbols(symbolResult)
       setSelectedSymbolId(symbolResult.symbols[0]?.id ?? null)
+      const cacheSaved = saveIncrementalScanCache(symbolResult)
       const symbolsSaved = saveSymbolIndex(symbolResult)
+      const scanLabel = forceRescan ? 'Full rescan' : 'Incremental scan'
       setImportMessage(
-        `Indexed ${index.summary.totalFiles} files and found ${symbolResult.summary.totalSymbols} declaration candidates in ${symbolResult.summary.scannedFiles} source files. Source contents were processed locally and are not stored. ${!indexSaved || !symbolsSaved ? 'Browser storage could not save all metadata.' : ''}`,
+        `${scanLabel}: ${plan.newFiles.length} new, ${plan.changedFiles.length} changed, ${plan.unchangedFiles.length} unchanged, and ${plan.deletedFiles.length} deleted source files. Analysed ${symbolResult.summary.scannedFiles} files (${(symbolResult.summary.scannedBytes / 1024).toFixed(1)} KB); ${symbolResult.summary.totalSymbols} symbols are now indexed. ${skippedSourceFiles ? `${skippedSourceFiles} files were skipped by the safety/read limits. ` : ''}${!indexSaved || !cacheSaved || !symbolsSaved ? 'Browser storage could not save all metadata.' : ''} Source contents remain local and are not stored.`,
       )
     } finally {
       setIsIndexingSymbols(false)
@@ -158,11 +193,12 @@ export function CodeAtlas() {
   function removeRepositoryIndex() {
     const removedIndex = clearRepositoryIndex()
     const removedSymbols = clearSymbolIndex()
+    const removedScanCache = clearIncrementalScanCache()
     setRepository(null)
     setSymbols(null)
     setSelectedSymbolId(null)
     setImportMessage(
-      removedIndex && removedSymbols
+      removedIndex && removedSymbols && removedScanCache
         ? 'The saved repository and symbol indexes were removed. Your original files were not changed.'
         : 'The indexes were cleared from this view, but browser storage did not confirm every deletion.',
     )
@@ -188,6 +224,7 @@ export function CodeAtlas() {
           <div className="repository-import-actions">
             <button type="button" onClick={() => openFilePicker('folder')}>Choose folder</button>
             <button type="button" onClick={() => openFilePicker('files')}>Choose files</button>
+            <button type="button" onClick={() => { setForceFullRescan(true); openFilePicker('folder') }}>Full rescan</button>
           </div>
         </div>
         <input ref={fileInputRef} className="repository-file-input" type="file" multiple onChange={handleRepositorySelection} aria-label="Choose repository files" />
@@ -210,6 +247,7 @@ export function CodeAtlas() {
                 <span>{isIndexingSymbols ? 'SCANNING LOCALLY…' : `${symbols?.summary.totalSymbols ?? 0} DECLARATIONS`}</span>
               </div>
               {symbols?.summary.skippedFiles ? <p className="repository-import-message">{symbols.summary.skippedFiles} source files were skipped by the local size/read limits.</p> : null}
+              {symbols && <p className="repository-empty">Indexed symbols are reused for unchanged files. Choose the same folder again to check for changes.</p>}
               {symbols?.summary.truncated ? <p className="repository-import-message">The 10,000-symbol safety limit was reached. Results may be incomplete.</p> : null}
               {symbols && symbols.summary.totalSymbols > 0 ? (
                 <div className="repository-symbol-list">
