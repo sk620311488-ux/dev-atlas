@@ -68,6 +68,12 @@ The roadmap records implementation status, not promises or deadlines. A feature 
 - [x] Add rollback handling and automated restore tests
 - [ ] Manual browser export/import and failure-path verification
 
+## M09 — Workspace Reliability & Recovery
+- [x] Add read-only storage health checks for projects, notes, and milestones
+- [x] Distinguish empty, healthy, partially invalid, malformed, and unavailable storage
+- [x] Show record counts and safe recovery guidance without changing stored data
+- [ ] Manual browser verification of each storage state and recovery guidance
+
 ## Later evaluation — not commitments
 - Desktop packaging with Tauri.
 - SQLite persistence for desktop.
