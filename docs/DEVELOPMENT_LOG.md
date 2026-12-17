@@ -131,3 +131,17 @@ A factual record of meaningful project changes. Planned work is not recorded as 
 - Added a repository file list and index summary to Code Atlas. The existing node canvas remains explicitly labelled sample data until symbol and dependency analysis are implemented.
 - Added automated tests for Flutter/Dart, Python, mixed repositories, ignored folders, duplicate and unsafe paths, persistence, storage failures, and malformed saved indexes.
 - GitHub Actions run [#251](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50091024861) passed all 53 tests, TypeScript checking, and the production build. Browser/manual testing is still pending.
+
+
+## 2026-12-17 — M13 Symbol Intelligence (first implementation)
+
+- Created dedicated branch `feat/code-atlas-symbol-intelligence` from the Code Atlas foundation branch; `main` remains untouched.
+- Added a lightweight, deterministic declaration recogniser for explicitly selected Dart and Python source files.
+- Python extraction identifies classes, top-level functions, async functions, and class methods while distinguishing nested functions.
+- Dart extraction identifies classes, enums, mixins, typedefs, extensions, accessors, top-level functions, and methods where the line-based recogniser can identify them.
+- Added source line locations, declaration signatures, search/filtering, and a symbol details panel.
+- Source contents are read locally in the browser only after the user selects files. Only symbol metadata is persisted; source contents are not uploaded or saved.
+- Added 1 MiB per-file, 20 MiB per-scan, and 10,000-symbol safety limits.
+- Added automated tests for Dart/Python declarations, nested Python functions, metadata persistence, malformed/unavailable storage, and file-size limits.
+- The recogniser is intentionally described as heuristic, not a complete compiler parser. Verified dependency edges and graph integration remain future work.
+- GitHub Actions verification and manual browser testing are pending.
