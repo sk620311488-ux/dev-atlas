@@ -71,3 +71,19 @@ This document records the decisions that explain the current implementation. Pro
 **Reasoning:** More features do not compensate for an unreliable or inaccessible foundation.
 
 **Consequence:** Keep the MVP focused and document what has and has not been verified.
+
+
+## ADR-008 — Blueprint-inspired Code Atlas with hybrid intelligence
+
+**Status:** Accepted direction; implementation in progress
+
+**Decision:** Build Code Atlas around a navigable 2D node-and-wire canvas inspired by visual programming tools. Keep the existing Atlas Graph as a separate project-to-technology view. Use deterministic repository analysis as the source of truth for files, symbols, and verified dependencies. Add AI as an optional interpretation layer for code explanations and potential change-impact reasoning.
+
+**Reasoning:** Developers should be able to explore software structure visually without learning a complicated graph tool. Static analysis is better suited to exact relationships; AI can help explain context and reason about implications.
+
+**Consequences:**
+- The graph should reduce cognitive load through progressive expansion, search, filtering, clear node types, and an inspector.
+- AI must not invent or silently create dependency edges. AI-generated impact assessments must distinguish verified relationships from hypotheses.
+- Source code must not be sent to an external AI provider without explicit user consent.
+- Core graph exploration must remain useful without AI or paid APIs.
+- The current canvas prototype contains sample data only. Repository import, parsing, verified graph edges, and AI integration are future work.
