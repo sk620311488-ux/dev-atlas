@@ -4,7 +4,7 @@
 
 DevAtlas is a local-first developer workspace for organising projects and knowledge, with a Blueprint-inspired Code Atlas direction for visually exploring software architecture.
 
-> **Current state:** M14 incremental repository scanning is implemented on a dedicated feature branch. Re-importing a selected project reuses symbol metadata for files whose path, language, size, and last-modified time are unchanged; new/changed files are re-analysed and deleted files are removed. A full-rescan action is available. Browser verification is pending. The node canvas remains sample data; verified dependency analysis is not implemented. DevAtlas is not yet released.
+> **Current state:** M14 incremental repository scanning is implemented on a dedicated feature branch. Re-importing a selected project reuses symbol metadata for files whose path, language, size, and last-modified time are unchanged; new/changed files are re-analysed and deleted files are removed. A full-rescan action is available. GitHub Actions run [#293](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50094102420) passed all 67 tests, TypeScript checking, and the production build; browser verification is pending. The node canvas remains sample data; verified dependency analysis is not implemented. DevAtlas is not yet released.
 > **Repository:** Public GitHub repository. Feature work is developed on dedicated branches; review pull requests before merging.
 
 ## What is implemented
