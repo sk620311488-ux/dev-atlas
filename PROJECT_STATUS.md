@@ -67,12 +67,12 @@ No AI service, cloud backend, graph library, or additional runtime dependency is
 | Timeline automated tests | Passed: 34 tests, 0 failed on M07 application revision |
 | Timeline TypeScript / production build | Passed on M07 application revision |
 | M08 branch tests / TypeScript / build | Passed on application-code revision: 38 tests, 0 failed |
-| M09 branch tests / TypeScript / build | Pending GitHub Actions |
+| M09 branch tests / TypeScript / build | Passed: 44 tests, 0 failed; TypeScript check and Vite production build passed on run #210 |
 | Manual browser testing | Not yet performed |
 | Responsive and keyboard review | Not yet performed |
 | Release | Not done |
 
-GitHub Actions run #176 passed on the M07 application-code revision: 34 tests passed, 0 failed; TypeScript checking and the Vite production build passed. M08 application-code revision passed GitHub Actions run #189: 38 tests passed, 0 failed; TypeScript checking and Vite production build passed. M08 documentation-only branch-head run #196 passed. Manual browser testing remains outstanding.
+GitHub Actions run #176 passed on the M07 application-code revision: 34 tests passed, 0 failed; TypeScript checking and the Vite production build passed. M08 application-code revision passed GitHub Actions run #189: 38 tests passed, 0 failed; TypeScript checking and Vite production build passed. M08 documentation-only branch-head run #196 passed. M09 corrected branch head `b3f4c4a84e0a36b3ab403b36244b960c7ac9eef0` passed GitHub Actions run #210: 44 tests passed, 0 failed; TypeScript checking and the Vite production build passed. Manual browser testing remains outstanding.
 
 ## Known limitations
 
@@ -84,7 +84,7 @@ GitHub Actions run #176 passed on the M07 application-code revision: 34 tests pa
 
 ## Next steps
 
-1. Verify M09 branch CI: tests, TypeScript, and production build.
+1. When a browser is available, verify the Storage Health page against empty, healthy, partial, malformed, and inaccessible storage states.
 2. When a browser is available, test empty, healthy, partial, malformed, and inaccessible storage states.
 3. Test combined export/import, legacy import, and restore failure handling.
 4. Test responsive layout and keyboard access.
