@@ -2,9 +2,9 @@
 
 **Your entire development world, mapped.**
 
-DevAtlas is a local-first visual workspace for developers to organise projects, explore project-to-technology relationships, keep technical notes, track technologies, and plan project milestones.
+DevAtlas is a local-first developer workspace for organising projects and knowledge, with a Blueprint-inspired Code Atlas direction for visually exploring software architecture.
 
-> **Current state:** M10 mobile navigation is implemented on the active feature branch. GitHub Actions run [#219](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50065230777) passed the automated test, TypeScript check, and production build steps. Manual browser and accessibility verification is still pending. DevAtlas is not yet released.
+> **Current state:** M11 Code Atlas canvas foundation is in progress on a dedicated feature branch. GitHub Actions run [#219](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50065230777) passed the automated test, TypeScript check, and production build steps. Manual browser and accessibility verification is still pending. DevAtlas is not yet released.
 > **Repository:** Public GitHub repository. Feature work is developed on dedicated branches; review pull requests before merging.
 
 ## What is implemented
@@ -19,8 +19,9 @@ DevAtlas is a local-first visual workspace for developers to organise projects, 
 | Timeline | Create, edit, delete, search, and view dated project milestones chronologically |
 | Storage Health | Read-only diagnostics for project, note, and milestone storage, with backup-first recovery guidance |
 | Mobile navigation | Open all workspace destinations from an accessible menu on small screens |
+| Code Atlas (prototype) | Explore a sample Blueprint-style node canvas with search, zoom, selection, and an inspector; repository scanning is not implemented yet |
 
-Atlas Graph is a read-only relationship view generated from project technology lists; it is not a free-form architecture editor.
+Atlas Graph is a read-only relationship view generated from project technology lists; it is not a free-form architecture editor. Code Atlas is a separate Blueprint-inspired prototype. Its current graph is demonstration data, not a repository scan.
 
 ## Technology stack
 
@@ -35,7 +36,7 @@ Atlas Graph is a read-only relationship view generated from project technology l
 | Automated tests | Node.js built-in test runner |
 | CI | GitHub Actions |
 
-No AI service, cloud backend, or graph runtime dependency is required.
+No AI service, cloud backend, or graph runtime dependency is required. Code Atlas currently uses clearly labelled sample data; repository import and static code analysis are planned next.
 
 ## Run locally
 
@@ -71,10 +72,10 @@ GitHub Actions runs automated tests, TypeScript checking, and the production bui
 ## Current limitations
 
 - Manual browser, responsive-layout, keyboard, and screen-reader verification is still required.
-- Atlas Graph is derived and read-only; custom architecture nodes and relationships are not supported.
+- Atlas Graph is derived and read-only. Code Atlas currently shows sample architecture nodes; real repository indexing and verified relationships are not implemented.
 - Backup restore uses browser localStorage; rollback is best-effort if the browser rejects a storage write.
 - Local data is not cloud-synced and is not shared between devices.
-- Desktop packaging, SQLite persistence, cloud sync, accounts, collaboration, and AI features are not implemented.
+- Desktop packaging, SQLite persistence, cloud sync, accounts, collaboration, repository analysis, and AI features are not implemented.
 
 ## Documentation
 
