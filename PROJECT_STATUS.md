@@ -2,11 +2,11 @@
 
 This is the persistent handover note for future development sessions. Source code and actual check results take priority over plans.
 
-**Last updated:** 2026-12-16  
-**Current phase:** M08 — Combined backup automated checks passed; manual verification pending  
+**Last updated:** 2026-12-17  
+**Current phase:** M09 — Storage health diagnostics implemented; CI and manual verification pending  
 **Current release:** Not released  
 **Repository visibility:** Public  
-**Active feature branch:** `feat/combined-backup`  
+**Active feature branch:** `feat/workspace-recovery`  
 **Existing draft PR:** [PR #1](https://github.com/sk620311488-ux/dev-atlas/pull/1) tracks the earlier web-app-shell branch; Timeline is being developed separately.
 
 ## Product summary
@@ -21,6 +21,7 @@ DevAtlas is a local-first browser workspace for organising development projects,
 - **Knowledge Library:** create, edit, delete, and search project-linked notes.
 - **Technology Tracker:** searchable technology inventory derived from project records.
 - **Timeline:** create, edit, delete, search, and chronologically view project milestones. Milestones remain visible as unlinked if their project is deleted.
+- **Storage Health:** read-only diagnostics for project, note, and milestone localStorage collections, with recovery guidance.
 
 ## Workspace backup and restore
 
@@ -50,6 +51,13 @@ DevAtlas is a local-first browser workspace for organising development projects,
 
 No AI service, cloud backend, graph library, or additional runtime dependency is required.
 
+## Storage health and recovery
+
+- The Storage Health screen inspects all three local collections without writing, deleting, or repairing data.
+- It distinguishes empty, healthy, partially invalid, malformed, and inaccessible collections.
+- It reports readable and total record counts when available and gives backup-first recovery guidance.
+- A healthy result only means the current loader accepted the records; it is not a guarantee against device or browser failure.
+
 ## Verification status
 
 | Check | Status |
@@ -59,11 +67,12 @@ No AI service, cloud backend, graph library, or additional runtime dependency is
 | Timeline automated tests | Passed: 34 tests, 0 failed on M07 application revision |
 | Timeline TypeScript / production build | Passed on M07 application revision |
 | M08 branch tests / TypeScript / build | Passed on application-code revision: 38 tests, 0 failed |
+| M09 branch tests / TypeScript / build | Pending GitHub Actions |
 | Manual browser testing | Not yet performed |
 | Responsive and keyboard review | Not yet performed |
 | Release | Not done |
 
-GitHub Actions run #176 passed on the M07 application-code revision: 34 tests passed, 0 failed; TypeScript checking and the Vite production build passed. M08 application-code revision passed GitHub Actions run #189: 38 tests passed, 0 failed; TypeScript checking and Vite production build passed. Documentation-only branch-head run #194 was still running at last check. Manual browser testing remains outstanding.
+GitHub Actions run #176 passed on the M07 application-code revision: 34 tests passed, 0 failed; TypeScript checking and the Vite production build passed. M08 application-code revision passed GitHub Actions run #189: 38 tests passed, 0 failed; TypeScript checking and Vite production build passed. M08 documentation-only branch-head run #196 passed. Manual browser testing remains outstanding.
 
 ## Known limitations
 
@@ -75,10 +84,10 @@ GitHub Actions run #176 passed on the M07 application-code revision: 34 tests pa
 
 ## Next steps
 
-1. Verify M08 branch CI: tests, TypeScript, and production build.
-2. Review any CI failures and fix them.
-3. When a browser is available, test combined export/import, legacy import, empty collections, invalid backups, and storage failure handling.
-4. Test milestone and note workflows, responsive layout, and keyboard access.
+1. Verify M09 branch CI: tests, TypeScript, and production build.
+2. When a browser is available, test empty, healthy, partial, malformed, and inaccessible storage states.
+3. Test combined export/import, legacy import, and restore failure handling.
+4. Test responsive layout and keyboard access.
 5. Review public repository contents for secrets and personal data before announcing a release.
 
 ## Project rules
