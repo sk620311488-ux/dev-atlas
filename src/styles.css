@@ -147,3 +147,43 @@ button{cursor:pointer}
  .atlas-inspector{padding:13px}
 }
 @media(prefers-reduced-motion:reduce){.atlas-canvas,.atlas-node{transition:none}}
+
+
+/* M12 — local repository file index */
+.repository-import{margin:0 0 18px;border:1px solid #e5e9ed;border-radius:10px;background:#fff;overflow:hidden}
+.repository-import-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 18px}
+.repository-import-heading h3{margin:0;color:#34404c;font:700 13px Manrope,sans-serif}
+.repository-import-heading p{margin:5px 0 0;color:#85909b;font-size:10px;line-height:1.5}
+.repository-import-actions{display:flex;gap:7px;flex-shrink:0}
+.repository-import-actions button,.repository-clear-button{border:1px solid #dfe5e9;border-radius:6px;background:#fff;padding:8px 11px;color:#4f5c68;font:600 10px Manrope,sans-serif;cursor:pointer}
+.repository-import-actions button:first-child{border-color:#c9dca7;background:#f7fbeF;color:#536b2d}
+.repository-import-actions button:hover,.repository-clear-button:hover{border-color:#b7c5d0;background:#f8fafb}
+.repository-file-input{display:none}
+.repository-import-message{margin:0;padding:10px 18px;border-top:1px solid #edf0f2;background:#f8fafb;color:#687582;font-size:10px;line-height:1.5}
+.repository-index{border-top:1px solid #e9edf0}
+.repository-index-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 18px 9px}
+.repository-index-heading>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.repository-index-heading strong{overflow:hidden;color:#34404c;font:700 12px Manrope,sans-serif;text-overflow:ellipsis;white-space:nowrap}
+.repository-index-heading span{color:#98a2ac;font:8px 'DM Mono',monospace;letter-spacing:.3px}
+.repository-index-stats{display:flex;flex-wrap:wrap;gap:7px;padding:0 18px 12px}
+.repository-index-stats span{border:1px solid #edf0f2;border-radius:5px;padding:6px 8px;color:#84909b;font-size:9px}
+.repository-index-stats strong{color:#394653;font:700 11px 'DM Mono',monospace}
+.repository-file-list{max-height:260px;overflow:auto;border-top:1px solid #edf0f2}
+.repository-file-row{display:flex;align-items:center;gap:9px;min-height:32px;padding:5px 18px;border-bottom:1px solid #f1f3f5}
+.repository-file-badge{width:35px;flex-shrink:0;border-radius:4px;padding:3px 0;text-align:center;font:8px 'DM Mono',monospace}
+.repository-file-badge.dart{background:#edf5ff;color:#4c79a8}
+.repository-file-badge.python{background:#fff6e8;color:#9a743b}
+.repository-file-badge.config{background:#f2effa;color:#77639b}
+.repository-file-path{min-width:0;overflow:hidden;color:#5f6b77;font:9px 'DM Mono',monospace;text-overflow:ellipsis;white-space:nowrap}
+.repository-file-size{margin-left:auto;flex-shrink:0;color:#a0a9b1;font:8px 'DM Mono',monospace}
+.repository-empty{margin:0;padding:12px 18px;color:#98a2ac;font-size:10px}
+.repository-privacy-note{margin:0;padding:9px 18px;border-top:1px solid #edf0f2;color:#98a2ac;font-size:9px}
+.repository-clear-button{padding:6px 8px;font-size:9px}
+@media(max-width:680px){
+ .repository-import-heading{align-items:flex-start;flex-direction:column}
+ .repository-import-actions{width:100%}
+ .repository-import-actions button{flex:1}
+ .repository-index-heading{align-items:flex-start}
+ .repository-index-stats{gap:5px}
+ .repository-file-row{padding-left:10px;padding-right:10px}
+}
