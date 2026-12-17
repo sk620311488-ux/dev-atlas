@@ -1,4 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
+import {
+  buildRepositoryIndex,
+  clearRepositoryIndex,
+  loadRepositoryIndex,
+  saveRepositoryIndex,
+} from '../../lib/repositoryIndex.mjs'
+import type { RepositoryIndex } from '../../lib/repositoryIndex.mjs'
 
 type AtlasNode = {
   id: string
@@ -37,6 +44,9 @@ export function CodeAtlas() {
   const [query, setQuery] = useState('')
   const [scale, setScale] = useState(1)
   const [expanded, setExpanded] = useState(true)
+  const [repository, setRepository] = useState<RepositoryIndex | null>(() => loadRepositoryIndex())
+  const [importMessage, setImportMessage] = useState('')
+  const fileInputRef = useRef<HTMLInputElement>(null)
   const selected = nodes.find((node) => node.id === selectedId) ?? nodes[0]
   const visibleNodes = useMemo(() => {
     const normalized = query.trim().toLowerCase()
@@ -48,6 +58,50 @@ export function CodeAtlas() {
   }, [query])
   const visibleIds = new Set(visibleNodes.map((node) => node.id))
   const connections = nodes.filter((node) => node.parent && visibleIds.has(node.id) && visibleIds.has(node.parent))
+  const filteredRepositoryFiles = useMemo(() => {
+    if (!repository) return []
+    const normalized = query.trim().toLowerCase()
+    if (!normalized) return repository.files
+    return repository.files.filter((file) => [file.path, file.name, file.language, file.kind].join(' ').toLowerCase().includes(normalized))
+  }, [repository, query])
+
+  function openFilePicker(mode: 'folder' | 'files') {
+    const input = fileInputRef.current
+    if (!input) return
+    if (mode === 'folder') {
+      input.setAttribute('webkitdirectory', '')
+      input.setAttribute('directory', '')
+    } else {
+      input.removeAttribute('webkitdirectory')
+      input.removeAttribute('directory')
+    }
+    input.click()
+  }
+
+  function handleRepositorySelection(event: React.ChangeEvent<HTMLInputElement>) {
+    const selectedFiles = Array.from(event.currentTarget.files ?? [])
+    const index = buildRepositoryIndex(selectedFiles)
+    event.currentTarget.value = ''
+
+    if (index.files.length === 0) {
+      setImportMessage('No supported Dart or Python source files or project manifests were found.')
+      return
+    }
+
+    setRepository(index)
+    const saved = saveRepositoryIndex(index)
+    setImportMessage(
+      saved
+        ? `Indexed ${index.summary.totalFiles} supported files from ${index.repositoryName}. Only file metadata was saved locally.`
+        : 'Files were indexed for this session, but browser storage could not save the index.',
+    )
+  }
+
+  function removeRepositoryIndex() {
+    clearRepositoryIndex()
+    setRepository(null)
+    setImportMessage('The saved repository file index was removed. Your original files were not changed.')
+  }
 
   return (
     <section className="code-atlas">
@@ -55,14 +109,56 @@ export function CodeAtlas() {
         <div>
           <div className="code-atlas-kicker">CODE ATLAS / CANVAS PREVIEW</div>
           <h2>Explore how software fits together.</h2>
-          <p>This is a sample architecture map. Repository scanning will power real nodes in a later step.</p>
+          <p>Import a Flutter/Dart or Python project to create a local file index. Symbol and dependency analysis comes later.</p>
         </div>
-        <span className="demo-indicator"><i /> DEMO DATA</span>
+        <span className="demo-indicator"><i /> CANVAS DEMO</span>
       </div>
+
+      <section className="repository-import" aria-labelledby="repository-import-title">
+        <div className="repository-import-heading">
+          <div>
+            <h3 id="repository-import-title">Repository import</h3>
+            <p>Choose a project folder on desktop, or select multiple source files. DevAtlas reads file names and paths only.</p>
+          </div>
+          <div className="repository-import-actions">
+            <button type="button" onClick={() => openFilePicker('folder')}>Choose folder</button>
+            <button type="button" onClick={() => openFilePicker('files')}>Choose files</button>
+          </div>
+        </div>
+        <input ref={fileInputRef} className="repository-file-input" type="file" multiple onChange={handleRepositorySelection} aria-label="Choose repository files" />
+        {importMessage && <p className="repository-import-message" role="status">{importMessage}</p>}
+        {repository && (
+          <div className="repository-index">
+            <div className="repository-index-heading">
+              <div><strong>{repository.repositoryName}</strong><span>{repository.projectType.toUpperCase()} PROJECT · INDEXED {new Date(repository.indexedAt).toLocaleString()}</span></div>
+              <button type="button" className="repository-clear-button" onClick={removeRepositoryIndex}>Remove index</button>
+            </div>
+            <div className="repository-index-stats">
+              <span><strong>{repository.summary.totalFiles}</strong> indexed files</span>
+              <span><strong>{repository.summary.dartFiles}</strong> Dart</span>
+              <span><strong>{repository.summary.pythonFiles}</strong> Python</span>
+              <span><strong>{repository.summary.manifestFiles}</strong> manifests</span>
+            </div>
+            {repository.summary.truncated && <p className="repository-import-message">The file index reached its 5,000-file safety limit. Import a smaller project or a focused folder.</p>}
+            <div className="repository-file-list" aria-label="Indexed repository files">
+              {filteredRepositoryFiles.slice(0, 250).map((file) => (
+                <div className="repository-file-row" key={file.path}>
+                  <span className={`repository-file-badge ${file.language}`}>{file.language === 'config' ? 'CFG' : file.language.toUpperCase()}</span>
+                  <span className="repository-file-path" title={file.path}>{file.path}</span>
+                  <span className="repository-file-size">{file.size.toLocaleString()} B</span>
+                </div>
+              ))}
+              {filteredRepositoryFiles.length === 0 && <p className="repository-empty">No indexed files match this search.</p>}
+              {filteredRepositoryFiles.length > 250 && <p className="repository-empty">Showing 250 of {filteredRepositoryFiles.length} matching files. Refine the search to narrow the list.</p>}
+            </div>
+            <p className="repository-privacy-note">Local metadata only · Source contents are not read, uploaded, or sent to AI.</p>
+          </div>
+        )}
+      </section>
 
       <div className="atlas-workbench">
         <div className="atlas-toolbar">
-          <label className="atlas-search"><span>⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find a module, file or test..." aria-label="Search Code Atlas nodes" /></label>
+          <label className="atlas-search"><span>⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find a module, file or test..." aria-label="Search Code Atlas nodes and indexed files" /></label>
           <div className="atlas-tools">
             <button type="button" onClick={() => setScale((value) => Math.max(0.7, Number((value - 0.1).toFixed(1))))} aria-label="Zoom out">−</button>
             <span>{Math.round(scale * 100)}%</span>
@@ -101,19 +197,19 @@ export function CodeAtlas() {
                 {node.children && <span className="atlas-node-count">{node.children.length} connected areas</span>}
               </button>
             ))}
-            {visibleNodes.length === 0 && <div className="atlas-no-results">No matching nodes found.</div>}
+            {visibleNodes.length === 0 && <div className="atlas-no-results">No matching sample nodes found.</div>}
           </div>
         </div>
 
         <div className="atlas-legend">
           {(['module', 'file', 'service', 'test'] as const).map((kind) => <span key={kind}><i style={{ background: colors[kind] }} />{kind}</span>)}
-          <span className="atlas-legend-line"><i /> relationship</span>
+          <span className="atlas-legend-line"><i /> sample relationship</span>
         </div>
       </div>
 
       <aside className="atlas-inspector">
         <div className="atlas-inspector-top">
-          <div><span>INSPECTOR</span><h3>{selected.title}</h3></div>
+          <div><span>INSPECTOR / SAMPLE CANVAS</span><h3>{selected.title}</h3></div>
           <button type="button" onClick={() => setExpanded((value) => !value)} aria-expanded={expanded}>{expanded ? 'Hide details' : 'Show details'}</button>
         </div>
         {expanded && <>
@@ -123,7 +219,7 @@ export function CodeAtlas() {
           {selected.children && <div className="atlas-related"><span>CONTAINS / CONNECTS TO</span><div>{selected.children.map((id) => <button key={id} type="button" onClick={() => setSelectedId(id)}>{nodes.find((node) => node.id === id)?.title} ↗</button>)}</div></div>}
         </>}
       </aside>
-      <p className="atlas-footnote">Blueprint-inspired canvas · Sample data only · No source code is scanned or uploaded in this preview.</p>
+      <p className="atlas-footnote">Imported repository file index is real metadata. The node canvas above remains labelled sample data until symbol analysis is implemented.</p>
     </section>
   )
 }
