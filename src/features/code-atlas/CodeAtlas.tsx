@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { type ChangeEvent, useMemo, useRef, useState } from 'react'
 import {
   buildRepositoryIndex,
   clearRepositoryIndex,
@@ -78,7 +78,7 @@ export function CodeAtlas() {
     input.click()
   }
 
-  function handleRepositorySelection(event: React.ChangeEvent<HTMLInputElement>) {
+  function handleRepositorySelection(event: ChangeEvent<HTMLInputElement>) {
     const selectedFiles = Array.from(event.currentTarget.files ?? [])
     const index = buildRepositoryIndex(selectedFiles)
     event.currentTarget.value = ''
