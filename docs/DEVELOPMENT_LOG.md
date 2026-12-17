@@ -159,3 +159,10 @@ A factual record of meaningful project changes. Planned work is not recorded as 
 
 - Corrected the storage diagnostic declaration typing after CI identified a mismatch; the final M09 branch head passed GitHub Actions run #210 with 44 tests, TypeScript checking, and the Vite production build.
 - Manual browser verification remains pending.
+
+
+## M10 — Mobile navigation accessibility
+- Added an accessible menu toggle for the mobile layout.
+- The menu exposes Overview, Projects, Atlas Graph, Knowledge Library, Technology Tracker, Timeline, and Storage Health in a two-column layout.
+- Selecting a destination closes the menu.
+- Manual browser and assistive-technology checks remain pending.
