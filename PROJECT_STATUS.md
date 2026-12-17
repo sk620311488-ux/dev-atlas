@@ -80,11 +80,11 @@ No AI service, cloud backend, graph library, or additional runtime dependency is
 | M10 TypeScript check and production build | Passed on GitHub Actions run #219 |
 | Manual browser testing | Not yet performed |
 | Responsive, keyboard, and screen-reader review | Not yet performed |
-| M11 Code Atlas automated verification | Previous canvas commits passed CI; latest M12 changes pending CI |
-| M11/M12 manual browser/mobile verification | Not yet performed |
+| M12 repository index automated verification | Passed: 53 tests, TypeScript check, and production build on run #251 |
+| M11/M12 manual browser/mobile verification | Not yet performed; folder and multi-file picker behaviour still needs browser testing |
 | Release | Not done |
 
-M10 workflow run [#219](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50065230777) completed successfully on commit `3060d0fc3971d1bc336447754a0cefbda8c57653`. The run's unit-test step and combined TypeScript/build step both passed. Do not infer a manual browser check from CI.
+M10 workflow run [#219](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50065230777) completed successfully on commit `3060d0fc3971d1bc336447754a0cefbda8c57653`. M12 workflow run [#251](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50091024861) completed successfully on commit `d83d65afb2360746b4738e36b913d2986357c69f`: all 53 tests passed, followed by successful TypeScript checking and production build. Do not infer a manual browser check from CI.
 
 ## Known limitations
 
@@ -96,9 +96,9 @@ M10 workflow run [#219](https://github.com/sk620311488-ux/dev-atlas/actions/runs
 
 ## Next steps
 
-1. Run CI for M12 repository import and file indexing; fix any failures.
-2. Verify folder and multi-file import, persisted index reload, search, and index removal in a browser.
-3. Verify the importer on desktop and mobile; folder selection may not be available in every mobile browser, so multi-file selection is the fallback.
+1. Verify folder and multi-file import, persisted index reload, search, and index removal in a browser.
+2. Verify the importer on desktop and mobile; folder selection may not be available in every mobile browser, so multi-file selection is the fallback.
+3. Decide how repository indexes should be included in portable workspace backups.
 4. Add Dart/Python symbol extraction only after the file index is reliable.
 5. Keep sample canvas relationships visibly distinct from verified code relationships.
 6. Complete outstanding manual workflows for navigation, backup/restore, and storage recovery.
