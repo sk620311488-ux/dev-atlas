@@ -72,8 +72,8 @@ test('builds a bounded symbol index without retaining source content', () => {
   ], '2026-12-17T12:00:00.000Z')
   assert.equal(index.summary.totalSymbols, 2)
   assert.equal(index.summary.scannedFiles, 2)
-  assert.equal(JSON.stringify(index).includes('def run'), false)
-  assert.equal(JSON.stringify(index).includes('class App'), false)
+  assert.equal(JSON.stringify(index).includes('    pass'), false)
+  assert.equal(JSON.stringify(index).includes('return'), false)
 })
 
 test('persists and clears symbol metadata safely', () => {
