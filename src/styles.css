@@ -187,3 +187,26 @@ button{cursor:pointer}
  .repository-index-stats{gap:5px}
  .repository-file-row{padding-left:10px;padding-right:10px}
 }
+
+
+/* M13 — local source symbol index */
+.repository-symbol-panel{border-top:1px solid #edf0f2}
+.repository-symbol-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;color:#3e4955}
+.repository-symbol-heading strong{font:700 11px Manrope,sans-serif}
+.repository-symbol-heading>span{color:#98a2ac;font:8px 'DM Mono',monospace;letter-spacing:.5px}
+.repository-symbol-list{max-height:260px;overflow:auto;border-top:1px solid #edf0f2}
+.repository-symbol-row{width:100%;display:grid;grid-template-columns:66px minmax(70px,.7fr) minmax(0,1.5fr);align-items:center;gap:9px;padding:8px 18px;border:0;border-bottom:1px solid #f1f3f5;background:#fff;text-align:left}
+.repository-symbol-row:hover,.repository-symbol-row.selected{background:#f8fbf3}
+.repository-symbol-row>strong{min-width:0;overflow:hidden;color:#43505c;font:600 10px Manrope,sans-serif;text-overflow:ellipsis;white-space:nowrap}
+.repository-symbol-kind{width:max-content;max-width:66px;overflow:hidden;padding:3px 5px;border-radius:4px;background:#f0f2f4;color:#77828d;font:7px 'DM Mono',monospace;text-overflow:ellipsis;text-transform:uppercase}
+.repository-symbol-kind.class{background:#edf5ff;color:#4c79a8}
+.repository-symbol-kind.function,.repository-symbol-kind.method{background:#f1f7e9;color:#6c8744}
+.repository-symbol-location{min-width:0;overflow:hidden;color:#929ca6;font:8px 'DM Mono',monospace;text-overflow:ellipsis;white-space:nowrap}
+.repository-symbol-detail{display:grid;gap:6px;padding:11px 18px;border-top:1px solid #edf0f2;background:#fafbfc}
+.repository-symbol-detail strong{color:#394653;font:700 11px Manrope,sans-serif}
+.repository-symbol-detail code{overflow-wrap:anywhere;color:#687582;font:9px 'DM Mono',monospace;white-space:pre-wrap}
+.repository-symbol-detail>span{color:#98a2ac;font:8px 'DM Mono',monospace}
+@media(max-width:680px){
+ .repository-symbol-row{grid-template-columns:55px minmax(60px,.7fr) minmax(0,1.2fr);gap:6px;padding-left:10px;padding-right:10px}
+ .repository-symbol-heading,.repository-symbol-detail{padding-left:10px;padding-right:10px}
+}
