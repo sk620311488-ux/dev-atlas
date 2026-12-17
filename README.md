@@ -4,7 +4,7 @@
 
 DevAtlas is a local-first workspace for organising development projects, exploring project-to-technology connections, keeping technical notes, tracking technologies, and planning project milestones.
 
-> **Current state:** Working web prototype; M08 application-code checks passed: 38 tests, TypeScript check, and production build. Manual browser verification is still pending. Manual browser verification is still pending. Not yet released.
+> **Current state:** Working web prototype; M08 application-code checks passed: 38 tests, TypeScript check, and production build. Manual browser verification is still pending. Not yet released.
 > **Repository:** Public GitHub repository. Active feature development continues on dedicated branches; review the pull request before merging.
 
 ## What is implemented
@@ -17,7 +17,7 @@ DevAtlas is a local-first workspace for organising development projects, explori
 | Knowledge Library | Create, edit, delete, and search project-linked technical notes |
 | Technology Tracker | Derive a searchable, categorised technology inventory |
 | Timeline | Create, edit, delete, search, and view dated project milestones chronologically |
-| Local storage status | Warn when project, note, or milestone data cannot be saved |
+| Local storage status | Warn when project, note, or milestone data cannot be saved; read-only health diagnostics and recovery guidance |
 
 Atlas Graph is a read-only relationship view generated from project technology lists; it is not a free-form architecture editor.
 
@@ -64,6 +64,7 @@ GitHub Actions runs the test suite and production build for pushes to `main` and
 - Version 2 workspace backups include projects, notes, and milestones. Older version 1 project-only backups remain importable and leave current notes and milestones unchanged.
 - Clearing browser data can remove locally stored records. Export project backups regularly.
 - If storage is unavailable or saved data is malformed at startup, the relevant module avoids automatic replacement writes and displays a warning.
+- The Storage Health screen inspects all three collections without modifying them and recommends exporting readable data before restoring a backup.
 - The stylesheet imports fonts from Google Fonts, so the interface may make a network request to load those fonts.
 
 ## Current limitations
