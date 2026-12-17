@@ -210,6 +210,7 @@ export function CodeAtlas() {
                 <span>{isIndexingSymbols ? 'SCANNING LOCALLY…' : `${symbols?.summary.totalSymbols ?? 0} DECLARATIONS`}</span>
               </div>
               {symbols?.summary.skippedFiles ? <p className="repository-import-message">{symbols.summary.skippedFiles} source files were skipped by the local size/read limits.</p> : null}
+              {symbols?.summary.truncated ? <p className="repository-import-message">The 10,000-symbol safety limit was reached. Results may be incomplete.</p> : null}
               {symbols && symbols.summary.totalSymbols > 0 ? (
                 <div className="repository-symbol-list">
                   {filteredSymbols.slice(0, 200).map((symbol) => (
