@@ -118,7 +118,7 @@ test('classifies nested Python functions as functions rather than class methods'
     '        return helper()',
     '    def stop(self):',
     '        pass',
-  ].join('\\n')
+  ].join('\n')
   const symbols = extractSymbolsFromSource(source, { path: 'service.py', language: 'python' })
   assert.deepEqual(symbols.map((item) => [item.name, item.kind]), [
     ['Service', 'class'],
