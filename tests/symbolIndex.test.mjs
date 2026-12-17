@@ -108,3 +108,22 @@ test('skips source files over the per-file size limit and caps total source byte
   assert.equal(index.summary.scannedFiles, 1)
   assert.equal(index.symbols[0].name, 'small')
 })
+
+test('classifies nested Python functions as functions rather than class methods', () => {
+  const source = [
+    'class Service:',
+    '    def run(self):',
+    '        def helper():',
+    '            return True',
+    '        return helper()',
+    '    def stop(self):',
+    '        pass',
+  ].join('\\n')
+  const symbols = extractSymbolsFromSource(source, { path: 'service.py', language: 'python' })
+  assert.deepEqual(symbols.map((item) => [item.name, item.kind]), [
+    ['Service', 'class'],
+    ['run', 'method'],
+    ['helper', 'function'],
+    ['stop', 'method'],
+  ])
+})
