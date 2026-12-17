@@ -100,7 +100,24 @@ The roadmap records implementation status, not promises or deadlines. A feature 
 - [x] Pass GitHub Actions run #251: 53 tests, TypeScript check, and production build
 - [ ] Verify folder and multi-file selection, persistence, filtering, and removal in a browser
 - [ ] Replace demo canvas nodes with imported file/folder nodes after the file index is verified
-- [ ] Add symbol extraction for Dart and Python in a later module
+- [x] Add first-pass local Dart/Python declaration extraction in M13
+
+## M13 — Symbol Intelligence (first implementation in progress)
+- [x] Read explicitly selected Dart/Python source files locally in the browser
+- [x] Extract first-pass classes, functions, methods, and selected Dart declarations with source line locations
+- [x] Persist symbol metadata only; do not persist or upload source contents
+- [x] Add per-file (1 MiB), per-scan (20 MiB), and symbol-count safety limits
+- [x] Add symbol search, selection, source location, and signature preview
+- [x] Add automated tests for Dart/Python declarations, nested Python functions, storage, and size limits
+- [ ] Pass GitHub Actions tests, TypeScript check, and production build for this phase
+- [ ] Manually verify import, symbol results, persistence, and responsive layout
+- [ ] Improve multiline and complex declaration recognition; a complete parser is not included in this first pass
+
+## M14 — Verified Dependency Graph (planned)
+- [ ] Extract import relationships from supported Dart/Python files
+- [ ] Distinguish direct imports from inferred relationships
+- [ ] Link verified symbols/files to graph nodes with source evidence
+- [ ] Keep uncertain relationships separate from verified edges
 
 ## Later evaluation — not commitments
 - Desktop packaging with Tauri.
