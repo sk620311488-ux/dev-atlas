@@ -109,7 +109,7 @@ The roadmap records implementation status, not promises or deadlines. A feature 
 - [x] Add per-file (1 MiB), per-scan (20 MiB), and symbol-count safety limits
 - [x] Add symbol search, selection, source location, and signature preview
 - [x] Add automated tests for Dart/Python declarations, nested Python functions, storage, and size limits
-- [ ] Pass GitHub Actions tests, TypeScript check, and production build for this phase
+- [x] Pass GitHub Actions run #272: 61 tests, TypeScript check, and production build
 - [ ] Manually verify import, symbol results, persistence, and responsive layout
 - [ ] Improve multiline and complex declaration recognition; a complete parser is not included in this first pass
 
