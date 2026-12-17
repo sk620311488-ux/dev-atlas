@@ -29,7 +29,7 @@ function getDefaultStorage() {
 
 function normalisePath(value) {
   const rawPath = String(value ?? '').replace(/\\/g, '/')
-  if (!rawPath || rawPath.startsWith('/') || /^[a-z]:\\//i.test(rawPath)) return null
+  if (!rawPath || rawPath.startsWith('/') || /^[a-z]:\//i.test(rawPath)) return null
   const parts = rawPath.split('/').filter((part) => part && part !== '.')
   if (!parts.length || parts.some((part) => part === '..')) return null
   return parts.join('/')
