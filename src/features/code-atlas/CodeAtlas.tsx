@@ -98,9 +98,13 @@ export function CodeAtlas() {
   }
 
   function removeRepositoryIndex() {
-    clearRepositoryIndex()
+    const removed = clearRepositoryIndex()
     setRepository(null)
-    setImportMessage('The saved repository file index was removed. Your original files were not changed.')
+    setImportMessage(
+      removed
+        ? 'The saved repository file index was removed. Your original files were not changed.'
+        : 'The index was cleared from this view, but browser storage did not confirm deletion.',
+    )
   }
 
   return (
