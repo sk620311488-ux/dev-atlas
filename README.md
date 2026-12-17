@@ -4,7 +4,7 @@
 
 DevAtlas is a local-first developer workspace for organising projects and knowledge, with a Blueprint-inspired Code Atlas direction for visually exploring software architecture.
 
-> **Current state:** M13 symbol intelligence is in progress on a dedicated feature branch. Code Atlas now has a first-pass local declaration index for explicitly selected Dart/Flutter and Python files. The node canvas remains sample data; verified dependency analysis is not implemented. M13 automated CI is pending. DevAtlas is not yet released.
+> **Current state:** M13 symbol intelligence is in progress on a dedicated feature branch. Code Atlas now has a first-pass local declaration index for explicitly selected Dart/Flutter and Python files. The node canvas remains sample data; verified dependency analysis is not implemented. GitHub Actions run [#272](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50092427876) passed all 61 tests, TypeScript checking, and the production build. DevAtlas is not yet released.
 > **Repository:** Public GitHub repository. Feature work is developed on dedicated branches; review pull requests before merging.
 
 ## What is implemented
@@ -57,7 +57,7 @@ npm run typecheck
 npm run build
 ```
 
-GitHub Actions runs automated tests, TypeScript checking, and the production build. See the [latest M12 workflow run](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50091024861).
+GitHub Actions runs automated tests, TypeScript checking, and the production build. See the [latest M13 workflow run](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50092427876).
 
 ## Data and privacy
 
