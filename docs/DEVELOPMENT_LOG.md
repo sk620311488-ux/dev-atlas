@@ -145,3 +145,14 @@ A factual record of meaningful project changes. Planned work is not recorded as 
 - Added tests for complete round-trip, empty collections, legacy compatibility, invalid records, duplicate IDs, size limits, all-collection restore, legacy preservation, and failed-write rollback.
 - Updated README, Product Scope, Roadmap, and Project Status.
 - M08 branch CI and manual browser verification remain pending.
+
+
+## 2026-12-17 — M09 Workspace Reliability & Recovery
+
+- Added a read-only Storage Health screen for the project, Knowledge Library, and Timeline collections.
+- Reports empty, healthy, partially invalid, malformed, and inaccessible storage states, with record counts where available.
+- Added backup-first recovery guidance and a refresh action.
+- Diagnostics do not write, repair, or delete local data.
+- Added automated tests for all diagnostic states and the three-collection summary.
+- Added navigation and responsive styling.
+- CI and manual browser verification are pending.
