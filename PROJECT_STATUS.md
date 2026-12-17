@@ -3,11 +3,11 @@
 This is the persistent handover note for future development sessions. Source code and actual check results take priority over plans.
 
 **Last updated:** 2026-12-17  
-**Current phase:** M09 — Storage health diagnostics implemented; CI and manual verification pending  
+**Current phase:** M10 — Mobile navigation accessibility implemented  
 **Current release:** Not released  
 **Repository visibility:** Public  
 **Active feature branch:** `feat/workspace-recovery`  
-**Existing draft PR:** [PR #1](https://github.com/sk620311488-ux/dev-atlas/pull/1) tracks the earlier web-app-shell branch; Timeline is being developed separately.
+**Open pull request:** [PR #4](https://github.com/sk620311488-ux/dev-atlas/pull/4) is a draft targeting `feat/combined-backup`; it contains the M09 recovery work and the M10 mobile-navigation merge. PR #5 was merged into this feature branch, not into `main`.
 
 ## Product summary
 
@@ -20,8 +20,9 @@ DevAtlas is a local-first browser workspace for organising development projects,
 - **Atlas Graph:** read-only SVG map derived from project and technology records.
 - **Knowledge Library:** create, edit, delete, and search project-linked notes.
 - **Technology Tracker:** searchable technology inventory derived from project records.
-- **Timeline:** create, edit, delete, search, and chronologically view project milestones. Milestones remain visible as unlinked if their project is deleted.
-- **Storage Health:** read-only diagnostics for project, note, and milestone localStorage collections, with recovery guidance.
+- **Timeline:** create, edit, delete, search, and chronologically view project milestones. Milestones remain as unlinked records if their project is deleted.
+- **Storage Health:** read-only diagnostics for project, note, and milestone localStorage collections, with backup-first recovery guidance.
+- **Mobile navigation:** a menu toggle reveals all workspace destinations on small screens; selecting a destination closes the menu.
 
 ## Workspace backup and restore
 
@@ -40,12 +41,12 @@ DevAtlas is a local-first browser workspace for organising development projects,
 - A milestone requires a currently existing project when created or edited.
 - Deleting a project does not delete its milestones.
 - Timeline storage distinguishes an empty timeline from malformed or inaccessible storage and skips automatic writes in the unknown state.
-- Timeline milestones are not yet included in the Project Hub JSON backup.
+- Timeline milestones are included in version 2 combined workspace backups.
 
 ## Technology
 
 - React 19, TypeScript, Vite, handwritten CSS.
-- Browser localStorage.
+- Browser localStorage for projects, notes, and milestones.
 - React-rendered SVG for Atlas Graph.
 - Node.js built-in test runner and GitHub Actions.
 
@@ -62,32 +63,31 @@ No AI service, cloud backend, graph library, or additional runtime dependency is
 
 | Check | Status |
 |---|---|
-| Previous branch tests | 28 passed, 0 failed |
-| Previous branch TypeScript / production build | Passed |
-| Timeline automated tests | Passed: 34 tests, 0 failed on M07 application revision |
-| Timeline TypeScript / production build | Passed on M07 application revision |
-| M08 branch tests / TypeScript / build | Passed on application-code revision: 38 tests, 0 failed |
-| M09 branch tests / TypeScript / build | Passed: 44 tests, 0 failed; TypeScript check and Vite production build passed on run #210 |
+| M07 automated tests | Passed: 34 tests; TypeScript check and Vite production build passed on run #176 |
+| M08 automated tests | Passed: 38 tests; TypeScript check and Vite production build passed on run #189 |
+| M09 automated tests | Passed: 44 tests; TypeScript check and Vite production build passed on run #210 |
+| M10 automated test step | Passed on GitHub Actions run #219 |
+| M10 TypeScript check and production build | Passed on GitHub Actions run #219 |
 | Manual browser testing | Not yet performed |
-| Responsive and keyboard review | Not yet performed |
+| Responsive, keyboard, and screen-reader review | Not yet performed |
 | Release | Not done |
 
-GitHub Actions run #176 passed on the M07 application-code revision: 34 tests passed, 0 failed; TypeScript checking and the Vite production build passed. M08 application-code revision passed GitHub Actions run #189: 38 tests passed, 0 failed; TypeScript checking and Vite production build passed. M08 documentation-only branch-head run #196 passed. M09 corrected branch head `b3f4c4a84e0a36b3ab403b36244b960c7ac9eef0` passed GitHub Actions run #210: 44 tests passed, 0 failed; TypeScript checking and the Vite production build passed. Manual browser testing remains outstanding.
+M10 workflow run [#219](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50065230777) completed successfully on commit `3060d0fc3971d1bc336447754a0cefbda8c57653`. The run's unit-test step and combined TypeScript/build step both passed. Do not infer a manual browser check from CI.
 
 ## Known limitations
 
 - Project, note, and milestone data are stored locally in the current browser, not synced between devices.
 - Combined backup writes all three local collections; rollback is attempted if a write fails.
 - Atlas Graph and Technology Tracker are derived views, not full editors.
-- Manual browser interaction, responsive layout, and keyboard accessibility remain unverified.
+- Manual browser interaction, responsive layout, keyboard navigation, and screen-reader behaviour remain unverified.
 - The stylesheet imports Google Fonts.
 
 ## Next steps
 
-1. When a browser is available, verify the Storage Health page against empty, healthy, partial, malformed, and inaccessible storage states.
-2. When a browser is available, test empty, healthy, partial, malformed, and inaccessible storage states.
-3. Test combined export/import, legacy import, and restore failure handling.
-4. Test responsive layout and keyboard access.
+1. Manually verify the mobile menu on a narrow browser viewport.
+2. Confirm every destination, including Atlas Graph and Storage Health, can be opened from the menu.
+3. Check keyboard focus, Escape/close behaviour, and screen-reader announcements; add fixes if needed.
+4. Complete the outstanding manual workflows for backup/restore and storage recovery.
 5. Review public repository contents for secrets and personal data before announcing a release.
 
 ## Project rules
@@ -97,9 +97,3 @@ GitHub Actions run #176 passed on the M07 application-code revision: 34 tests pa
 3. No AI dependency, paid API, account system, or cloud backend in the current prototype.
 4. Distinguish automated CI verification from manual browser verification.
 5. Update this status and the development log after meaningful changes.
-
-
-## M10 — Mobile navigation accessibility
-- Implemented a mobile menu control so the hidden desktop sidebar destinations can be opened on small screens.
-- Navigation closes after a destination is selected.
-- Automated CI and manual mobile verification are pending.
