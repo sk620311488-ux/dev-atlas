@@ -4,7 +4,7 @@
 
 DevAtlas is a local-first developer workspace for organising projects and knowledge, with a Blueprint-inspired Code Atlas direction for visually exploring software architecture.
 
-> **Current state:** M12 repository import and file indexing are in progress on a dedicated feature branch. Code Atlas can import selected folders/files and create a local metadata-only index for Dart/Flutter and Python projects. The node canvas remains sample data; symbol and dependency analysis are not implemented. GitHub Actions run [#251](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50091024861) passed all 53 tests, TypeScript checking, and the production build. DevAtlas is not yet released.
+> **Current state:** M13 symbol intelligence is in progress on a dedicated feature branch. Code Atlas now has a first-pass local declaration index for explicitly selected Dart/Flutter and Python files. The node canvas remains sample data; verified dependency analysis is not implemented. M13 automated CI is pending. DevAtlas is not yet released.
 > **Repository:** Public GitHub repository. Feature work is developed on dedicated branches; review pull requests before merging.
 
 ## What is implemented
@@ -19,7 +19,7 @@ DevAtlas is a local-first developer workspace for organising projects and knowle
 | Timeline | Create, edit, delete, search, and view dated project milestones chronologically |
 | Storage Health | Read-only diagnostics for project, note, and milestone storage, with backup-first recovery guidance |
 | Mobile navigation | Open all workspace destinations from an accessible menu on small screens |
-| Code Atlas (prototype) | Blueprint-style sample canvas plus local folder/multi-file import and a metadata-only Dart/Python file index; symbol and dependency analysis are not implemented |
+| Code Atlas (prototype) | Blueprint-style sample canvas, local Dart/Python file index, and first-pass symbol list for classes/functions/methods; verified dependency graph is not implemented |
 
 Atlas Graph is a read-only relationship view generated from project technology lists; it is not a free-form architecture editor. Code Atlas is a separate Blueprint-inspired prototype. Its current graph is demonstration data, not a repository scan.
 
@@ -36,7 +36,7 @@ Atlas Graph is a read-only relationship view generated from project technology l
 | Automated tests | Node.js built-in test runner |
 | CI | GitHub Actions |
 
-No AI service, cloud backend, or graph runtime dependency is required. Code Atlas indexes Dart/Flutter and Python file paths and basic metadata locally; it does not read source contents, parse symbols, or create verified code-dependency edges yet.
+No AI service, cloud backend, parser dependency, or graph runtime dependency is required. After the user explicitly selects local files, Code Atlas reads supported source text in the browser to identify declaration candidates. It stores only symbol metadata, not source contents; extraction is heuristic rather than a complete compiler parser.
 
 ## Run locally
 
@@ -63,7 +63,8 @@ GitHub Actions runs automated tests, TypeScript checking, and the production bui
 
 - Project, note, and milestone records are stored in the current browser's local storage.
 - Data is not automatically synced between browsers or devices.
-- The Code Atlas repository index stores file metadata only in this browser. It is not included in the workspace backup yet; re-import the project if that browser data is cleared.
+- The Code Atlas file and symbol indexes store metadata only in this browser. They are not included in the workspace backup yet; re-import and re-index the project if that browser data is cleared.
+- Symbol extraction reads explicitly selected Dart/Python source files locally (1 MiB per file, 20 MiB total per scan). Source contents are not uploaded or persisted.
 - Version 2 workspace backups include projects, notes, and milestones. Older version 1 project-only backups remain importable and leave current notes and milestones unchanged.
 - Clearing browser data can remove locally stored records. Export workspace backups regularly.
 - If storage is unavailable or saved data is malformed at startup, the relevant module avoids automatic replacement writes and displays a warning.
@@ -73,10 +74,10 @@ GitHub Actions runs automated tests, TypeScript checking, and the production bui
 ## Current limitations
 
 - Manual browser, responsive-layout, keyboard, and screen-reader verification is still required.
-- Atlas Graph is derived and read-only. Code Atlas has a real local file index for selected Dart/Python project files, but its node canvas still shows sample architecture nodes; symbol analysis and verified relationships are not implemented.
+- Atlas Graph is derived and read-only. Code Atlas has a local Dart/Python file and declaration index, but its node canvas still shows sample architecture nodes; verified dependency relationships are not implemented.
 - Backup restore uses browser localStorage; rollback is best-effort if the browser rejects a storage write.
 - Local data is not cloud-synced and is not shared between devices.
-- Desktop packaging, SQLite persistence, cloud sync, accounts, collaboration, symbol/dependency analysis, and AI features are not implemented.
+- Desktop packaging, SQLite persistence, cloud sync, accounts, collaboration, verified dependency analysis and AI features are not implemented. Symbol extraction is a first-pass line-based heuristic and may miss multiline or complex declarations.
 
 ## Documentation
 
