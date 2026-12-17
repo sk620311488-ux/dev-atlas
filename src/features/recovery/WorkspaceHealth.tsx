@@ -21,7 +21,8 @@ export function WorkspaceHealth({ projects, projectStorageAvailable }: Workspace
   const [refreshKey, setRefreshKey] = useState(0)
   const notes = loadInitialKnowledgeNotes()
   const milestones = loadInitialMilestones()
-  const reports = inspectWorkspaceStorage(window.localStorage, {
+  const safeStorage = { getItem: (key: string) => window.localStorage.getItem(key) }
+  const reports = inspectWorkspaceStorage(safeStorage, {
     projects: projects.length,
     notes: notes.notes.length,
     milestones: milestones.milestones.length,
