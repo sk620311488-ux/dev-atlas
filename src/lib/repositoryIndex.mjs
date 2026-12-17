@@ -1,0 +1,163 @@
+export const REPOSITORY_INDEX_KEY = 'dev-atlas.repository-index.v1'
+export const MAX_INDEXED_FILES = 5000
+
+const SOURCE_EXTENSIONS = new Map([
+  ['.dart', 'dart'],
+  ['.py', 'python'],
+])
+const MANIFEST_NAMES = new Set([
+  'pubspec.yaml',
+  'requirements.txt',
+  'pyproject.toml',
+  'pipfile',
+  'setup.py',
+  'setup.cfg',
+])
+const IGNORED_DIRECTORIES = new Set([
+  '.git', '.dart_tool', '.idea', '.pytest_cache', '.mypy_cache', '.tox',
+  '.venv', '.next', '.gradle', '__pycache__', 'build', 'coverage',
+  'dist', 'node_modules', ' Pods', 'target', 'venv', 'vendor',
+])
+
+function getDefaultStorage() {
+  try {
+    return globalThis.localStorage ?? null
+  } catch {
+    return null
+  }
+}
+
+function normalisePath(value) {
+  const path = String(value ?? '').replace(/\\/g, '/').replace(/^\.\//, '')
+  if (!path || path.startsWith('/') || path.split('/').some((part) => part === '..')) return null
+  return path
+}
+
+function isIgnoredPath(path) {
+  return path.split('/').slice(0, -1).some((part) => IGNORED_DIRECTORIES.has(part.toLowerCase()))
+}
+
+function extensionOf(name) {
+  const index = name.lastIndexOf('.')
+  return index > 0 ? name.slice(index).toLowerCase() : ''
+}
+
+function isValidIndex(value) {
+  return Boolean(
+    value && typeof value === 'object' &&
+    value.schemaVersion === 1 &&
+    typeof value.repositoryName === 'string' &&
+    typeof value.indexedAt === 'string' &&
+    Array.isArray(value.files) &&
+    value.files.length <= MAX_INDEXED_FILES &&
+    value.files.every((file) =>
+      file && typeof file.path === 'string' &&
+      (file.language === 'dart' || file.language === 'python' || file.language === 'config') &&
+      (file.kind === 'source' || file.kind === 'manifest') &&
+      Number.isFinite(file.size) && file.size >= 0
+    )
+  )
+}
+
+/**
+ * Builds a metadata-only index. File contents are never read or uploaded.
+ * Accepts browser File objects or plain metadata records for deterministic tests.
+ */
+export function buildRepositoryIndex(inputFiles, indexedAt = new Date().toISOString()) {
+  const files = []
+  const seen = new Set()
+  let ignoredCount = 0
+  let truncated = false
+  let repositoryName = ''
+
+  for (const file of Array.from(inputFiles ?? [])) {
+    const path = normalisePath(file.webkitRelativePath || file.relativePath || file.name)
+    if (!path || isIgnoredPath(path)) {
+      ignoredCount += 1
+      continue
+    }
+
+    const parts = path.split('/')
+    if (!repositoryName && parts.length > 1) repositoryName = parts[0]
+    const name = parts.at(-1)
+    const extension = extensionOf(name)
+    const sourceLanguage = SOURCE_EXTENSIONS.get(extension)
+    const isManifest = MANIFEST_NAMES.has(name.toLowerCase())
+
+    if (!sourceLanguage && !isManifest) {
+      ignoredCount += 1
+      continue
+    }
+    if (seen.has(path)) {
+      ignoredCount += 1
+      continue
+    }
+    if (files.length >= MAX_INDEXED_FILES) {
+      truncated = true
+      break
+    }
+
+    seen.add(path)
+    files.push({
+      path,
+      name,
+      extension,
+      language: sourceLanguage ?? 'config',
+      kind: sourceLanguage ? 'source' : 'manifest',
+      size: Number.isFinite(file.size) && file.size >= 0 ? file.size : 0,
+    })
+  }
+
+  files.sort((a, b) => a.path.localeCompare(b.path))
+  const dartFiles = files.filter((file) => file.language === 'dart').length
+  const pythonFiles = files.filter((file) => file.language === 'python').length
+  const manifestFiles = files.filter((file) => file.kind === 'manifest').length
+  const hasFlutterManifest = files.some((file) => file.name.toLowerCase() === 'pubspec.yaml')
+  const hasPythonManifest = files.some((file) =>
+    ['requirements.txt', 'pyproject.toml', 'pipfile', 'setup.py', 'setup.cfg'].includes(file.name.toLowerCase())
+  )
+  const hasDart = dartFiles > 0
+  const hasPython = pythonFiles > 0 || hasPythonManifest
+  const projectType = hasDart && hasPython ? 'mixed' : hasDart ? (hasFlutterManifest ? 'flutter' : 'dart') : hasPython ? 'python' : 'unknown'
+
+  return {
+    schemaVersion: 1,
+    repositoryName: repositoryName || 'Imported repository',
+    indexedAt,
+    projectType,
+    files,
+    summary: { totalFiles: files.length, dartFiles, pythonFiles, manifestFiles, ignoredCount, truncated },
+  }
+}
+
+export function saveRepositoryIndex(index, storage = getDefaultStorage()) {
+  if (!isValidIndex(index) || !storage) return false
+  try {
+    storage.setItem(REPOSITORY_INDEX_KEY, JSON.stringify(index))
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function loadRepositoryIndex(storage = getDefaultStorage()) {
+  if (!storage) return null
+  try {
+    const raw = storage.getItem(REPOSITORY_INDEX_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    return isValidIndex(parsed) ? parsed : null
+  } catch {
+    return null
+  }
+}
+
+export function clearRepositoryIndex(storage = getDefaultStorage()) {
+  if (!storage) return false
+  try {
+    storage.removeItem(REPOSITORY_INDEX_KEY)
+    return true
+  } catch {
+    return false
+  }
+}
