@@ -93,3 +93,26 @@ test('handles unavailable or malformed storage safely', () => {
   assert.equal(clearRepositoryIndex(blocked), false)
   assert.equal(loadRepositoryIndex({ getItem() { return '{bad' } }), null)
 })
+
+test('treats setup.py as a Python project manifest', () => {
+  const index = buildRepositoryIndex([
+    { name: 'setup.py', relativePath: 'sample/setup.py' },
+  ], fixedDate)
+  assert.equal(index.projectType, 'python')
+  assert.equal(index.summary.pythonFiles, 0)
+  assert.equal(index.summary.manifestFiles, 1)
+  assert.equal(index.files[0].kind, 'manifest')
+})
+
+test('rejects malformed saved indexes instead of exposing invalid UI data', () => {
+  const malformed = {
+    schemaVersion: 1,
+    repositoryName: 'repo',
+    indexedAt: fixedDate,
+    projectType: 'flutter',
+    files: [],
+    summary: { totalFiles: 'not-a-count' },
+  }
+  const storage = { getItem() { return JSON.stringify(malformed) } }
+  assert.equal(loadRepositoryIndex(storage), null)
+})
