@@ -82,11 +82,11 @@ No AI service, cloud backend, graph library, or additional runtime dependency is
 | Responsive, keyboard, and screen-reader review | Not yet performed |
 | M12 repository index automated verification | Passed: 53 tests, TypeScript check, and production build on run #251 |
 | M13 symbol extraction automated verification | Passed: 61 tests, TypeScript check, and production build on run #277 |
-| M14 incremental scan automated verification | Pending GitHub Actions |
-| M11–M13 manual browser/mobile verification | Not yet performed; import, source scanning, persistence, and responsive symbol list need browser testing |
+| M14 incremental scan automated verification | Passed: 67 tests, TypeScript check, and production build on run #293 |
+| M11–M14 manual browser/mobile verification | Not yet performed; import, source scanning, persistence, incremental change detection, deletion, full rescan, and responsive symbol list need browser testing |
 | Release | Not done |
 
-M10 workflow run [#219](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50065230777) completed successfully on commit `3060d0fc3971d1bc336447754a0cefbda8c57653`. M12 workflow run [#251](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50091024861) completed successfully on commit `d83d65afb2360746b4738e36b913d2986357c69f`: all 53 tests passed, followed by successful TypeScript checking and production build. M13 workflow run [#277](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50092700555) completed successfully on commit `cd2110f681794cff7c9eb40becb14b7a415f483a`: all 61 tests passed, followed by successful TypeScript checking and production build. Do not infer a manual browser check from CI.
+M10 workflow run [#219](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50065230777) completed successfully on commit `3060d0fc3971d1bc336447754a0cefbda8c57653`. M12 workflow run [#251](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50091024861) completed successfully on commit `d83d65afb2360746b4738e36b913d2986357c69f`: all 53 tests passed, followed by successful TypeScript checking and production build. M13 workflow run [#277](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50092700555) completed successfully on commit `cd2110f681794cff7c9eb40becb14b7a415f483a`: all 61 tests passed, followed by successful TypeScript checking and production build.  M14 workflow run [#293](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50094102420) completed successfully on commit `b2195eeac9d2ac518108633191af4b6c20887a84`: all 67 tests passed, followed by successful TypeScript checking and production build. Do not infer a manual browser check from CI.
 
 ## Known limitations
 
