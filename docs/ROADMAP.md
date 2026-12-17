@@ -17,7 +17,7 @@ The roadmap records implementation status, not promises or deadlines. A feature 
 ## M02 — Project backup and restore
 - [x] Versioned JSON export and validated project restore
 - [x] File size limit, replacement confirmation, and empty-workspace restore
-- [x] Include Knowledge Library notes and Timeline milestones in a combined backup
+- [x] Combined workspace backup for projects, Knowledge Library notes, and Timeline milestones (M08)
 - [x] Preserve import compatibility with legacy version 1 project-only backups
 - [x] Validate collection records and duplicate IDs
 - [x] Add rollback handling for failed localStorage writes
@@ -47,7 +47,6 @@ The roadmap records implementation status, not promises or deadlines. A feature 
 - [x] Protect Project Hub and Knowledge Library from unsafe startup writes
 - [x] Add regression tests for unavailable and malformed storage
 - [x] Previous branch CI passed 28 tests, TypeScript check, and Vite production build
-- [ ] Verify the Timeline feature branch CI
 - [ ] Browser workflow testing
 - [ ] Responsive and keyboard/accessibility review
 
@@ -68,10 +67,24 @@ The roadmap records implementation status, not promises or deadlines. A feature 
 - [x] Add rollback handling and automated restore tests
 - [ ] Manual browser export/import and failure-path verification
 
+## M09 — Workspace Reliability & Recovery
+- [x] Add read-only storage health checks for projects, notes, and milestones
+- [x] Distinguish empty, healthy, partially invalid, malformed, and unavailable storage
+- [x] Show record counts and safe recovery guidance without changing stored data
+- [ ] Manual browser verification of each storage state and recovery guidance
+
+## M10 — Mobile navigation accessibility
+- [x] Add a visible mobile menu control
+- [x] Reveal all workspace destinations on small screens, including Atlas Graph and Storage Health
+- [x] Expose expanded/collapsed state to assistive technology
+- [x] Close the menu after selecting a destination
+- [x] GitHub Actions run #219 passed the automated test, TypeScript check, and production build steps
+- [ ] Manual mobile browser verification
+- [ ] Keyboard and screen-reader verification
+
 ## Later evaluation — not commitments
 - Desktop packaging with Tauri.
 - SQLite persistence for desktop.
-- Desktop packaging with Tauri.
 - Optional sync or collaboration.
 
 Do not start later modules simply to increase feature count. Complete browser verification and improve data portability before expanding scope.

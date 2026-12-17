@@ -1,6 +1,6 @@
 # Contributing to DevAtlas
 
-Welcome! DevAtlas is developed in small, understandable steps. The current working branch is `feat/web-app-shell`; do not push directly to `main` unless the project owner explicitly changes that rule.
+Welcome! DevAtlas is developed in small, understandable steps. The current integration branch is `feat/workspace-recovery`; do not push directly to `main` unless the project owner explicitly changes that rule.
 
 ## Before changing code
 
@@ -28,7 +28,7 @@ npm run typecheck
 npm run build
 ```
 
-Run all three checks after changing application behaviour. GitHub Actions runs tests and the production build for pushes to `main` and `feat/**` branches and pull requests targeting `main`.
+Run all three checks after changing application behaviour. GitHub Actions also runs the automated checks for configured branch pushes and pull requests.
 
 ## Development principles
 
@@ -44,13 +44,15 @@ Run all three checks after changing application behaviour. GitHub Actions runs t
 
 ## Branch and commit style
 
-Example branches:
-- `feat/project-import`
-- `feat/timeline`
+Use a focused feature, fix, or documentation branch. Examples:
+
+- `feat/mobile-navigation`
+- `feat/storage-recovery`
 - `fix/storage-startup`
 - `docs/update-readme`
 
 Conventional commit prefixes:
+
 - `feat:` new functionality
 - `fix:` bug fix
 - `docs:` documentation

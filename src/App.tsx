@@ -6,6 +6,7 @@ import { AtlasGraph } from './features/graph/AtlasGraph'
 import { KnowledgeLibrary } from './features/knowledge/KnowledgeLibrary'
 import { TechnologyTracker } from './features/technologies/TechnologyTracker'
 import { Timeline } from './features/timeline/Timeline'
+import { WorkspaceHealth } from './features/recovery/WorkspaceHealth'
 import { createProject, loadInitialWorkspace, saveProjects } from './lib/projectStorage'
 import type { NewProject, Project } from './types/project'
 
@@ -35,6 +36,7 @@ function App() {
   const [showCreate, setShowCreate] = useState(false)
   const [editingProject, setEditingProject] = useState<Project | null>(null)
   const [activeNav, setActiveNav] = useState('Overview')
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [notice, setNotice] = useState('')
   const [storageSaved, setStorageSaved] = useState(initialWorkspace.storageAvailable)
 
@@ -100,6 +102,7 @@ function App() {
     'Knowledge Library': 'Your knowledge, organised.',
     'Technology Tracker': 'Your technology stack, mapped.',
     Timeline: 'Plan what comes next.',
+    'Storage Health': 'Protect your workspace data.',
   }
   const pageSubtitles: Record<string, string> = {
     Overview: 'Your development world, in one place.',
@@ -108,36 +111,51 @@ function App() {
     'Knowledge Library': 'Collect technical notes and connect them to your projects.',
     'Technology Tracker': 'Explore technologies across all your projects.',
     Timeline: 'Turn project ideas into dated, trackable milestones.',
+    'Storage Health': 'Check what this browser can safely read and how to recover it.',
   }
-  const hideNewProject = ['Atlas Graph', 'Knowledge Library', 'Technology Tracker', 'Timeline'].includes(activeNav)
+  const hideNewProject = ['Atlas Graph', 'Knowledge Library', 'Technology Tracker', 'Timeline', 'Storage Health'].includes(activeNav)
 
   return (
     <div className="app-shell">
-      <aside className="sidebar">
-        <a className="brand" href="#overview" onClick={() => setActiveNav('Overview')}>
+      <aside className={`sidebar${mobileNavOpen ? " mobile-nav-open" : ""}`}>
+        <a className="brand" href="#overview" onClick={() => { setActiveNav('Overview'); setMobileNavOpen(false) }}>
           <span className="brand-mark">D</span>
           <span className="brand-copy"><strong>devatlas</strong><small>DEVELOPER WORKSPACE</small></span>
         </a>
+        <button
+          className="mobile-menu-toggle"
+          type="button"
+          aria-label={mobileNavOpen ? 'Close navigation' : 'Open navigation'}
+          aria-expanded={mobileNavOpen}
+          aria-controls="primary-navigation"
+          onClick={() => setMobileNavOpen((open) => !open)}
+        >
+          <span aria-hidden="true">{mobileNavOpen ? '×' : '☰'}</span>
+          <span>{mobileNavOpen ? 'Close' : 'Menu'}</span>
+        </button>
 
         <div className="workspace-label">WORKSPACE</div>
-        <nav className="nav-list" aria-label="Main navigation">
-          <button className={activeNav === 'Overview' ? 'nav-item active' : 'nav-item'} onClick={() => setActiveNav('Overview')}>
+        <nav id="primary-navigation" className="nav-list" aria-label="Main navigation">
+          <button className={activeNav === 'Overview' ? 'nav-item active' : 'nav-item'} onClick={() => { setActiveNav('Overview'); setMobileNavOpen(false) }}>
             <span className="nav-icon">⌂</span> Overview
           </button>
-          <button className={activeNav === 'Projects' ? 'nav-item active' : 'nav-item'} onClick={() => setActiveNav('Projects')}>
+          <button className={activeNav === 'Projects' ? 'nav-item active' : 'nav-item'} onClick={() => { setActiveNav('Projects'); setMobileNavOpen(false) }}>
             <span className="nav-icon">▦</span> Projects <span className="nav-count">{projects.length}</span>
           </button>
-          <button className={activeNav === 'Atlas Graph' ? 'nav-item active' : 'nav-item'} onClick={() => setActiveNav('Atlas Graph')}>
+          <button className={activeNav === 'Atlas Graph' ? 'nav-item active' : 'nav-item'} onClick={() => { setActiveNav('Atlas Graph'); setMobileNavOpen(false) }}>
             <span className="nav-icon">◇</span> Atlas Graph
           </button>
-          <button className={activeNav === 'Knowledge Library' ? 'nav-item active' : 'nav-item'} onClick={() => setActiveNav('Knowledge Library')}>
+          <button className={activeNav === 'Knowledge Library' ? 'nav-item active' : 'nav-item'} onClick={() => { setActiveNav('Knowledge Library'); setMobileNavOpen(false) }}>
             <span className="nav-icon">▤</span> Knowledge Library
           </button>
-          <button className={activeNav === 'Technology Tracker' ? 'nav-item active' : 'nav-item'} onClick={() => setActiveNav('Technology Tracker')}>
+          <button className={activeNav === 'Technology Tracker' ? 'nav-item active' : 'nav-item'} onClick={() => { setActiveNav('Technology Tracker'); setMobileNavOpen(false) }}>
             <span className="nav-icon">⌘</span> Technology Tracker
           </button>
-          <button className={activeNav === 'Timeline' ? 'nav-item active' : 'nav-item'} onClick={() => setActiveNav('Timeline')}>
+          <button className={activeNav === 'Timeline' ? 'nav-item active' : 'nav-item'} onClick={() => { setActiveNav('Timeline'); setMobileNavOpen(false) }}>
             <span className="nav-icon">◷</span> Timeline
+          </button>
+          <button className={activeNav === 'Storage Health' ? 'nav-item active' : 'nav-item'} onClick={() => { setActiveNav('Storage Health'); setMobileNavOpen(false) }}>
+            <span className="nav-icon">♡</span> Storage Health
           </button>
         </nav>
 
@@ -180,6 +198,8 @@ function App() {
             <TechnologyTracker projects={projects} />
           ) : activeNav === 'Timeline' ? (
             <Timeline projects={projects} />
+          ) : activeNav === 'Storage Health' ? (
+            <WorkspaceHealth projects={projects} projectStorageAvailable={initialWorkspace.storageAvailable} />
           ) : (
             <section className="projects-section">
               <div className="section-heading">

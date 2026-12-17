@@ -30,17 +30,17 @@ This document records the decisions that explain the current implementation. Pro
 
 **Reasoning:** Predictable cost, simpler operation, and user control over local records.
 
-**Consequence:** Project and note data currently use browser localStorage. This is browser/device-specific and is not cloud sync or a durable database guarantee.
+**Consequence:** Project, note, and milestone data currently use browser localStorage. This is browser/device-specific and is not cloud sync or a durable database guarantee.
 
 ## ADR-004 — Use browser localStorage for the first prototype
 
 **Status:** Accepted and implemented
 
-**Decision:** Use browser localStorage for project and note records in the web prototype. Keep persistence operations in dedicated library modules.
+**Decision:** Use browser localStorage for project, note, and milestone records in the web prototype. Keep persistence operations in dedicated library modules.
 
 **Reasoning:** The first prototype needs simple persistence without a backend or database service.
 
-**Consequence:** Browser data can be cleared or become unavailable. Project records can be exported to JSON; notes are not yet included in that backup. Both project and note startup loaders treat unreadable or malformed storage as an unsafe state and skip automatic replacement writes. SQLite may be evaluated for a later desktop build.
+**Consequence:** Browser data can be cleared or become unavailable. Combined version 2 workspace backups export all three collections; legacy version 1 project-only backups remain importable. Startup loaders distinguish unsafe storage states and avoid automatic replacement writes. SQLite may be evaluated for a later desktop build.
 
 ## ADR-005 — Render the first Atlas Graph with SVG
 
@@ -56,7 +56,7 @@ This document records the decisions that explain the current implementation. Pro
 
 **Status:** Accepted and implemented
 
-**Decision:** Separate project, graph, knowledge, and technology features into focused components and data modules.
+**Decision:** Separate project, graph, knowledge, technology, timeline, and recovery features into focused components and data modules.
 
 **Reasoning:** Keep the code understandable and easier to test.
 
@@ -66,8 +66,8 @@ This document records the decisions that explain the current implementation. Pro
 
 **Status:** Accepted
 
-**Decision:** Finish automated checks and manual verification of current modules before starting the next feature module.
+**Decision:** Prefer finishing automated checks and manual verification of current workflows before adding new feature modules. Small accessibility and reliability fixes may still be made when testing or user feedback exposes a barrier.
 
-**Reasoning:** More features do not compensate for an unreliable foundation.
+**Reasoning:** More features do not compensate for an unreliable or inaccessible foundation.
 
-**Consequence:** Timeline remains unstarted until current browser workflows have been reviewed.
+**Consequence:** Keep the MVP focused and document what has and has not been verified.
