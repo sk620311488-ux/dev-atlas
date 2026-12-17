@@ -36,6 +36,7 @@ function App() {
   const [showCreate, setShowCreate] = useState(false)
   const [editingProject, setEditingProject] = useState<Project | null>(null)
   const [activeNav, setActiveNav] = useState('Overview')
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [notice, setNotice] = useState('')
   const [storageSaved, setStorageSaved] = useState(initialWorkspace.storageAvailable)
 
@@ -116,33 +117,44 @@ function App() {
 
   return (
     <div className="app-shell">
-      <aside className="sidebar">
-        <a className="brand" href="#overview" onClick={() => setActiveNav('Overview')}>
+      <aside className={`sidebar${mobileNavOpen ? " mobile-nav-open" : ""}`}>
+        <a className="brand" href="#overview" onClick={() => { setActiveNav('Overview'); setMobileNavOpen(false) }}>
           <span className="brand-mark">D</span>
           <span className="brand-copy"><strong>devatlas</strong><small>DEVELOPER WORKSPACE</small></span>
         </a>
+        <button
+          className="mobile-menu-toggle"
+          type="button"
+          aria-label={mobileNavOpen ? 'Close navigation' : 'Open navigation'}
+          aria-expanded={mobileNavOpen}
+          aria-controls="primary-navigation"
+          onClick={() => setMobileNavOpen((open) => !open)}
+        >
+          <span aria-hidden="true">{mobileNavOpen ? '×' : '☰'}</span>
+          <span>{mobileNavOpen ? 'Close' : 'Menu'}</span>
+        </button>
 
         <div className="workspace-label">WORKSPACE</div>
-        <nav className="nav-list" aria-label="Main navigation">
-          <button className={activeNav === 'Overview' ? 'nav-item active' : 'nav-item'} onClick={() => setActiveNav('Overview')}>
+        <nav id="primary-navigation" className="nav-list" aria-label="Main navigation">
+          <button className={activeNav === 'Overview' ? 'nav-item active' : 'nav-item'} onClick={() => { setActiveNav('Overview'); setMobileNavOpen(false) }}>
             <span className="nav-icon">⌂</span> Overview
           </button>
-          <button className={activeNav === 'Projects' ? 'nav-item active' : 'nav-item'} onClick={() => setActiveNav('Projects')}>
+          <button className={activeNav === 'Projects' ? 'nav-item active' : 'nav-item'} onClick={() => { setActiveNav('Projects'); setMobileNavOpen(false) }}>
             <span className="nav-icon">▦</span> Projects <span className="nav-count">{projects.length}</span>
           </button>
-          <button className={activeNav === 'Atlas Graph' ? 'nav-item active' : 'nav-item'} onClick={() => setActiveNav('Atlas Graph')}>
+          <button className={activeNav === 'Atlas Graph' ? 'nav-item active' : 'nav-item'} onClick={() => { setActiveNav('Atlas Graph'); setMobileNavOpen(false) }}>
             <span className="nav-icon">◇</span> Atlas Graph
           </button>
-          <button className={activeNav === 'Knowledge Library' ? 'nav-item active' : 'nav-item'} onClick={() => setActiveNav('Knowledge Library')}>
+          <button className={activeNav === 'Knowledge Library' ? 'nav-item active' : 'nav-item'} onClick={() => { setActiveNav('Knowledge Library'); setMobileNavOpen(false) }}>
             <span className="nav-icon">▤</span> Knowledge Library
           </button>
-          <button className={activeNav === 'Technology Tracker' ? 'nav-item active' : 'nav-item'} onClick={() => setActiveNav('Technology Tracker')}>
+          <button className={activeNav === 'Technology Tracker' ? 'nav-item active' : 'nav-item'} onClick={() => { setActiveNav('Technology Tracker'); setMobileNavOpen(false) }}>
             <span className="nav-icon">⌘</span> Technology Tracker
           </button>
-          <button className={activeNav === 'Timeline' ? 'nav-item active' : 'nav-item'} onClick={() => setActiveNav('Timeline')}>
+          <button className={activeNav === 'Timeline' ? 'nav-item active' : 'nav-item'} onClick={() => { setActiveNav('Timeline'); setMobileNavOpen(false) }}>
             <span className="nav-icon">◷</span> Timeline
           </button>
-          <button className={activeNav === 'Storage Health' ? 'nav-item active' : 'nav-item'} onClick={() => setActiveNav('Storage Health')}>
+          <button className={activeNav === 'Storage Health' ? 'nav-item active' : 'nav-item'} onClick={() => { setActiveNav('Storage Health'); setMobileNavOpen(false) }}>
             <span className="nav-icon">♡</span> Storage Health
           </button>
         </nav>

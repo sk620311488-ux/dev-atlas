@@ -97,3 +97,9 @@ GitHub Actions run #176 passed on the M07 application-code revision: 34 tests pa
 3. No AI dependency, paid API, account system, or cloud backend in the current prototype.
 4. Distinguish automated CI verification from manual browser verification.
 5. Update this status and the development log after meaningful changes.
+
+
+## M10 — Mobile navigation accessibility
+- Implemented a mobile menu control so the hidden desktop sidebar destinations can be opened on small screens.
+- Navigation closes after a destination is selected.
+- Automated CI and manual mobile verification are pending.

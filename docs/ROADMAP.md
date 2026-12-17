@@ -74,6 +74,12 @@ The roadmap records implementation status, not promises or deadlines. A feature 
 - [x] Show record counts and safe recovery guidance without changing stored data
 - [ ] Manual browser verification of each storage state and recovery guidance
 
+## M10 — Mobile navigation accessibility
+- [x] Add a visible mobile menu control
+- [x] Reveal all workspace destinations on small screens
+- [x] Close the menu after selecting a destination
+- [ ] Manual mobile browser, keyboard, and screen-reader verification
+
 ## Later evaluation — not commitments
 - Desktop packaging with Tauri.
 - SQLite persistence for desktop.
