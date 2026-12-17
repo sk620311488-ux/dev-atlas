@@ -109,3 +109,13 @@ A factual record of meaningful project changes. Planned work is not recorded as 
 - Merged PR #5 into `feat/workspace-recovery`; this did not merge the feature branch into `main`.
 - GitHub Actions run [#219](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50065230777) passed the unit-test step, TypeScript check, and production build.
 - Manual mobile browser, keyboard, and screen-reader verification remain pending.
+
+
+## 2026-12-17 — M11 Code Atlas Blueprint Canvas foundation
+
+- Created the dedicated `feat/code-atlas-foundation` branch from the active workspace feature branch; `main` remains untouched.
+- Added a separate Code Atlas navigation destination, keeping the existing project-to-technology Atlas Graph intact.
+- Added a Blueprint-inspired canvas prototype with module, file, service, and test nodes; relationship wires; search; zoom/reset controls; node selection; and a details inspector.
+- Added responsive styling and a visible DEMO DATA indicator. The prototype uses sample data only and does not scan, upload, or analyse a repository.
+- No graph runtime dependency or AI provider was added.
+- Updated project status, roadmap, and architecture documentation. Automated CI and manual browser verification are pending.
