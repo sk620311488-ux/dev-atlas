@@ -118,3 +118,13 @@ M10 workflow run [#219](https://github.com/sk620311488-ux/dev-atlas/actions/runs
 3. Core workflows must remain useful without AI, paid APIs, accounts, or a cloud backend; optional AI must be explicitly enabled.
 4. Distinguish automated CI verification from manual browser verification.
 5. Update this status and the development log after meaningful changes.
+
+
+## M17 — Git import, dependency intelligence and hierarchical graph (first implementation)
+
+- Added public GitHub repository URL and optional branch import through the GitHub REST tree API and raw file endpoints; no token is requested and source is processed in the browser.
+- Added Dart/Python manifest dependency extraction for pubspec.yaml, requirements.txt, pyproject.toml, Pipfile, setup.py and setup.cfg.
+- Added module-first navigation: repository overview shows grouped modules; opening a module shows its files and connected modules; cross-module links navigate to the destination module.
+- Added unit coverage for URL parsing, manifest dependency extraction, and module graph grouping.
+- Implementation is on `feat/m17-github-dependencies-hierarchical-graph`; `main` remains untouched.
+- Automated CI and manual browser verification are pending. Public GitHub API rate limits apply; private repository OAuth, compiler-grade package resolution, and full lockfile/version resolution are not included.
