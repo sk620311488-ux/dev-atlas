@@ -99,29 +99,16 @@ export function CodeAtlas() {
   const hierarchy = useMemo(() => buildHierarchicalGraph(repository?.files ?? [], dependencies.edges), [repository, dependencies])
   const activeModule = hierarchy.modules.find((module) => module.id === activeModuleId) ?? null
   const selectedFileModule = selectedGraphPath ? hierarchy.fileModule[selectedGraphPath] : undefined
-  const selectedFileCrossModules = selectedGraphPath ? hierarchy.edges.filter((edge) =>
-    (edge.from === selectedFileModule && edge.evidence.some((item) => item.from === selectedGraphPath)) ||
-    (edge.to === selectedFileModule && edge.evidence.some((item) => item.to === selectedGraphPath))
-  ) : []
-  const realGraph = useMemo(() => {
-    const files = (repository?.files ?? []).filter((file) => file.kind === 'source').slice(0, 120)
-    const positions = new Map(files.map((file, index) => [file.path, {
-      x: 55 + (index % 3) * 350,
-      y: 58 + Math.floor(index / 3) * 126,
-    }]))
-    const paths = new Set(files.map((file) => file.path))
-    const edges = dependencies.edges.filter((edge) => paths.has(edge.from) && paths.has(edge.to)).slice(0, 250)
-    return {
-      files,
-      positions,
-      edges,
-      width: 1100,
-      height: Math.max(430, Math.ceil(files.length / 3) * 126 + 70),
-    }
-  }, [repository, dependencies])
-  const selectedGraphNode = realGraph.files.find((file) => file.path === selectedGraphPath) ?? realGraph.files[0] ?? null
-  const selectedGraphLinks = selectedGraphNode
-    ? realGraph.edges.filter((edge) => edge.from === selectedGraphNode.path || edge.to === selectedGraphNode.path)
+  const selectedFileCrossModules = selectedGraphPath ? dependencies.edges
+    .filter((edge) => edge.from === selectedGraphPath || edge.to === selectedGraphPath)
+    .map((edge) => {
+      const otherPath = edge.from === selectedGraphPath ? edge.to : edge.from
+      return { id: edge.id, targetModule: hierarchy.fileModule[otherPath], otherPath, line: edge.line }
+    })
+    .filter((edge) => edge.targetModule && edge.targetModule !== selectedFileModule) : []
+  const selectedGraphNode = repository?.files.find((file) => file.path === selectedGraphPath) ?? null
+  const selectedGraphLinks = selectedGraphPath
+    ? dependencies.edges.filter((edge) => edge.from === selectedGraphPath || edge.to === selectedGraphPath)
     : []
 
   function openFilePicker(mode: 'folder' | 'files') {
@@ -419,7 +406,7 @@ export function CodeAtlas() {
           <>
             <div className="atlas-real-graph-status">
               <strong>LIVE HIERARCHICAL GRAPH</strong>
-              <span>{hierarchy.modules.length} modules · {realGraph.files.length} indexed source files · {dependencies.edges.length} verified file connections</span>
+              <span>{hierarchy.modules.length} modules · {repository.summary.dartFiles + repository.summary.pythonFiles} source files · {dependencies.edges.length} verified file connections</span>
               {graphView === 'files' && activeModule ? <span>MODULE / {activeModule.path}</span> : <span>PROJECT / MODULE OVERVIEW</span>}
             </div>
             <div className="atlas-graph-breadcrumb">
@@ -438,6 +425,7 @@ export function CodeAtlas() {
                   </button>
                 })}
                 {hierarchy.modules.length === 0 && <p className="repository-empty">No source modules found in this repository.</p>}
+                {hierarchy.edges.length > 0 && <div className="atlas-module-connections"><h3>Module connections</h3>{hierarchy.edges.map((edge) => <div key={edge.id}><strong>{edge.from}</strong><span>→</span><strong>{edge.to}</strong><small>{edge.count} verified imports</small></div>)}</div>}
               </div>
             ) : activeModule ? (
               <div className="atlas-module-detail">
@@ -489,7 +477,7 @@ export function CodeAtlas() {
             <div className="atlas-related"><span>VERIFIED CONNECTIONS</span>
               {selectedGraphLinks.length ? selectedGraphLinks.map((edge) => <div key={edge.id}><button type="button" onClick={() => { const other = edge.from === selectedGraphPath ? edge.to : edge.from; const targetModule = hierarchy.fileModule[other]; if (targetModule && targetModule !== activeModule.id) { setActiveModuleId(targetModule); setGraphView('files') } setSelectedGraphPath(other) }}>{edge.from === selectedGraphPath ? 'imports → ' + edge.to : 'imported by ← ' + edge.from} · line {edge.line}</button></div>) : <div><span>No verified internal dependencies for this file.</span></div>}
             </div>
-            {selectedFileCrossModules.length > 0 && <div className="atlas-related"><span>CONNECTED MODULES</span>{selectedFileCrossModules.map((edge) => { const targetId = edge.from === selectedFileModule ? edge.to : edge.from; const target = hierarchy.modules.find((module) => module.id === targetId); return target ? <button type="button" key={edge.id} onClick={() => { setActiveModuleId(target.id); setGraphView('files'); setSelectedGraphPath(target.files[0]?.path ?? null) }}>{target.name} · {edge.count} links ↗</button> : null })}</div>}
+            {selectedFileCrossModules.length > 0 && <div className="atlas-related"><span>CONNECTED MODULES</span>{selectedFileCrossModules.map((edge) => { const target = hierarchy.modules.find((module) => module.id === edge.targetModule); return target ? <button type="button" key={edge.id} onClick={() => { setActiveModuleId(target.id); setGraphView('files'); setSelectedGraphPath(edge.otherPath) }}>{target.name} · {edge.otherPath} · line {edge.line} ↗</button> : null })}</div>}
           </>}
         </aside>
       ) : (
