@@ -144,3 +144,11 @@ The roadmap records implementation status, not promises or deadlines. A feature 
 - Optional sync or collaboration.
 
 Do not start later modules simply to increase feature count. Complete browser verification and improve data portability before expanding scope.
+
+
+## M16 — Blueprint canvas integration
+
+- First implementation displays imported repository source files as canvas nodes and explicit, resolved dependency directives as directional wires.
+- Selecting a file reveals verified incoming/outgoing file relationships and evidence line numbers.
+- Unresolved/external imports remain outside the verified graph. The canvas shows up to 120 source files and 250 edges per view; search narrows the visible graph.
+- Current Python and Dart resolution remains first-pass heuristic, not compiler-grade. Manual browser/mobile validation is required before considering this complete.
