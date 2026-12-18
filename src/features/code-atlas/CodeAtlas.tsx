@@ -137,11 +137,12 @@ export function CodeAtlas() {
     input.click()
   }
 
-  async function handleRepositorySelection(event: ChangeEvent<HTMLInputElement>) {
+  async function handleRepositorySelection(event: ChangeEvent<HTMLInputElement>, repositoryLabel?: string) {
     const selectedFiles = Array.from(event.currentTarget.files ?? [])
     const forceRescan = forceFullRescan
     setForceFullRescan(false)
     const index = buildRepositoryIndex(selectedFiles)
+    if (repositoryLabel) index.repositoryName = repositoryLabel
     event.currentTarget.value = ''
 
     if (index.files.length === 0) {
@@ -251,7 +252,7 @@ export function CodeAtlas() {
       const imported = await importPublicGitHubRepository(githubUrl, { branch: githubBranch })
       setGithubUrl('https://github.com/' + imported.repository)
       setGithubBranch(imported.branch)
-      await handleRepositorySelection({ currentTarget: { files: imported.files, value: '' } } as unknown as ChangeEvent<HTMLInputElement>)
+      await handleRepositorySelection({ currentTarget: { files: imported.files, value: '' } } as unknown as ChangeEvent<HTMLInputElement>, imported.repository)
       setImportMessage((current) => current + ` GitHub: ${imported.repository} · branch ${imported.branch}. Downloaded ${imported.files.length}/${imported.candidateCount} supported files.${imported.skipped ? ` ${imported.skipped} files could not be fetched or exceeded safety limits.` : ''}${imported.truncated ? ' The GitHub tree exceeded the file index cap.' : ''}`)
     } catch (error) {
       setImportMessage(error instanceof Error ? error.message : 'GitHub import failed. Please try again.')
