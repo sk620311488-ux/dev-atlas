@@ -9,6 +9,7 @@ export interface IncrementalFileDescriptor {
 export interface CachedSymbolFile extends IncrementalFileDescriptor {
   symbols: RepositorySymbol[]
 }
+export interface PreviousScanCache { files: IncrementalFileDescriptor[] }
 export interface IncrementalScanPlan {
   newFiles: IncrementalFileDescriptor[]
   changedFiles: IncrementalFileDescriptor[]
@@ -32,7 +33,7 @@ export interface IncrementalSymbolCache {
     truncated: boolean
   }
 }
-export function buildIncrementalScanPlan(previousCache: IncrementalSymbolCache | null, currentFiles: Iterable<IncrementalFileDescriptor>, forceFull?: boolean): IncrementalScanPlan
+export function buildIncrementalScanPlan(previousCache: PreviousScanCache | null, currentFiles: Iterable<IncrementalFileDescriptor>, forceFull?: boolean): IncrementalScanPlan
 export function mergeIncrementalSymbolCache(previousCache: IncrementalSymbolCache | null, plan: IncrementalScanPlan, scannedFiles: Iterable<CachedSymbolFile>, indexedAt?: string): IncrementalSymbolCache
 export function saveIncrementalScanCache(cache: IncrementalSymbolCache, storage?: Pick<Storage, 'setItem'> | null): boolean
 export function loadIncrementalScanCache(storage?: Pick<Storage, 'getItem'> | null): IncrementalSymbolCache | null
