@@ -80,7 +80,6 @@ function pythonCandidates(item, fromPath) {
     if (IDENTIFIER.test(name)) candidates.push(base + '/' + name + '.py', base + '/' + name + '/__init__.py')
   }
   candidates.push(base + '.py', base + '/__init__.py')
-  const fromDir = fromPath.split('/').slice(0, -1).join('/')
   if (fromDir) {
     for (const name of item.importedNames ?? []) {
       if (IDENTIFIER.test(name)) candidates.push(fromDir + '/' + base + '/' + name + '.py', fromDir + '/' + base + '/' + name + '/__init__.py')
