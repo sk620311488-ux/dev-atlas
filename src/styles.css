@@ -238,3 +238,11 @@ button{cursor:pointer}
  .dependency-edge-detail{margin-left:10px;margin-right:10px}
  .dependency-unresolved{margin-left:10px;margin-right:10px}
 }
+
+
+.dependency-symbol-links{display:grid;gap:6px;margin:10px 18px;padding:10px;border:1px solid #e7ebdf;border-radius:7px;background:#fafcf7}
+.dependency-symbol-links strong{color:#536346;font:600 9px Manrope,sans-serif;overflow-wrap:anywhere}
+.dependency-symbol-links button{width:max-content;max-width:100%;padding:4px 0;border:0;background:transparent;color:#647d45;text-align:left;font:8px 'DM Mono',monospace;overflow-wrap:anywhere}
+.dependency-symbol-links button:hover{text-decoration:underline}
+.dependency-symbol-links>span{color:#98a2ac;font-size:8px}
+@media(max-width:680px){.dependency-symbol-links{margin-left:10px;margin-right:10px}}
