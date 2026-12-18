@@ -25,7 +25,7 @@ function parsePython(source) {
       }
       continue
     }
-    match = trimmed.match(/^from\s+([.A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\s+import\s+(.+)$/)
+    match = trimmed.match(/^from\s+(\.*[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*|\.+)\s+import\s+(.+)$/)
     if (match) {
       const base = match[1]
       const names = match[2].replace(/^\(|\)$/g, '').split(',').map((name) => name.trim().split(/\s+as\s+/)[0]).filter((name) => IDENTIFIER.test(name))
