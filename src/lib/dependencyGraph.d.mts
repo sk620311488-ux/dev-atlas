@@ -6,7 +6,7 @@ export interface UnresolvedDependency { from: string; specifier: string; line: n
 export interface DependencyGraph { schemaVersion: 1; edges: DependencyEdge[]; unresolved: UnresolvedDependency[]; summary: { filesAnalysed: number; verifiedEdges: number; unresolvedImports: number; pythonEdges: number; dartEdges: number } }
 export function extractDependencyImports(file: {path:string;language:'dart'|'python';content:string}): {path:string;language:'dart'|'python';imports:DependencyImportRecord[]} | null
 export function mergeDependencyImportCache(previous:DependencyImportCache|null, plan: import('./incrementalScan.mjs').IncrementalScanPlan, scannedFiles: Iterable<DependencyImportFile>): DependencyImportCache
-export function buildDependencyGraphFromCache(cache:DependencyImportCache, options?:{packageName?:string}):DependencyGraph
+export function buildDependencyGraphFromCache(cache:DependencyImportCache|null, options?:{packageName?:string}):DependencyGraph
 export function buildDependencyGraph(sourceFiles:Iterable<{path:string;language:'dart'|'python';content:string}>, options?:{packageName?:string}):DependencyGraph
 export function saveDependencyImportCache(cache:DependencyImportCache, storage?:Pick<Storage,'setItem'>|null):boolean
 export function loadDependencyImportCache(storage?:Pick<Storage,'getItem'>|null):DependencyImportCache|null
