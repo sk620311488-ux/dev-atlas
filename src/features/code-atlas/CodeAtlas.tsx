@@ -266,7 +266,7 @@ export function CodeAtlas() {
           <h2>Explore how software fits together.</h2>
           <p>Import a Flutter/Dart or Python project to build a local file, symbol, and evidence-backed dependency index.</p>
         </div>
-        <span className="demo-indicator"><i /> CANVAS DEMO</span>
+        <span className="demo-indicator"><i /> {repository ? 'LIVE REPOSITORY GRAPH' : 'CANVAS DEMO'}</span>
       </div>
 
       <section className="repository-import" aria-labelledby="repository-import-title">
@@ -395,7 +395,7 @@ export function CodeAtlas() {
             <div className="atlas-canvas-wrap">
               <div className="atlas-canvas" style={{ width: realGraph.width, height: realGraph.height, transform: `scale(${scale})` }}>
                 <div className="atlas-lane-label" style={{ left: 55 }}>SELECTED SOURCE FILES</div>
-                <svg className="atlas-wires" viewBox={`0 0 ${realGraph.width} ${realGraph.height}`} aria-label="Verified file dependency connections">
+                <svg className="atlas-wires" style={{ width: realGraph.width, height: realGraph.height }} viewBox={`0 0 ${realGraph.width} ${realGraph.height}`} aria-label="Verified file dependency connections">
                   {visibleGraphEdges.map((edge) => {
                     const from = realGraph.positions.get(edge.from)!
                     const to = realGraph.positions.get(edge.to)!
