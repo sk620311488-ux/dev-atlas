@@ -125,11 +125,16 @@ The roadmap records implementation status, not promises or deadlines. A feature 
 - [ ] Verify repeated folder import, changed-file detection, deletion, and full rescan in a browser
 - [ ] Consider content hashing or stronger file identity if metadata-only change detection proves insufficient
 
-## M15 — Verified Dependency Graph (planned)
-- [ ] Extract import relationships from supported Dart/Python files
-- [ ] Distinguish direct imports from inferred relationships
-- [ ] Link verified symbols/files to graph nodes with source evidence
-- [ ] Keep uncertain relationships separate from verified edges
+## M15 — Verified Dependency Graph (first implementation)
+- [x] Extract explicit Python import/from-import and Dart import/export/part directives
+- [x] Resolve only to matching source files in the explicitly selected repository
+- [x] Store per-file import metadata locally and reuse it for unchanged files
+- [x] Rebuild edges when files change and remove edges when files are deleted
+- [x] Show directional file-to-file connections with source line and original directive evidence
+- [x] Separate unresolved/external imports from verified edges; never draw them as verified
+- [x] Add automated tests for Dart/Python resolution, relative imports, cache reuse, deletion, and evidence
+- [ ] Verify dependency results against real Flutter and Python repositories in a browser
+- [ ] Expand resolver coverage for complex Python package layouts and Dart package configurations
 
 ## Later evaluation — not commitments
 - Desktop packaging with Tauri.
