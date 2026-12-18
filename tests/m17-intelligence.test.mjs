@@ -8,7 +8,7 @@ test('parses GitHub repository and branch URLs safely', () => {
   assert.deepEqual(parseGitHubRepositoryUrl('https://github.com/acme/demo'), { owner: 'acme', repository: 'demo', fullName: 'acme/demo', branch: '' })
   assert.equal(parseGitHubRepositoryUrl('https://evil.example/acme/demo'), null)
   assert.equal(parseGitHubRepositoryUrl('not a url'), null)
-  assert.equal(parseGitHubRepositoryUrl('https://github.com/acme/demo/tree/feature/a'), null === undefined ? undefined : 'acme/demo' )
+  assert.deepEqual(parseGitHubRepositoryUrl('https://github.com/acme/demo/tree/feature/a'), { owner: 'acme', repository: 'demo', fullName: 'acme/demo', branch: 'feature/a' })
 })
 
 test('extracts Dart and Python declared dependencies from manifests', () => {
