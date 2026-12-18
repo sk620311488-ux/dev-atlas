@@ -170,3 +170,6 @@ A factual record of meaningful project changes. Planned work is not recorded as 
 - Added a local per-file import metadata cache. It reuses records for unchanged files, refreshes changed/new files, and drops deleted files using the M14 scan plan. Source contents remain transient.
 - Dart relative imports and same-package `package:` imports are supported when the package name is available from a selected `pubspec.yaml`. Python absolute/relative module resolution is first-pass and may not cover every packaging or interpreter path configuration.
 - Automated CI and manual browser verification are pending at the time of this log entry; see the feature branch workflow for the latest result.
+
+- Added a symbol-to-file dependency inspector: selecting a declaration now shows verified incoming/outgoing file edges for that symbol's source file, and selecting an edge opens its source evidence.
+- Added regression coverage for nested Python relative imports. Final CI after these additions is pending; browser verification remains pending.
