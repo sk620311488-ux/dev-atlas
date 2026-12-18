@@ -159,3 +159,14 @@ A factual record of meaningful project changes. Planned work is not recorded as 
 - Metadata-based detection can miss a content change if path, size, and last-modified time all remain identical; a full rescan is the fallback. Browser verification remains pending.
 
 - GitHub Actions run [#293](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50094102420) passed all 67 tests, TypeScript checking, and the Vite production build. Manual browser verification remains pending.
+
+
+## 2026-12-18 — M15 Verified Dependency Graph (first implementation)
+
+- Created dedicated branch `feat/verified-dependency-graph` from the M14 incremental-scanning branch; `main` remains untouched.
+- Added deterministic extraction of Python `import` / `from … import` and Dart `import` / `export` / `part` directives.
+- Resolved dependencies only when the target source file exists in the explicitly selected repository. No call-graph or AI-inferred edges are created.
+- Added directional file-to-file dependency rows with exact source path, line number, and original directive evidence. Unresolved/external imports are listed separately and are never shown as verified edges.
+- Added a local per-file import metadata cache. It reuses records for unchanged files, refreshes changed/new files, and drops deleted files using the M14 scan plan. Source contents remain transient.
+- Dart relative imports and same-package `package:` imports are supported when the package name is available from a selected `pubspec.yaml`. Python absolute/relative module resolution is first-pass and may not cover every packaging or interpreter path configuration.
+- Automated CI and manual browser verification are pending at the time of this log entry; see the feature branch workflow for the latest result.
