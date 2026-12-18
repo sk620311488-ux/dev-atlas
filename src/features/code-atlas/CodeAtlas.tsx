@@ -24,6 +24,10 @@ import {
   saveDependencyImportCache,
 } from '../../lib/dependencyGraph.mjs'
 import type { DependencyGraph, DependencyImportFile } from '../../lib/dependencyGraph.mjs'
+import { importPublicGitHubRepository } from '../../lib/githubRepository.mjs'
+import { parseExternalDependencies } from '../../lib/externalDependencies.mjs'
+import type { ExternalDependency } from '../../lib/externalDependencies.mjs'
+import { buildHierarchicalGraph } from '../../lib/hierarchicalGraph.mjs'
 import {
   buildIncrementalScanPlan,
   clearIncrementalScanCache,
@@ -57,13 +61,6 @@ const nodes: AtlasNode[] = [
   { id: 'storage-tests', title: 'storage tests', kind: 'test', subtitle: 'Regression coverage', description: 'Checks storage behaviour, including malformed and unavailable data.', x: 730, y: 475, parent: 'tests' },
 ]
 
-const colors: Record<AtlasNode['kind'], string> = {
-  module: '#c9f36b',
-  file: '#9bc5f5',
-  service: '#c1a8ee',
-  test: '#f1c27d',
-}
-
 export function CodeAtlas() {
   const [selectedId, setSelectedId] = useState('app')
   const [query, setQuery] = useState('')
@@ -74,21 +71,15 @@ export function CodeAtlas() {
   const [selectedSymbolId, setSelectedSymbolId] = useState<string | null>(null)
   const [isIndexingSymbols, setIsIndexingSymbols] = useState(false)
   const [importMessage, setImportMessage] = useState('')
+  const [githubUrl, setGithubUrl] = useState('')
+  const [githubBranch, setGithubBranch] = useState('')
+  const [isImportingGitHub, setIsImportingGitHub] = useState(false)
+  const [externalDependencies, setExternalDependencies] = useState<ExternalDependency[]>([])
   const [forceFullRescan, setForceFullRescan] = useState(false)
   const [dependencies, setDependencies] = useState<DependencyGraph>(() => buildDependencyGraphFromCache(loadDependencyImportCache()))
   const [selectedDependencyId, setSelectedDependencyId] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const selected = nodes.find((node) => node.id === selectedId) ?? nodes[0]
-  const visibleNodes = useMemo(() => {
-    const normalized = query.trim().toLowerCase()
-    if (!normalized) return nodes
-    const matching = nodes.filter((node) => [node.title, node.subtitle, node.kind].join(' ').toLowerCase().includes(normalized))
-    const related = new Set(matching.map((node) => node.id))
-    matching.forEach((node) => { if (node.parent) related.add(node.parent) })
-    return nodes.filter((node) => related.has(node.id))
-  }, [query])
-  const visibleIds = new Set(visibleNodes.map((node) => node.id))
-  const connections = nodes.filter((node) => node.parent && visibleIds.has(node.id) && visibleIds.has(node.parent))
   const filteredRepositoryFiles = useMemo(() => {
     if (!repository) return []
     const normalized = query.trim().toLowerCase()
@@ -103,32 +94,21 @@ export function CodeAtlas() {
   }, [symbols, query])
   const selectedSymbol = symbols?.symbols.find((symbol) => symbol.id === selectedSymbolId) ?? null
   const [selectedGraphPath, setSelectedGraphPath] = useState<string | null>(null)
-  const realGraph = useMemo(() => {
-    const files = (repository?.files ?? []).filter((file) => file.kind === 'source').slice(0, 120)
-    const positions = new Map(files.map((file, index) => [file.path, {
-      x: 55 + (index % 3) * 350,
-      y: 58 + Math.floor(index / 3) * 126,
-    }]))
-    const paths = new Set(files.map((file) => file.path))
-    const edges = dependencies.edges.filter((edge) => paths.has(edge.from) && paths.has(edge.to)).slice(0, 250)
-    return {
-      files,
-      positions,
-      edges,
-      width: 1100,
-      height: Math.max(430, Math.ceil(files.length / 3) * 126 + 70),
-    }
-  }, [repository, dependencies])
-  const visibleGraphFiles = useMemo(() => {
-    const normalized = query.trim().toLowerCase()
-    if (!normalized) return realGraph.files
-    return realGraph.files.filter((file) => [file.path, file.name, file.language].join(' ').toLowerCase().includes(normalized))
-  }, [realGraph, query])
-  const visibleGraphPaths = new Set(visibleGraphFiles.map((file) => file.path))
-  const visibleGraphEdges = realGraph.edges.filter((edge) => visibleGraphPaths.has(edge.from) && visibleGraphPaths.has(edge.to))
-  const selectedGraphNode = realGraph.files.find((file) => file.path === selectedGraphPath) ?? realGraph.files[0] ?? null
-  const selectedGraphLinks = selectedGraphNode
-    ? realGraph.edges.filter((edge) => edge.from === selectedGraphNode.path || edge.to === selectedGraphNode.path)
+  const [graphView, setGraphView] = useState<'modules' | 'files'>('modules')
+  const [activeModuleId, setActiveModuleId] = useState<string | null>(null)
+  const hierarchy = useMemo(() => buildHierarchicalGraph(repository?.files ?? [], dependencies.edges), [repository, dependencies])
+  const activeModule = hierarchy.modules.find((module) => module.id === activeModuleId) ?? null
+  const selectedFileModule = selectedGraphPath ? hierarchy.fileModule[selectedGraphPath] : undefined
+  const selectedFileCrossModules = selectedGraphPath ? dependencies.edges
+    .filter((edge) => edge.from === selectedGraphPath || edge.to === selectedGraphPath)
+    .map((edge) => {
+      const otherPath = edge.from === selectedGraphPath ? edge.to : edge.from
+      return { id: edge.id, targetModule: hierarchy.fileModule[otherPath], otherPath, line: edge.line }
+    })
+    .filter((edge) => edge.targetModule && edge.targetModule !== selectedFileModule) : []
+  const selectedGraphNode = repository?.files.find((file) => file.path === selectedGraphPath) ?? null
+  const selectedGraphLinks = selectedGraphPath
+    ? dependencies.edges.filter((edge) => edge.from === selectedGraphPath || edge.to === selectedGraphPath)
     : []
 
   function openFilePicker(mode: 'folder' | 'files') {
@@ -144,11 +124,12 @@ export function CodeAtlas() {
     input.click()
   }
 
-  async function handleRepositorySelection(event: ChangeEvent<HTMLInputElement>) {
+  async function handleRepositorySelection(event: ChangeEvent<HTMLInputElement>, repositoryLabel?: string) {
     const selectedFiles = Array.from(event.currentTarget.files ?? [])
     const forceRescan = forceFullRescan
     setForceFullRescan(false)
     const index = buildRepositoryIndex(selectedFiles)
+    if (repositoryLabel) index.repositoryName = repositoryLabel
     event.currentTarget.value = ''
 
     if (index.files.length === 0) {
@@ -165,7 +146,7 @@ export function CodeAtlas() {
 
     try {
       const selectedByPath = new Map(selectedFiles.map((file) => [
-        (file.webkitRelativePath || file.name).replace(/\\/g, '/').replace(/^\.\//, ''),
+        ((file as File & { relativePath?: string }).relativePath || file.webkitRelativePath || file.name).replace(/\\/g, '/').replace(/^\.\//, ''),
         file,
       ]))
       const sourceDescriptors = index.files
@@ -220,12 +201,20 @@ export function CodeAtlas() {
 
       const symbolResult = mergeIncrementalSymbolCache(previousCache, plan, scannedFiles)
       const dependencyCache = mergeDependencyImportCache(previousDependencyCache, dependencyPlan, scannedFiles as DependencyImportFile[])
-      const manifest = selectedFiles.find((file) => (file.webkitRelativePath || file.name).split('/').at(-1)?.toLowerCase() === 'pubspec.yaml')
+      const manifest = selectedFiles.find((file) => ((file as File & { relativePath?: string }).relativePath || file.webkitRelativePath || file.name).split('/').at(-1)?.toLowerCase() === 'pubspec.yaml')
       let packageName = ''
       if (manifest && manifest.size <= 1024 * 1024) {
         try { packageName = (await manifest.text()).match(/^name:\s*([A-Za-z0-9_]+)/m)?.[1] ?? '' } catch { /* optional manifest metadata */ }
       }
       const dependencyResult = buildDependencyGraphFromCache(dependencyCache, { packageName })
+      const manifestContents = await Promise.all(selectedFiles
+        .filter((file) => ['pubspec.yaml', 'requirements.txt', 'pyproject.toml', 'pipfile', 'setup.py', 'setup.cfg'].includes(((file as File & { relativePath?: string }).relativePath || file.webkitRelativePath || file.name).split('/').at(-1)?.toLowerCase() ?? ''))
+        .map(async (file) => ({ name: ((file as File & { relativePath?: string }).relativePath || file.webkitRelativePath || file.name).split('/').at(-1), path: (file as File & { relativePath?: string }).relativePath || file.webkitRelativePath || file.name, content: file.size <= 1024 * 1024 ? await file.text() : '' })))
+      const externalResult = parseExternalDependencies(manifestContents)
+      setExternalDependencies(externalResult.dependencies)
+      setGraphView('modules')
+      setActiveModuleId(null)
+      setSelectedGraphPath(null)
       symbolResult.summary.skippedFiles = skippedSourceFiles
       setSymbols(symbolResult)
       setSelectedSymbolId(symbolResult.symbols[0]?.id ?? null)
@@ -240,6 +229,22 @@ export function CodeAtlas() {
       )
     } finally {
       setIsIndexingSymbols(false)
+    }
+  }
+
+  async function importFromGitHub() {
+    setIsImportingGitHub(true)
+    setImportMessage('Connecting to GitHub and reading the selected public repository…')
+    try {
+      const imported = await importPublicGitHubRepository(githubUrl, { branch: githubBranch })
+      setGithubUrl('https://github.com/' + imported.repository)
+      setGithubBranch(imported.branch)
+      await handleRepositorySelection({ currentTarget: { files: imported.files, value: '' } } as unknown as ChangeEvent<HTMLInputElement>, imported.repository)
+      setImportMessage((current) => current + ` GitHub: ${imported.repository} · branch ${imported.branch}. Downloaded ${imported.files.length}/${imported.candidateCount} supported files.${imported.skipped ? ` ${imported.skipped} files could not be fetched or exceeded safety limits.` : ''}${imported.truncated ? ' The GitHub tree exceeded the file index cap.' : ''}`)
+    } catch (error) {
+      setImportMessage(error instanceof Error ? error.message : 'GitHub import failed. Please try again.')
+    } finally {
+      setIsImportingGitHub(false)
     }
   }
 
@@ -270,6 +275,15 @@ export function CodeAtlas() {
       </div>
 
       <section className="repository-import" aria-labelledby="repository-import-title">
+        <div className="github-import-panel">
+          <div><h3>Import from GitHub</h3><p>Import a public repository directly by URL. Source files are fetched into this browser for local analysis; no GitHub token is requested.</p></div>
+          <div className="github-import-fields">
+            <input value={githubUrl} onChange={(event) => setGithubUrl(event.target.value)} placeholder="https://github.com/owner/repository" aria-label="GitHub repository URL" />
+            <input value={githubBranch} onChange={(event) => setGithubBranch(event.target.value)} placeholder="Branch (optional; default branch if blank)" aria-label="GitHub branch" />
+            <button type="button" onClick={importFromGitHub} disabled={isImportingGitHub || !githubUrl.trim()}>{isImportingGitHub ? 'Importing…' : 'Import GitHub repo'}</button>
+          </div>
+          <p className="github-import-note">Public repositories only in this first release · GitHub API rate limits apply · private-repository OAuth is not included.</p>
+        </div>
         <div className="repository-import-heading">
           <div>
             <h3 id="repository-import-title">Repository import</h3>
@@ -354,7 +368,12 @@ export function CodeAtlas() {
                 })()}
                 {dependencies.unresolved.length > 0 && <details className="dependency-unresolved"><summary>{dependencies.unresolved.length} unresolved imports (not drawn as verified)</summary>{dependencies.unresolved.slice(0, 80).map((item, index) => <p key={`${item.from}:${item.line}:${index}`}>{item.from}:{item.line} → {item.specifier} <span>{item.reason}</span></p>)}</details>}
               </section>
-              <p className="repository-privacy-note">Declaration extraction is line-based and heuristic, not a complete compiler parser. Dependency edges are based on explicit directives and selected-file path resolution; source text is not persisted or uploaded.</p>
+              <section className="external-dependency-panel" aria-labelledby="external-dependency-title">
+                <div className="dependency-graph-heading"><div><strong id="external-dependency-title">External Dependency Intelligence</strong><span>{externalDependencies.length} DECLARED PACKAGES</span></div></div>
+                <p className="repository-empty">Read from project manifests. These are declared packages, not proof that every package is installed or currently used.</p>
+                {externalDependencies.length ? <div className="external-dependency-list">{externalDependencies.slice(0, 120).map((item) => <div className="external-dependency-row" key={item.id}><span className={`external-dependency-badge ${item.ecosystem}`}>{item.ecosystem}</span><strong>{item.name}</strong><code>{item.version}</code><small>{item.source}</small></div>)}</div> : <p className="repository-empty">No supported dependency declarations found in the selected manifests.</p>}
+              </section>
+              <p className="repository-privacy-note">Declaration extraction is line-based and heuristic, not a complete compiler parser. Dependency edges are based on explicit directives and selected-file path resolution; external package declarations are read from manifests. Source text is not persisted or uploaded.</p>
             </div>
             {repository.summary.truncated && <p className="repository-import-message">The file index reached its 5,000-file safety limit. Import a smaller project or a focused folder.</p>}
             <div className="repository-file-list" aria-label="Indexed repository files">
@@ -375,124 +394,96 @@ export function CodeAtlas() {
 
       <div className="atlas-workbench">
         <div className="atlas-toolbar">
-          <label className="atlas-search"><span>⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={repository ? "Find a source file..." : "Find a sample module, file or test..."} aria-label="Search Code Atlas nodes and indexed files" /></label>
+          <label className="atlas-search"><span>⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={repository ? "Find a module or file..." : "Find a sample module, file or test..."} aria-label="Search Code Atlas modules and files" /></label>
           <div className="atlas-tools">
             <button type="button" onClick={() => setScale((value) => Math.max(0.7, Number((value - 0.1).toFixed(1))))} aria-label="Zoom out">−</button>
             <span>{Math.round(scale * 100)}%</span>
             <button type="button" onClick={() => setScale((value) => Math.min(1.4, Number((value + 0.1).toFixed(1))))} aria-label="Zoom in">＋</button>
-            <button type="button" onClick={() => { setScale(1); setQuery(''); setSelectedId('app'); setSelectedGraphPath(realGraph.files[0]?.path ?? null) }}>Reset</button>
+            <button type="button" onClick={() => { setScale(1); setQuery(''); setGraphView('modules'); setActiveModuleId(null); setSelectedGraphPath(null); setSelectedId('app') }}>Reset</button>
           </div>
         </div>
-
         {repository ? (
           <>
             <div className="atlas-real-graph-status">
-              <strong>LIVE REPOSITORY GRAPH</strong>
-              <span>{realGraph.files.length} source files · {visibleGraphEdges.length} verified connections shown</span>
-              {repository.summary.totalFiles > 120 && <span>Canvas limit: first 120 source files</span>}
-              {realGraph.edges.length >= 250 && <span>Connection display limit: 250 edges</span>}
+              <strong>LIVE HIERARCHICAL GRAPH</strong>
+              <span>{hierarchy.modules.length} modules · {repository.summary.dartFiles + repository.summary.pythonFiles} source files · {dependencies.edges.length} verified file connections</span>
+              {graphView === 'files' && activeModule ? <span>MODULE / {activeModule.path}</span> : <span>PROJECT / MODULE OVERVIEW</span>}
             </div>
-            <div className="atlas-canvas-wrap">
-              <div className="atlas-canvas" style={{ width: realGraph.width, height: realGraph.height, transform: `scale(${scale})` }}>
-                <div className="atlas-lane-label" style={{ left: 55 }}>SELECTED SOURCE FILES</div>
-                <svg className="atlas-wires" style={{ width: realGraph.width, height: realGraph.height }} viewBox={`0 0 ${realGraph.width} ${realGraph.height}`} aria-label="Verified file dependency connections">
-                  {visibleGraphEdges.map((edge) => {
-                    const from = realGraph.positions.get(edge.from)!
-                    const to = realGraph.positions.get(edge.to)!
-                    const x1 = from.x + 235
-                    const y1 = from.y + 37
-                    const x2 = to.x
-                    const y2 = to.y + 37
-                    return <path key={edge.id} d={`M ${x1} ${y1} C ${x1 + 65} ${y1}, ${x2 - 65} ${y2}, ${x2} ${y2}`} className={selectedGraphNode?.path === edge.from || selectedGraphNode?.path === edge.to ? 'atlas-wire active' : 'atlas-wire'} />
-                  })}
-                </svg>
-                {visibleGraphFiles.map((file) => {
-                  const position = realGraph.positions.get(file.path)!
-                  const outgoing = realGraph.edges.filter((edge) => edge.from === file.path).length
-                  const incoming = realGraph.edges.filter((edge) => edge.to === file.path).length
-                  return (
-                    <button type="button" key={file.path} className={`atlas-node atlas-node-file atlas-node-real${selectedGraphNode?.path === file.path ? ' selected' : ''}`}
-                      style={{ left: position.x, top: position.y, borderLeftColor: file.language === 'dart' ? '#78a9e7' : '#d6ad64' }}
-                      onClick={() => setSelectedGraphPath(file.path)} aria-pressed={selectedGraphNode?.path === file.path}>
-                      <span className="atlas-node-type">{file.language} · source file</span>
-                      <strong title={file.path}>{file.name}</strong>
-                      <small title={file.path}>{file.path}</small>
-                      <span className="atlas-node-count">{outgoing} outgoing · {incoming} incoming</span>
-                    </button>
-                  )
+            <div className="atlas-graph-breadcrumb">
+              <button type="button" onClick={() => { setGraphView('modules'); setActiveModuleId(null); setSelectedGraphPath(null) }}>All modules</button>
+              {graphView === 'files' && activeModule && <><span>›</span><strong>{activeModule.path}</strong></>}
+            </div>
+            {graphView === 'modules' ? (
+              <div className="atlas-module-grid">
+                {hierarchy.modules.filter((module) => !query.trim() || module.path.toLowerCase().includes(query.toLowerCase()) || module.files.some((file) => file.path.toLowerCase().includes(query.toLowerCase()))).map((module) => {
+                  const outgoing = hierarchy.edges.filter((edge) => edge.from === module.id)
+                  const incoming = hierarchy.edges.filter((edge) => edge.to === module.id)
+                  return <button type="button" key={module.id} className="atlas-module-card" onClick={() => { setActiveModuleId(module.id); setGraphView('files'); setSelectedGraphPath(module.files[0]?.path ?? null) }}>
+                    <span className="atlas-module-kicker">MODULE</span><strong>{module.name}</strong><small>{module.path}</small>
+                    <span className="atlas-module-stats">{module.files.length} files · {outgoing.length} outgoing · {incoming.length} incoming</span>
+                    <span className="atlas-module-open">Open module ↗</span>
+                  </button>
                 })}
-                {visibleGraphFiles.length === 0 && <div className="atlas-no-results">No source files match this search.</div>}
+                {hierarchy.modules.length === 0 && <p className="repository-empty">No source modules found in this repository.</p>}
+                {hierarchy.edges.length > 0 && <div className="atlas-module-connections"><h3>Module connections</h3>{hierarchy.edges.map((edge) => <div key={edge.id}><strong>{edge.from}</strong><span>→</span><strong>{edge.to}</strong><small>{edge.count} verified imports</small></div>)}</div>}
               </div>
-            </div>
-            <div className="atlas-legend">
-              <span><i style={{ background: '#78a9e7' }} />Dart file</span>
-              <span><i style={{ background: '#d6ad64' }} />Python file</span>
-              <span className="atlas-legend-line"><i />verified import / export / part</span>
-            </div>
+            ) : activeModule ? (
+              <div className="atlas-module-detail">
+                <div className="atlas-module-files">
+                  <h3>{activeModule.name} <span>{activeModule.files.length} files</span></h3>
+                  {activeModule.files.filter((file) => !query.trim() || file.path.toLowerCase().includes(query.toLowerCase())).map((file) => {
+                    const outgoing = dependencies.edges.filter((edge) => edge.from === file.path).length
+                    const incoming = dependencies.edges.filter((edge) => edge.to === file.path).length
+                    return <button type="button" key={file.path} className={`atlas-file-card${selectedGraphPath === file.path ? ' selected' : ''}`} onClick={() => setSelectedGraphPath(file.path)}>
+                      <span className="atlas-module-kicker">{file.language.toUpperCase()} FILE</span><strong>{file.name}</strong><small>{file.path}</small><span className="atlas-module-stats">{outgoing} outgoing · {incoming} incoming</span>
+                    </button>
+                  })}
+                </div>
+                <div className="atlas-cross-module-panel">
+                  <h3>Connected modules</h3>
+                  <p>When a file in this module imports a file elsewhere, DevAtlas shows the destination module first. Open it to inspect its files.</p>
+                  {hierarchy.edges.filter((edge) => edge.from === activeModule.id || edge.to === activeModule.id).map((edge) => {
+                    const targetId = edge.from === activeModule.id ? edge.to : edge.from
+                    const target = hierarchy.modules.find((module) => module.id === targetId)
+                    return target ? <button type="button" key={edge.id} className="atlas-connected-module" onClick={() => { setActiveModuleId(target.id); setGraphView('files'); setSelectedGraphPath(target.files[0]?.path ?? null) }}>
+                      <span>{edge.from === activeModule.id ? 'OUTGOING →' : 'INCOMING ←'}</span><strong>{target.name}</strong><small>{target.path} · {edge.count} verified links</small>
+                    </button> : null
+                  })}
+                  {!hierarchy.edges.some((edge) => edge.from === activeModule.id || edge.to === activeModule.id) && <p className="repository-empty">No verified cross-module connections for this module.</p>}
+                </div>
+              </div>
+            ) : <p className="repository-empty">Choose a module to inspect its files.</p>}
+            <div className="atlas-legend"><span><i style={{ background: '#c9f36b' }} />Module</span><span><i style={{ background: '#9bc5f5' }} />Source file</span><span className="atlas-legend-line"><i />Verified cross-module import</span></div>
           </>
         ) : (
           <>
-            <div className="atlas-real-graph-status"><strong>DEMO DATA</strong><span>Import a repository to replace these sample nodes with its real file graph.</span></div>
-            <div className="atlas-canvas-wrap">
-              <div className="atlas-canvas" style={{ transform: `scale(${scale})` }}>
-                <div className="atlas-lane-label" style={{ left: 75 }}>APPLICATION</div>
-                <div className="atlas-lane-label" style={{ left: 395 }}>FEATURES & SERVICES</div>
-                <div className="atlas-lane-label" style={{ left: 735 }}>IMPLEMENTATION</div>
-                <svg className="atlas-wires" viewBox="0 0 1040 570" aria-hidden="true">
-                  {connections.map((node) => {
-                    const parent = nodes.find((item) => item.id === node.parent)!
-                    const x1 = parent.x + 235, y1 = parent.y + 37, x2 = node.x, y2 = node.y + 37
-                    return <path key={node.id} d={`M ${x1} ${y1} C ${x1 + 75} ${y1}, ${x2 - 75} ${y2}, ${x2} ${y2}`} className={selectedId === node.id || selectedId === parent.id ? 'atlas-wire active' : 'atlas-wire'} />
-                  })}
-                </svg>
-                {visibleNodes.map((node) => (
-                  <button type="button" key={node.id} className={`atlas-node atlas-node-${node.kind}${selectedId === node.id ? ' selected' : ''}`}
-                    style={{ left: node.x, top: node.y, borderLeftColor: colors[node.kind] }}
-                    onClick={() => { setSelectedId(node.id); setExpanded(true) }} aria-pressed={selectedId === node.id}>
-                    <span className="atlas-node-type">{node.kind}</span><strong>{node.title}</strong><small>{node.subtitle}</small>
-                    {node.children && <span className="atlas-node-count">{node.children.length} connected areas</span>}
-                  </button>
-                ))}
-                {visibleNodes.length === 0 && <div className="atlas-no-results">No matching sample nodes found.</div>}
-              </div>
-            </div>
-            <div className="atlas-legend">
-              {(['module', 'file', 'service', 'test'] as const).map((kind) => <span key={kind}><i style={{ background: colors[kind] }} />{kind}</span>)}
-              <span className="atlas-legend-line"><i />sample relationship</span>
+            <div className="atlas-real-graph-status"><strong>DEMO DATA</strong><span>Import a repository to explore its modules and files.</span></div>
+            <div className="atlas-module-grid">
+              {nodes.filter((node) => node.kind === 'module' || node.kind === 'service' || node.kind === 'test').map((node) => <button type="button" className="atlas-module-card" key={node.id} onClick={() => setSelectedId(node.id)}><span className="atlas-module-kicker">SAMPLE {node.kind.toUpperCase()}</span><strong>{node.title}</strong><small>{node.subtitle}</small><span className="atlas-module-open">Demo module</span></button>)}
             </div>
           </>
         )}
       </div>
-
       {repository ? (
         <aside className="atlas-inspector">
           <div className="atlas-inspector-top">
-            <div><span>INSPECTOR / REAL SOURCE FILE</span><h3>{selectedGraphNode?.name ?? 'No source file selected'}</h3></div>
+            <div><span>INSPECTOR / {graphView === 'modules' ? 'MODULE OVERVIEW' : 'SOURCE FILE'}</span><h3>{graphView === 'modules' ? 'Project modules' : selectedGraphNode?.name ?? 'Select a file'}</h3></div>
             <button type="button" onClick={() => setExpanded((value) => !value)} aria-expanded={expanded}>{expanded ? 'Hide details' : 'Show details'}</button>
           </div>
-          {expanded && selectedGraphNode && <>
-            <p>{selectedGraphNode.path}</p>
-            <div className="atlas-inspector-meta"><span>LANGUAGE</span><strong>{selectedGraphNode.language}</strong><span>FILE SIZE</span><strong>{selectedGraphNode.size.toLocaleString()} bytes</strong></div>
+          {expanded && graphView === 'modules' && <p>{hierarchy.modules.length} modules are grouped from repository paths. Open a module to see its files and cross-module links.</p>}
+          {expanded && graphView === 'files' && activeModule && <>
+            <p>{activeModule.path}</p>
+            {selectedGraphPath && <div className="atlas-inspector-meta"><span>FILE</span><strong>{selectedGraphPath}</strong></div>}
             <div className="atlas-related"><span>VERIFIED CONNECTIONS</span>
-              {selectedGraphLinks.length ? selectedGraphLinks.map((edge) => <button type="button" key={edge.id} onClick={() => setSelectedGraphPath(edge.from === selectedGraphNode.path ? edge.to : edge.from)}>{edge.from === selectedGraphNode.path ? 'imports → ' + edge.to : 'imported by ← ' + edge.from} · line {edge.line}</button>) : <div><span>No verified internal dependencies for this file.</span></div>}
+              {selectedGraphLinks.length ? selectedGraphLinks.map((edge) => <div key={edge.id}><button type="button" onClick={() => { const other = edge.from === selectedGraphPath ? edge.to : edge.from; const targetModule = hierarchy.fileModule[other]; if (targetModule && targetModule !== activeModule.id) { setActiveModuleId(targetModule); setGraphView('files') } setSelectedGraphPath(other) }}>{edge.from === selectedGraphPath ? 'imports → ' + edge.to : 'imported by ← ' + edge.from} · line {edge.line}</button></div>) : <div><span>No verified internal dependencies for this file.</span></div>}
             </div>
+            {selectedFileCrossModules.length > 0 && <div className="atlas-related"><span>CONNECTED MODULES</span>{selectedFileCrossModules.map((edge) => { const target = hierarchy.modules.find((module) => module.id === edge.targetModule); return target ? <button type="button" key={edge.id} onClick={() => { setActiveModuleId(target.id); setGraphView('files'); setSelectedGraphPath(edge.otherPath) }}>{target.name} · {edge.otherPath} · line {edge.line} ↗</button> : null })}</div>}
           </>}
         </aside>
       ) : (
-        <aside className="atlas-inspector">
-          <div className="atlas-inspector-top">
-            <div><span>INSPECTOR / SAMPLE CANVAS</span><h3>{selected.title}</h3></div>
-            <button type="button" onClick={() => setExpanded((value) => !value)} aria-expanded={expanded}>{expanded ? 'Hide details' : 'Show details'}</button>
-          </div>
-          {expanded && <>
-            <p>{selected.description}</p>
-            <div className="atlas-inspector-meta"><span>TYPE</span><strong>{selected.kind}</strong><span>LOCATION</span><strong>{selected.subtitle}</strong></div>
-            {selected.parent && <div className="atlas-related"><span>CONNECTED TO</span><button type="button" onClick={() => setSelectedId(selected.parent!)}>{nodes.find((node) => node.id === selected.parent)?.title} ↗</button></div>}
-            {selected.children && <div className="atlas-related"><span>CONTAINS / CONNECTS TO</span><div>{selected.children.map((id) => <button key={id} type="button" onClick={() => setSelectedId(id)}>{nodes.find((node) => node.id === id)?.title} ↗</button>)}</div></div>}
-          </>}
-        </aside>
+        <aside className="atlas-inspector"><div className="atlas-inspector-top"><div><span>INSPECTOR / SAMPLE CANVAS</span><h3>{selected.title}</h3></div></div><p>{selected.description}</p></aside>
       )}
-      <p className="atlas-footnote">{repository ? "The canvas now displays selected repository source files and only verified internal dependency edges. Unresolved/external imports remain separate. File and edge display caps may hide additional items; dependency resolution is first-pass heuristic." : "Imported file and symbol indexes are real local analysis results. The canvas currently shows sample data until a repository is imported."} Source text stays local and is not uploaded or persisted.</p>
+      <p className="atlas-footnote">{repository ? "The canvas starts with repository modules, opens files only inside a selected module, and exposes connected modules when a selected file crosses module boundaries. Verified import evidence remains separate from manifest-declared external packages. GitHub import currently supports public repositories; manifest parsing and source resolution are first-pass heuristics." : "Imported file and symbol indexes are real local analysis results. The canvas shows sample modules until a repository is imported."} Source text stays local and is not uploaded or persisted.</p>
     </section>
   )
 }

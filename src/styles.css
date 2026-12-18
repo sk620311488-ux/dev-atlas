@@ -255,3 +255,46 @@ button{cursor:pointer}
 .atlas-node-real small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .atlas-node-real .atlas-node-count{color:#7f8d9a}
 @media(max-width:680px){.atlas-real-graph-status{align-items:flex-start;flex-direction:column;gap:5px;padding:10px}}
+
+/* M17 — GitHub import, external package intelligence and progressive module navigation */
+.github-import-panel{display:grid;gap:10px;padding:14px 18px;border-bottom:1px solid #edf0f2;background:#fbfcff}
+.github-import-panel h3{margin:0;color:#3e4955;font:700 12px Manrope,sans-serif}
+.github-import-panel p{margin:4px 0 0;color:#85919d;font-size:9px;line-height:1.5}
+.github-import-fields{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(130px,1fr) auto;gap:8px}
+.github-import-fields input{min-width:0;padding:9px 10px;border:1px solid #dfe5eb;border-radius:6px;background:#fff;color:#45515d;font:10px 'DM Mono',monospace}
+.github-import-fields button{padding:8px 12px;border:0;border-radius:6px;background:#243b58;color:#fff;font:700 9px Manrope,sans-serif}
+.github-import-fields button:disabled{opacity:.5}
+.github-import-note{font-size:8px!important}
+.external-dependency-panel{border-top:1px solid #edf0f2;padding-bottom:10px}
+.external-dependency-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px;padding:8px 18px}
+.external-dependency-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;padding:8px;border:1px solid #e9edf1;border-radius:6px;background:#fff}
+.external-dependency-row strong{overflow:hidden;color:#465462;font:600 9px Manrope,sans-serif;text-overflow:ellipsis}
+.external-dependency-row code,.external-dependency-row small{color:#89949f;font:8px 'DM Mono',monospace;overflow-wrap:anywhere}
+.external-dependency-row small{grid-column:2/-1}
+.external-dependency-badge{padding:3px 5px;border-radius:4px;background:#edf5ff;color:#4c79a8;font:7px 'DM Mono',monospace;text-transform:uppercase}
+.external-dependency-badge.python{background:#fff5e5;color:#9a743b}
+.atlas-graph-breadcrumb{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid #e8ebef;color:#87929d;font:9px 'DM Mono',monospace}
+.atlas-graph-breadcrumb button{padding:0;border:0;background:transparent;color:#607b91;font:inherit}
+.atlas-module-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px;min-height:230px;padding:18px;background-color:#f7f9fb;background-image:linear-gradient(#e9edf2 1px,transparent 1px),linear-gradient(90deg,#e9edf2 1px,transparent 1px);background-size:24px 24px}
+.atlas-module-card,.atlas-file-card,.atlas-connected-module{display:grid;gap:7px;min-width:0;padding:13px;border:1px solid #dce5ed;border-left:4px solid #9bc5f5;border-radius:8px;background:#fff;text-align:left;box-shadow:0 2px 8px #243b5808}
+.atlas-module-card:hover,.atlas-file-card:hover,.atlas-connected-module:hover,.atlas-file-card.selected{border-color:#91b8df;background:#f8fbff}
+.atlas-module-kicker{color:#7892a9;font:8px 'DM Mono',monospace;letter-spacing:.6px}
+.atlas-module-card strong,.atlas-file-card strong,.atlas-connected-module strong{overflow-wrap:anywhere;color:#3d4c5b;font:700 12px Manrope,sans-serif}
+.atlas-module-card small,.atlas-file-card small,.atlas-connected-module small{overflow-wrap:anywhere;color:#8995a0;font:8px 'DM Mono',monospace}
+.atlas-module-stats,.atlas-module-open{color:#69844b;font:8px 'DM Mono',monospace}
+.atlas-module-detail{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(200px,1fr);gap:14px;padding:16px;background:#f7f9fb}
+.atlas-module-files{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));align-content:start;gap:8px}
+.atlas-module-files h3,.atlas-cross-module-panel h3{grid-column:1/-1;margin:0 0 3px;color:#445260;font:700 12px Manrope,sans-serif}
+.atlas-module-files h3 span{color:#96a1ab;font:8px 'DM Mono',monospace}
+.atlas-cross-module-panel{display:grid;align-content:start;gap:8px;padding:12px;border:1px solid #e3e9ef;border-radius:8px;background:#fff}
+.atlas-cross-module-panel p{margin:0;color:#89949f;font-size:9px;line-height:1.5}
+.atlas-connected-module{border-left-color:#c9f36b}
+.atlas-connected-module>span{color:#81956a;font:7px 'DM Mono',monospace}
+.atlas-file-card{border-left-color:#9bc5f5}
+@media(max-width:680px){.github-import-fields{grid-template-columns:1fr}.github-import-panel{padding:12px}.external-dependency-list{grid-template-columns:1fr;padding-left:10px;padding-right:10px}.atlas-module-detail{grid-template-columns:1fr}.atlas-module-grid{grid-template-columns:1fr;padding:10px}.atlas-graph-breadcrumb{padding-left:10px}}
+
+.atlas-module-connections{grid-column:1/-1;display:grid;gap:7px;padding:12px;border:1px solid #e2e8ef;border-radius:8px;background:#fff}
+.atlas-module-connections h3{margin:0;color:#465462;font:700 11px Manrope,sans-serif}
+.atlas-module-connections>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 0;border-top:1px solid #edf0f2;color:#7892a9;font:8px 'DM Mono',monospace}
+.atlas-module-connections>div strong{color:#465462}
+.atlas-module-connections>div small{margin-left:auto;color:#8d98a2}

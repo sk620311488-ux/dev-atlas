@@ -152,3 +152,15 @@ Do not start later modules simply to increase feature count. Complete browser ve
 - Selecting a file reveals verified incoming/outgoing file relationships and evidence line numbers.
 - Unresolved/external imports remain outside the verified graph. The canvas shows up to 120 source files and 250 edges per view; search narrows the visible graph.
 - Current Python and Dart resolution remains first-pass heuristic, not compiler-grade. Manual browser/mobile validation is required before considering this complete.
+
+
+## M17 — Git import, external dependency intelligence and hierarchical graph (first implementation)
+- [x] Import public GitHub repositories by URL and optional branch without requesting a token
+- [x] Reuse the existing local file/symbol/dependency analysis pipeline for imported GitHub source files
+- [x] Extract declared Dart/Python packages from supported manifests and show them separately from verified internal imports
+- [x] Group repository source files into modules and show module overview before file-level detail
+- [x] Show cross-module dependency links at module level and navigate into the connected module
+- [x] Add tests for GitHub URL parsing, manifest extraction, and hierarchical grouping
+- [ ] Pass CI (unit tests, TypeScript check, production build)
+- [ ] Manually test public repository import, branch selection, rate-limit/error states, dependency inventories, and module navigation on desktop/mobile
+- [ ] Improve manifest parsing and add lockfile-backed resolved versions; private repository OAuth remains a later security-reviewed feature
