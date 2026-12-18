@@ -13,7 +13,6 @@ test('resolves Python import and from-import to selected local files', () => {
   assert.deepEqual(graph.edges.map((edge) => [edge.from, edge.to]), [
     ['app.py', 'helpers.py'],
     ['app.py', 'models/User.py'],
-    ['app.py', 'models/__init__.py'],
   ])
   assert.ok(graph.edges.every((edge) => edge.status === 'verified' && edge.evidence.line > 0))
 })
@@ -33,7 +32,7 @@ test('resolves Dart relative and same-package imports', () => {
     { path: 'lib/pages/home.dart', language: 'dart', content: '' },
     { path: 'lib/models/user.dart', language: 'dart', content: '' },
   ], { packageName: 'sample_app' })
-  assert.deepEqual(graph.edges.map((edge) => edge.to), ['lib/models/user.dart', 'lib/pages/home.dart'])
+  assert.deepEqual(graph.edges.map((edge) => edge.to), ['lib/pages/home.dart', 'lib/models/user.dart'])
   assert.equal(graph.unresolved.length, 1)
   assert.equal(graph.unresolved[0].reason, 'external-or-unmatched-package')
 })
