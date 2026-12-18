@@ -4,7 +4,7 @@
 
 DevAtlas is a local-first developer workspace for organising projects and knowledge, with a Blueprint-inspired Code Atlas direction for visually exploring software architecture.
 
-> **Current state:** M15 adds a first implementation of a verified file-dependency index on a dedicated feature branch. It extracts explicit Dart/Python import directives, resolves them against selected local files, displays directional connections with source-line evidence, and keeps unresolved imports separate. Per-file import metadata is cached for incremental rescans. Automated CI is being re-run after final symbol-to-edge linking and relative-import regression coverage; manual browser verification is required. The Blueprint canvas still contains sample nodes; the verified file-dependency explorer is a separate real-data panel. DevAtlas is not yet released.
+> **Current state:** M15 adds a first implementation of a verified file-dependency index on a dedicated feature branch. It extracts explicit Dart/Python import directives, resolves them against selected local files, displays directional connections with source-line evidence, and keeps unresolved imports separate. Per-file import metadata is cached for incremental rescans. GitHub Actions run [#329](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50299934332) passed all 76 tests, TypeScript checking, and the production build; manual browser verification against real repositories is still required. The Blueprint canvas still contains sample nodes; the verified file-dependency explorer is a separate real-data panel. DevAtlas is not yet released.
 > **Repository:** Public GitHub repository. Feature work is developed on dedicated branches; review pull requests before merging.
 
 ## What is implemented
