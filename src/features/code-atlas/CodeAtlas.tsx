@@ -102,6 +102,34 @@ export function CodeAtlas() {
     return symbols.symbols.filter((symbol) => [symbol.name, symbol.kind, symbol.path, symbol.language, symbol.signature].join(' ').toLowerCase().includes(normalized))
   }, [symbols, query])
   const selectedSymbol = symbols?.symbols.find((symbol) => symbol.id === selectedSymbolId) ?? null
+  const [selectedGraphPath, setSelectedGraphPath] = useState<string | null>(null)
+  const realGraph = useMemo(() => {
+    const files = (repository?.files ?? []).filter((file) => file.kind === 'source').slice(0, 120)
+    const positions = new Map(files.map((file, index) => [file.path, {
+      x: 55 + (index % 3) * 350,
+      y: 58 + Math.floor(index / 3) * 126,
+    }]))
+    const paths = new Set(files.map((file) => file.path))
+    const edges = dependencies.edges.filter((edge) => paths.has(edge.from) && paths.has(edge.to)).slice(0, 250)
+    return {
+      files,
+      positions,
+      edges,
+      width: 1100,
+      height: Math.max(430, Math.ceil(files.length / 3) * 126 + 70),
+    }
+  }, [repository, dependencies])
+  const visibleGraphFiles = useMemo(() => {
+    const normalized = query.trim().toLowerCase()
+    if (!normalized) return realGraph.files
+    return realGraph.files.filter((file) => [file.path, file.name, file.language].join(' ').toLowerCase().includes(normalized))
+  }, [realGraph, query])
+  const visibleGraphPaths = new Set(visibleGraphFiles.map((file) => file.path))
+  const visibleGraphEdges = realGraph.edges.filter((edge) => visibleGraphPaths.has(edge.from) && visibleGraphPaths.has(edge.to))
+  const selectedGraphNode = realGraph.files.find((file) => file.path === selectedGraphPath) ?? realGraph.files[0] ?? null
+  const selectedGraphLinks = selectedGraphNode
+    ? realGraph.edges.filter((edge) => edge.from === selectedGraphNode.path || edge.to === selectedGraphNode.path)
+    : []
 
   function openFilePicker(mode: 'folder' | 'files') {
     const input = fileInputRef.current
@@ -347,68 +375,124 @@ export function CodeAtlas() {
 
       <div className="atlas-workbench">
         <div className="atlas-toolbar">
-          <label className="atlas-search"><span>⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find a module, file or test..." aria-label="Search Code Atlas nodes and indexed files" /></label>
+          <label className="atlas-search"><span>⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={repository ? "Find a source file..." : "Find a sample module, file or test..."} aria-label="Search Code Atlas nodes and indexed files" /></label>
           <div className="atlas-tools">
             <button type="button" onClick={() => setScale((value) => Math.max(0.7, Number((value - 0.1).toFixed(1))))} aria-label="Zoom out">−</button>
             <span>{Math.round(scale * 100)}%</span>
             <button type="button" onClick={() => setScale((value) => Math.min(1.4, Number((value + 0.1).toFixed(1))))} aria-label="Zoom in">＋</button>
-            <button type="button" onClick={() => { setScale(1); setQuery(''); setSelectedId('app') }}>Reset</button>
+            <button type="button" onClick={() => { setScale(1); setQuery(''); setSelectedId('app'); setSelectedGraphPath(realGraph.files[0]?.path ?? null) }}>Reset</button>
           </div>
         </div>
 
-        <div className="atlas-canvas-wrap">
-          <div className="atlas-canvas" style={{ transform: `scale(${scale})` }}>
-            <div className="atlas-lane-label" style={{ left: 75 }}>APPLICATION</div>
-            <div className="atlas-lane-label" style={{ left: 395 }}>FEATURES & SERVICES</div>
-            <div className="atlas-lane-label" style={{ left: 735 }}>IMPLEMENTATION</div>
-            <svg className="atlas-wires" viewBox="0 0 1040 570" aria-hidden="true">
-              {connections.map((node) => {
-                const parent = nodes.find((item) => item.id === node.parent)!
-                const x1 = parent.x + 235
-                const y1 = parent.y + 37
-                const x2 = node.x
-                const y2 = node.y + 37
-                return <path key={node.id} d={`M ${x1} ${y1} C ${x1 + 75} ${y1}, ${x2 - 75} ${y2}, ${x2} ${y2}`} className={selectedId === node.id || selectedId === parent.id ? 'atlas-wire active' : 'atlas-wire'} />
-              })}
-            </svg>
-            {visibleNodes.map((node) => (
-              <button
-                type="button"
-                key={node.id}
-                className={`atlas-node atlas-node-${node.kind}${selectedId === node.id ? ' selected' : ''}`}
-                style={{ left: node.x, top: node.y, borderLeftColor: colors[node.kind] }}
-                onClick={() => { setSelectedId(node.id); setExpanded(true) }}
-                aria-pressed={selectedId === node.id}
-              >
-                <span className="atlas-node-type">{node.kind}</span>
-                <strong>{node.title}</strong>
-                <small>{node.subtitle}</small>
-                {node.children && <span className="atlas-node-count">{node.children.length} connected areas</span>}
-              </button>
-            ))}
-            {visibleNodes.length === 0 && <div className="atlas-no-results">No matching sample nodes found.</div>}
-          </div>
-        </div>
-
-        <div className="atlas-legend">
-          {(['module', 'file', 'service', 'test'] as const).map((kind) => <span key={kind}><i style={{ background: colors[kind] }} />{kind}</span>)}
-          <span className="atlas-legend-line"><i /> sample relationship</span>
-        </div>
+        {repository ? (
+          <>
+            <div className="atlas-real-graph-status">
+              <strong>LIVE REPOSITORY GRAPH</strong>
+              <span>{realGraph.files.length} source files · {visibleGraphEdges.length} verified connections shown</span>
+              {repository.summary.totalFiles > 120 && <span>Canvas limit: first 120 source files</span>}
+              {realGraph.edges.length >= 250 && <span>Connection display limit: 250 edges</span>}
+            </div>
+            <div className="atlas-canvas-wrap">
+              <div className="atlas-canvas" style={{ width: realGraph.width, height: realGraph.height, transform: `scale(${scale})` }}>
+                <div className="atlas-lane-label" style={{ left: 55 }}>SELECTED SOURCE FILES</div>
+                <svg className="atlas-wires" viewBox={`0 0 ${realGraph.width} ${realGraph.height}`} aria-label="Verified file dependency connections">
+                  {visibleGraphEdges.map((edge) => {
+                    const from = realGraph.positions.get(edge.from)!
+                    const to = realGraph.positions.get(edge.to)!
+                    const x1 = from.x + 235
+                    const y1 = from.y + 37
+                    const x2 = to.x
+                    const y2 = to.y + 37
+                    return <path key={edge.id} d={`M ${x1} ${y1} C ${x1 + 65} ${y1}, ${x2 - 65} ${y2}, ${x2} ${y2}`} className={selectedGraphNode?.path === edge.from || selectedGraphNode?.path === edge.to ? 'atlas-wire active' : 'atlas-wire'} />
+                  })}
+                </svg>
+                {visibleGraphFiles.map((file) => {
+                  const position = realGraph.positions.get(file.path)!
+                  const outgoing = realGraph.edges.filter((edge) => edge.from === file.path).length
+                  const incoming = realGraph.edges.filter((edge) => edge.to === file.path).length
+                  return (
+                    <button type="button" key={file.path} className={`atlas-node atlas-node-file atlas-node-real${selectedGraphNode?.path === file.path ? ' selected' : ''}`}
+                      style={{ left: position.x, top: position.y, borderLeftColor: file.language === 'dart' ? '#78a9e7' : '#d6ad64' }}
+                      onClick={() => setSelectedGraphPath(file.path)} aria-pressed={selectedGraphNode?.path === file.path}>
+                      <span className="atlas-node-type">{file.language} · source file</span>
+                      <strong title={file.path}>{file.name}</strong>
+                      <small title={file.path}>{file.path}</small>
+                      <span className="atlas-node-count">{outgoing} outgoing · {incoming} incoming</span>
+                    </button>
+                  )
+                })}
+                {visibleGraphFiles.length === 0 && <div className="atlas-no-results">No source files match this search.</div>}
+              </div>
+            </div>
+            <div className="atlas-legend">
+              <span><i style={{ background: '#78a9e7' }} />Dart file</span>
+              <span><i style={{ background: '#d6ad64' }} />Python file</span>
+              <span className="atlas-legend-line"><i />verified import / export / part</span>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="atlas-real-graph-status"><strong>DEMO DATA</strong><span>Import a repository to replace these sample nodes with its real file graph.</span></div>
+            <div className="atlas-canvas-wrap">
+              <div className="atlas-canvas" style={{ transform: `scale(${scale})` }}>
+                <div className="atlas-lane-label" style={{ left: 75 }}>APPLICATION</div>
+                <div className="atlas-lane-label" style={{ left: 395 }}>FEATURES & SERVICES</div>
+                <div className="atlas-lane-label" style={{ left: 735 }}>IMPLEMENTATION</div>
+                <svg className="atlas-wires" viewBox="0 0 1040 570" aria-hidden="true">
+                  {connections.map((node) => {
+                    const parent = nodes.find((item) => item.id === node.parent)!
+                    const x1 = parent.x + 235, y1 = parent.y + 37, x2 = node.x, y2 = node.y + 37
+                    return <path key={node.id} d={`M ${x1} ${y1} C ${x1 + 75} ${y1}, ${x2 - 75} ${y2}, ${x2} ${y2}`} className={selectedId === node.id || selectedId === parent.id ? 'atlas-wire active' : 'atlas-wire'} />
+                  })}
+                </svg>
+                {visibleNodes.map((node) => (
+                  <button type="button" key={node.id} className={`atlas-node atlas-node-${node.kind}${selectedId === node.id ? ' selected' : ''}`}
+                    style={{ left: node.x, top: node.y, borderLeftColor: colors[node.kind] }}
+                    onClick={() => { setSelectedId(node.id); setExpanded(true) }} aria-pressed={selectedId === node.id}>
+                    <span className="atlas-node-type">{node.kind}</span><strong>{node.title}</strong><small>{node.subtitle}</small>
+                    {node.children && <span className="atlas-node-count">{node.children.length} connected areas</span>}
+                  </button>
+                ))}
+                {visibleNodes.length === 0 && <div className="atlas-no-results">No matching sample nodes found.</div>}
+              </div>
+            </div>
+            <div className="atlas-legend">
+              {(['module', 'file', 'service', 'test'] as const).map((kind) => <span key={kind}><i style={{ background: colors[kind] }} />{kind}</span>)}
+              <span className="atlas-legend-line"><i />sample relationship</span>
+            </div>
+          </>
+        )}
       </div>
 
-      <aside className="atlas-inspector">
-        <div className="atlas-inspector-top">
-          <div><span>INSPECTOR / SAMPLE CANVAS</span><h3>{selected.title}</h3></div>
-          <button type="button" onClick={() => setExpanded((value) => !value)} aria-expanded={expanded}>{expanded ? 'Hide details' : 'Show details'}</button>
-        </div>
-        {expanded && <>
-          <p>{selected.description}</p>
-          <div className="atlas-inspector-meta"><span>TYPE</span><strong>{selected.kind}</strong><span>LOCATION</span><strong>{selected.subtitle}</strong></div>
-          {selected.parent && <div className="atlas-related"><span>CONNECTED TO</span><button type="button" onClick={() => setSelectedId(selected.parent!)}>{nodes.find((node) => node.id === selected.parent)?.title} ↗</button></div>}
-          {selected.children && <div className="atlas-related"><span>CONTAINS / CONNECTS TO</span><div>{selected.children.map((id) => <button key={id} type="button" onClick={() => setSelectedId(id)}>{nodes.find((node) => node.id === id)?.title} ↗</button>)}</div></div>}
-        </>}
-      </aside>
-      <p className="atlas-footnote">Imported file and symbol indexes are real local analysis results. The node canvas above remains labelled sample data. The verified dependency list below the symbol index is derived from actual selected source files.</p>
+      {repository ? (
+        <aside className="atlas-inspector">
+          <div className="atlas-inspector-top">
+            <div><span>INSPECTOR / REAL SOURCE FILE</span><h3>{selectedGraphNode?.name ?? 'No source file selected'}</h3></div>
+            <button type="button" onClick={() => setExpanded((value) => !value)} aria-expanded={expanded}>{expanded ? 'Hide details' : 'Show details'}</button>
+          </div>
+          {expanded && selectedGraphNode && <>
+            <p>{selectedGraphNode.path}</p>
+            <div className="atlas-inspector-meta"><span>LANGUAGE</span><strong>{selectedGraphNode.language}</strong><span>FILE SIZE</span><strong>{selectedGraphNode.size.toLocaleString()} bytes</strong></div>
+            <div className="atlas-related"><span>VERIFIED CONNECTIONS</span>
+              {selectedGraphLinks.length ? selectedGraphLinks.map((edge) => <button type="button" key={edge.id} onClick={() => setSelectedGraphPath(edge.from === selectedGraphNode.path ? edge.to : edge.from)}>{edge.from === selectedGraphNode.path ? 'imports → ' + edge.to : 'imported by ← ' + edge.from} · line {edge.line}</button>) : <div><span>No verified internal dependencies for this file.</span></div>}
+            </div>
+          </>}
+        </aside>
+      ) : (
+        <aside className="atlas-inspector">
+          <div className="atlas-inspector-top">
+            <div><span>INSPECTOR / SAMPLE CANVAS</span><h3>{selected.title}</h3></div>
+            <button type="button" onClick={() => setExpanded((value) => !value)} aria-expanded={expanded}>{expanded ? 'Hide details' : 'Show details'}</button>
+          </div>
+          {expanded && <>
+            <p>{selected.description}</p>
+            <div className="atlas-inspector-meta"><span>TYPE</span><strong>{selected.kind}</strong><span>LOCATION</span><strong>{selected.subtitle}</strong></div>
+            {selected.parent && <div className="atlas-related"><span>CONNECTED TO</span><button type="button" onClick={() => setSelectedId(selected.parent!)}>{nodes.find((node) => node.id === selected.parent)?.title} ↗</button></div>}
+            {selected.children && <div className="atlas-related"><span>CONTAINS / CONNECTS TO</span><div>{selected.children.map((id) => <button key={id} type="button" onClick={() => setSelectedId(id)}>{nodes.find((node) => node.id === id)?.title} ↗</button>)}</div></div>}
+          </>}
+        </aside>
+      )}
+      <p className="atlas-footnote">{repository ? "The canvas now displays selected repository source files and only verified internal dependency edges. Unresolved/external imports remain separate. File and edge display caps may hide additional items; dependency resolution is first-pass heuristic." : "Imported file and symbol indexes are real local analysis results. The canvas currently shows sample data until a repository is imported."} Source text stays local and is not uploaded or persisted.</p>
     </section>
   )
 }
