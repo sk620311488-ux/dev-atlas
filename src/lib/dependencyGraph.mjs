@@ -1,8 +1,8 @@
-const IDENTIFIER = /^[A-Za-z_]\\w*$/
+const IDENTIFIER = /^[A-Za-z_]\w*$/
 
 function normalise(path) {
   const parts = []
-  for (const part of String(path ?? '').replace(/\\\\/g, '/').split('/')) {
+  for (const part of String(path ?? '').replace(/\\/g, '/').split('/')) {
     if (!part || part === '.') continue
     if (part === '..') {
       if (!parts.length) return null
@@ -14,28 +14,28 @@ function normalise(path) {
 
 function parsePython(source, path) {
   const imports = []
-  const lines = String(source).split(/\\r?\\n/)
+  const lines = String(source).split(/\r?\n/)
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index]
     const trimmed = line.trim()
     if (!trimmed || trimmed.startsWith('#')) continue
-    let match = trimmed.match(/^import\\s+(.+)$/)
+    let match = trimmed.match(/^import\s+(.+)$/)
     if (match) {
       for (const part of match[1].split(',')) {
-        const name = part.trim().split(/\\s+as\\s+/)[0]
-        if (/^[A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*)*$/.test(name)) imports.push({ specifier: name, line: index + 1, statement: trimmed, kind: 'import' })
+        const name = part.trim().split(/\s+as\s+/)[0]
+        if (/^[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*$/.test(name)) imports.push({ specifier: name, line: index + 1, statement: trimmed, kind: 'import' })
       }
       continue
     }
-    match = trimmed.match(/^from\\s+([.A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*)*)\\s+import\\s+(.+)$/)
+    match = trimmed.match(/^from\s+([.A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\s+import\s+(.+)$/)
     if (match) {
-      const names = match[2].replace(/^\\(|\\)$/g, '').split(',')
+      const names = match[2].replace(/^\(|\)$/g, '').split(',')
       const base = match[1]
       const relative = base.startsWith('.')
-      const module = base.replace(/^\\.+/, '')
-      if (module) imports.push({ specifier: base, line: index + 1, statement: trimmed, kind: 'from-import', importedNames: names.map((name) => name.trim().split(/\\s+as\\s+/)[0]).filter((name) => IDENTIFIER.test(name)), relative })
+      const module = base.replace(/^\.+/, '')
+      if (module) imports.push({ specifier: base, line: index + 1, statement: trimmed, kind: 'from-import', importedNames: names.map((name) => name.trim().split(/\s+as\s+/)[0]).filter((name) => IDENTIFIER.test(name)), relative })
       else {
-        for (const name of names.map((item) => item.trim().split(/\\s+as\\s+/)[0]).filter((item) => IDENTIFIER.test(item))) {
+        for (const name of names.map((item) => item.trim().split(/\s+as\s+/)[0]).filter((item) => IDENTIFIER.test(item))) {
           imports.push({ specifier: base + name, line: index + 1, statement: trimmed, kind: 'from-import', relative: true })
         }
       }
@@ -46,11 +46,11 @@ function parsePython(source, path) {
 
 function parseDart(source) {
   const imports = []
-  const lines = String(source).split(/\\r?\\n/)
+  const lines = String(source).split(/\r?\n/)
   for (let index = 0; index < lines.length; index += 1) {
     const trimmed = lines[index].trim()
     if (!trimmed || trimmed.startsWith('//')) continue
-    const match = trimmed.match(/^(import|export|part)\\s+['"]([^'"]+)['"]/)
+    const match = trimmed.match(/^(import|export|part)\s+['"]([^'"]+)['"]/)
     if (match) imports.push({ specifier: match[2], line: index + 1, statement: trimmed, kind: match[1] })
   }
   return imports
@@ -60,13 +60,13 @@ function pythonCandidates(specifier, fromPath, relative) {
   const fromDir = fromPath.split('/').slice(0, -1).join('/')
   let module = specifier
   if (relative) {
-    const dotCount = (specifier.match(/^\\.+/)?.[0] ?? '').length
-    module = specifier.replace(/^\\.+/, '')
+    const dotCount = (specifier.match(/^\.+/)?.[0] ?? '').length
+    module = specifier.replace(/^\.+/, '')
     const packageBase = fromPath.endsWith('/__init__.py') ? fromDir : fromDir.split('/').slice(0, Math.max(0, dotCount - 1)).join('/')
     const prefix = packageBase ? packageBase + '/' : ''
-    return [prefix + module.replace(/\\./g, '/') + '.py', prefix + module.replace(/\\./g, '/') + '/__init__.py']
+    return [prefix + module.replace(/\./g, '/') + '.py', prefix + module.replace(/\./g, '/') + '/__init__.py']
   }
-  const base = module.replace(/\\./g, '/')
+  const base = module.replace(/\./g, '/')
   return [base + '.py', base + '/__init__.py']
 }
 
