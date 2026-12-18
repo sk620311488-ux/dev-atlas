@@ -119,3 +119,18 @@ This document records the decisions that explain the current implementation. Pro
 - Keep sample canvas nodes separate from real imported file/symbol metadata.
 - Do not create dependency edges until they can be grounded in deterministic source evidence.
 - Consider language-specific parser adapters only when the lightweight recogniser's limitations are understood.
+
+
+## ADR-011 — Evidence-backed file dependency edges
+
+**Status:** Accepted for the first M15 implementation
+
+**Decision:** Derive dependency edges only from explicit Dart `import`, `export`, and `part` directives and Python `import` / `from … import` statements. Create a verified edge only when its target resolves to a source file present in the selected repository. Store the originating path, line, and directive as evidence. Keep unresolved and external imports separate from verified edges.
+
+**Reasoning:** A graph must distinguish facts from guesses. File-to-file import relationships are deterministic enough for a first dependency view; function calls, runtime loading, reflection, conditional imports, and ambiguous package resolution require more advanced analysis.
+
+**Consequences:**
+- Import metadata is cached per file and reused by incremental scans; source contents are never persisted or uploaded.
+- Dart `package:` resolution is limited to the selected package name and conventional `lib/` layout.
+- Python resolution is a first-pass heuristic and does not fully model `sys.path`, namespace packages, dynamic imports, or every packaging layout.
+- The dependency explorer is separate from the sample Blueprint canvas until the graph layout and navigation are validated.
