@@ -4,7 +4,7 @@
 
 DevAtlas is a local-first developer workspace for organising projects and knowledge, with a Blueprint-inspired Code Atlas direction for visually exploring software architecture.
 
-> **Current state:** M14 incremental repository scanning is implemented on a dedicated feature branch. Re-importing a selected project reuses symbol metadata for files whose path, language, size, and last-modified time are unchanged; new/changed files are re-analysed and deleted files are removed. A full-rescan action is available. GitHub Actions run [#293](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50094102420) passed all 67 tests, TypeScript checking, and the production build; browser verification is pending. The node canvas remains sample data; verified dependency analysis is not implemented. DevAtlas is not yet released.
+> **Current state:** M15 adds a first implementation of a verified file-dependency index on a dedicated feature branch. It extracts explicit Dart/Python import directives, resolves them against selected local files, displays directional connections with source-line evidence, and keeps unresolved imports separate. Per-file import metadata is cached for incremental rescans. Automated CI is pending; manual browser verification is required. The Blueprint canvas still contains sample nodes; the verified file-dependency explorer is a separate real-data panel. DevAtlas is not yet released.
 > **Repository:** Public GitHub repository. Feature work is developed on dedicated branches; review pull requests before merging.
 
 ## What is implemented
@@ -19,7 +19,7 @@ DevAtlas is a local-first developer workspace for organising projects and knowle
 | Timeline | Create, edit, delete, search, and view dated project milestones chronologically |
 | Storage Health | Read-only diagnostics for project, note, and milestone storage, with backup-first recovery guidance |
 | Mobile navigation | Open all workspace destinations from an accessible menu on small screens |
-| Code Atlas (prototype) | Blueprint-style sample canvas, local Dart/Python file index, and first-pass symbol list for classes/functions/methods, with incremental rescanning and full-rescan support; verified dependency graph is not implemented |
+| Code Atlas (prototype) | Blueprint-style sample canvas, local Dart/Python file index, and first-pass symbol list for classes/functions/methods, with incremental rescanning, full-rescan support, and an evidence-backed Dart/Python file-dependency explorer |
 
 Atlas Graph is a read-only relationship view generated from project technology lists; it is not a free-form architecture editor. Code Atlas is a separate Blueprint-inspired prototype. Its current graph is demonstration data, not a repository scan.
 
@@ -63,8 +63,8 @@ GitHub Actions runs automated tests, TypeScript checking, and the production bui
 
 - Project, note, and milestone records are stored in the current browser's local storage.
 - Data is not automatically synced between browsers or devices.
-- The Code Atlas file, symbol, and incremental-scan indexes store metadata only in this browser. They are not included in the workspace backup yet; re-import and re-index the project if that browser data is cleared.
-- Symbol extraction reads explicitly selected Dart/Python source files locally (1 MiB per file, 20 MiB per scan, 10,000 symbols). Incremental detection compares path, language, file size, and last-modified time; a full rescan is available. Source contents are not uploaded or persisted.
+- The Code Atlas file, symbol, incremental-scan, and dependency-import indexes store metadata only in this browser. They are not included in the workspace backup yet; re-import and re-index the project if that browser data is cleared.
+- Symbol extraction reads explicitly selected Dart/Python source files locally (1 MiB per file, 20 MiB per scan, 10,000 symbols). Incremental detection compares path, language, file size, and last-modified time; a full rescan is available. Dependency edges are created only from explicit import/export/part directives that resolve to another selected file. Unresolved/external imports are kept separate. The resolver is a first-pass heuristic, not a complete Python/Dart compiler or package resolver. Source contents are not uploaded or persisted.
 - Version 2 workspace backups include projects, notes, and milestones. Older version 1 project-only backups remain importable and leave current notes and milestones unchanged.
 - Clearing browser data can remove locally stored records. Export workspace backups regularly.
 - If storage is unavailable or saved data is malformed at startup, the relevant module avoids automatic replacement writes and displays a warning.
@@ -74,10 +74,10 @@ GitHub Actions runs automated tests, TypeScript checking, and the production bui
 ## Current limitations
 
 - Manual browser, responsive-layout, keyboard, and screen-reader verification is still required.
-- Atlas Graph is derived and read-only. Code Atlas has a local Dart/Python file and declaration index, but its node canvas still shows sample architecture nodes; verified dependency relationships are not implemented.
+- Atlas Graph is derived and read-only. Code Atlas has local Dart/Python file and declaration indexes plus a separate evidence-backed file-dependency explorer. The Blueprint canvas itself still shows sample architecture nodes; the dependency panel is not yet a full interactive canvas.
 - Backup restore uses browser localStorage; rollback is best-effort if the browser rejects a storage write.
 - Local data is not cloud-synced and is not shared between devices.
-- Desktop packaging, SQLite persistence, cloud sync, accounts, collaboration, verified dependency analysis and AI features are not implemented. Symbol extraction is a first-pass line-based heuristic and may miss multiline or complex declarations.
+- Desktop packaging, SQLite persistence, cloud sync, accounts, collaboration, full canvas integration of dependency nodes, advanced package resolution, change-impact analysis, and AI features are not implemented. Symbol extraction is a first-pass line-based heuristic and may miss multiline or complex declarations.
 
 ## Documentation
 
