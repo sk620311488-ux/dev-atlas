@@ -175,3 +175,13 @@ A factual record of meaningful project changes. Planned work is not recorded as 
 - Added regression coverage for nested Python relative imports. Final CI after these additions is pending; browser verification remains pending.
 
 - Final M15 GitHub Actions run [#329](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50299934332) passed all 76 tests, TypeScript checking, and the Vite production build. Manual browser verification against representative Flutter and Python repositories remains outstanding.
+
+## 2026-12-18 — M16 Blueprint canvas integration (first implementation)
+
+- Created dedicated branch `feat/blueprint-real-repository-graph` from the M15 verified dependency graph branch; `main` remains untouched.
+- Replaced the sample-only canvas with a repository-aware view whenever a repository index is loaded. Each selected Dart/Python source file is represented as a file node; verified dependency edges are drawn directionally between resolved selected files.
+- Added file selection, incoming/outgoing dependency inspection, evidence line references, shared search, zoom controls, and explicit 120-file / 250-edge display caps.
+- Kept the sample canvas as the empty-state experience before a repository is imported, with a clear DEMO DATA label. The imported-repository view is labelled LIVE REPOSITORY GRAPH.
+- Unresolved/external imports remain separate and are never drawn as verified edges. No source text is uploaded or persisted; no AI or graph library was added.
+- Python and Dart resolution remain first-pass heuristic; this change visualises the existing M15 evidence and does not claim compiler-level correctness.
+- Automated CI and manual browser/mobile verification are pending. The user will perform the first manual preview check after this implementation.
