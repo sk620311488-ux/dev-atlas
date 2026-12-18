@@ -62,7 +62,8 @@ function pythonCandidates(item, fromPath) {
   if (item.relative) {
     const dotCount = (specifier.match(/^\.+/)?.[0] ?? '').length
     const module = specifier.replace(/^\.+/, '')
-    const packageBase = fromPath.endsWith('/__init__.py') ? fromDir : fromDir.split('/').slice(0, Math.max(0, dotCount - 1)).join('/')
+    const directoryParts = fromDir ? fromDir.split('/') : []
+    const packageBase = directoryParts.slice(0, Math.max(0, directoryParts.length - (dotCount - 1))).join('/')
     const prefix = packageBase ? packageBase + '/' : ''
     const candidates = [prefix + module.replace(/\./g, '/') + '.py', prefix + module.replace(/\./g, '/') + '/__init__.py']
     for (const name of item.importedNames ?? []) {
