@@ -39,7 +39,7 @@ export function parseExternalDependencies(manifests) {
       for (const line of content.split(/\r?\n/)) {
         const header = line.match(/^\s*\[([^\]]+)\]/)
         if (header) { section = header[1].toLowerCase(); continue }
-        if (/dependencies|optional-dependencies/.test(section) || /^\\s*dependencies\\s*=/.test(line)) {
+        if (/dependencies|optional-dependencies/.test(section) || /^\s*dependencies\s*=/.test(line)) {
           const quoted = line.match(/["']([A-Za-z0-9_.-]+)(?:\[[^\]]+\])?\s*(===|==|~=|>=|<=|>|<)?\s*([^"']*)["']/)
           if (quoted) add(dependencies, seen, quoted[1], (quoted[2] ?? '') + (quoted[3] ?? ''), 'python', file.path ?? name)
         }
