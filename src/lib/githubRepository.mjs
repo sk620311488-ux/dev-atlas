@@ -65,7 +65,7 @@ export async function importPublicGitHubRepository(input, options = {}) {
           if (bytes > 1024 * 1024 || totalSourceBytes + bytes > GITHUB_IMPORT_MAX_SOURCE_BYTES) return null
           totalSourceBytes += bytes
         }
-        return makeBrowserFile(parsed.repository + '/' + entry.path, content)
+        return makeBrowserFile(entry.path, content)
       } catch { return null }
     }))
     for (const file of results) file ? selected.push(file) : skipped += 1
