@@ -87,16 +87,6 @@ export function CodeAtlas() {
   const [selectedDependencyId, setSelectedDependencyId] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const selected = nodes.find((node) => node.id === selectedId) ?? nodes[0]
-  const visibleNodes = useMemo(() => {
-    const normalized = query.trim().toLowerCase()
-    if (!normalized) return nodes
-    const matching = nodes.filter((node) => [node.title, node.subtitle, node.kind].join(' ').toLowerCase().includes(normalized))
-    const related = new Set(matching.map((node) => node.id))
-    matching.forEach((node) => { if (node.parent) related.add(node.parent) })
-    return nodes.filter((node) => related.has(node.id))
-  }, [query])
-  const visibleIds = new Set(visibleNodes.map((node) => node.id))
-  const connections = nodes.filter((node) => node.parent && visibleIds.has(node.id) && visibleIds.has(node.parent))
   const filteredRepositoryFiles = useMemo(() => {
     if (!repository) return []
     const normalized = query.trim().toLowerCase()
@@ -136,13 +126,6 @@ export function CodeAtlas() {
       height: Math.max(430, Math.ceil(files.length / 3) * 126 + 70),
     }
   }, [repository, dependencies])
-  const visibleGraphFiles = useMemo(() => {
-    const normalized = query.trim().toLowerCase()
-    if (!normalized) return realGraph.files
-    return realGraph.files.filter((file) => [file.path, file.name, file.language].join(' ').toLowerCase().includes(normalized))
-  }, [realGraph, query])
-  const visibleGraphPaths = new Set(visibleGraphFiles.map((file) => file.path))
-  const visibleGraphEdges = realGraph.edges.filter((edge) => visibleGraphPaths.has(edge.from) && visibleGraphPaths.has(edge.to))
   const selectedGraphNode = realGraph.files.find((file) => file.path === selectedGraphPath) ?? realGraph.files[0] ?? null
   const selectedGraphLinks = selectedGraphNode
     ? realGraph.edges.filter((edge) => edge.from === selectedGraphNode.path || edge.to === selectedGraphNode.path)
