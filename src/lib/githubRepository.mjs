@@ -42,7 +42,7 @@ export async function importPublicGitHubRepository(input, options = {}) {
   if (!metaResponse.ok) throw new Error(metaResponse.status === 404 ? 'Repository not found or not public.' : 'GitHub repository lookup failed (' + metaResponse.status + ').')
   const metadata = await metaResponse.json()
   const branch = options.branch?.trim() || parsed.branch || metadata.default_branch
-  const treeUrl = 'https://api.github.com/repos/' + parsed.fullName + '/git/trees/' + encodeURIComponent(branch).replace(/%2F/gi, '/') + '?recursive=1'
+  const treeUrl = 'https://api.github.com/repos/' + parsed.fullName + '/git/trees/' + encodeURIComponent(branch) + '?recursive=1'
   const treeResponse = await fetcher(treeUrl, { headers })
   if (!treeResponse.ok) throw new Error('Could not read branch "' + branch + '" (' + treeResponse.status + '). Check the branch name and public access.')
   const tree = await treeResponse.json()
