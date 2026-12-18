@@ -134,6 +134,7 @@ The roadmap records implementation status, not promises or deadlines. A feature 
 - [x] Link the selected symbol's file to its verified incoming/outgoing dependency edges
 - [x] Separate unresolved/external imports from verified edges; never draw them as verified
 - [x] Add automated tests for Dart/Python resolution, relative imports, cache reuse, deletion, and evidence
+- [x] Pass GitHub Actions run #329: 76 tests, TypeScript check, and production build
 - [ ] Verify dependency results against real Flutter and Python repositories in a browser
 - [ ] Expand resolver coverage for complex Python package layouts and Dart package configurations
 
