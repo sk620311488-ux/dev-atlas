@@ -173,3 +173,5 @@ A factual record of meaningful project changes. Planned work is not recorded as 
 
 - Added a symbol-to-file dependency inspector: selecting a declaration now shows verified incoming/outgoing file edges for that symbol's source file, and selecting an edge opens its source evidence.
 - Added regression coverage for nested Python relative imports. Final CI after these additions is pending; browser verification remains pending.
+
+- Final M15 GitHub Actions run [#329](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50299934332) passed all 76 tests, TypeScript checking, and the Vite production build. Manual browser verification against representative Flutter and Python repositories remains outstanding.
