@@ -131,6 +131,7 @@ The roadmap records implementation status, not promises or deadlines. A feature 
 - [x] Store per-file import metadata locally and reuse it for unchanged files
 - [x] Rebuild edges when files change and remove edges when files are deleted
 - [x] Show directional file-to-file connections with source line and original directive evidence
+- [x] Link the selected symbol's file to its verified incoming/outgoing dependency edges
 - [x] Separate unresolved/external imports from verified edges; never draw them as verified
 - [x] Add automated tests for Dart/Python resolution, relative imports, cache reuse, deletion, and evidence
 - [ ] Verify dependency results against real Flutter and Python repositories in a browser
