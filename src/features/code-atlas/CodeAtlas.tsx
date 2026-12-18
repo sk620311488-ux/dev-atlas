@@ -467,7 +467,7 @@ export function CodeAtlas() {
       {repository ? (
         <aside className="atlas-inspector">
           <div className="atlas-inspector-top">
-            <div><span>INSPECTOR / {graphView === 'modules' ? 'MODULE OVERVIEW' : 'SOURCE FILE'}</span><h3>{graphView === 'modules' ? 'Project modules' : realGraph.files.find((file) => file.path === selectedGraphPath)?.name ?? 'Select a file'}</h3></div>
+            <div><span>INSPECTOR / {graphView === 'modules' ? 'MODULE OVERVIEW' : 'SOURCE FILE'}</span><h3>{graphView === 'modules' ? 'Project modules' : selectedGraphNode?.name ?? 'Select a file'}</h3></div>
             <button type="button" onClick={() => setExpanded((value) => !value)} aria-expanded={expanded}>{expanded ? 'Hide details' : 'Show details'}</button>
           </div>
           {expanded && graphView === 'modules' && <p>{hierarchy.modules.length} modules are grouped from repository paths. Open a module to see its files and cross-module links.</p>}
@@ -483,7 +483,7 @@ export function CodeAtlas() {
       ) : (
         <aside className="atlas-inspector"><div className="atlas-inspector-top"><div><span>INSPECTOR / SAMPLE CANVAS</span><h3>{selected.title}</h3></div></div><p>{selected.description}</p></aside>
       )}
-      <p className="atlas-footnote">{repository ? "The canvas now displays selected repository source files and only verified internal dependency edges. Unresolved/external imports remain separate. File and edge display caps may hide additional items; dependency resolution is first-pass heuristic." : "Imported file and symbol indexes are real local analysis results. The canvas currently shows sample data until a repository is imported."} Source text stays local and is not uploaded or persisted.</p>
+      <p className="atlas-footnote">{repository ? "The canvas starts with repository modules, opens files only inside a selected module, and exposes connected modules when a selected file crosses module boundaries. Verified import evidence remains separate from manifest-declared external packages. GitHub import currently supports public repositories; manifest parsing and source resolution are first-pass heuristics." : "Imported file and symbol indexes are real local analysis results. The canvas shows sample modules until a repository is imported."} Source text stays local and is not uploaded or persisted.</p>
     </section>
   )
 }
