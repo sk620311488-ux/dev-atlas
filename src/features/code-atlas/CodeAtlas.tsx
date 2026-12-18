@@ -61,13 +61,6 @@ const nodes: AtlasNode[] = [
   { id: 'storage-tests', title: 'storage tests', kind: 'test', subtitle: 'Regression coverage', description: 'Checks storage behaviour, including malformed and unavailable data.', x: 730, y: 475, parent: 'tests' },
 ]
 
-const colors: Record<AtlasNode['kind'], string> = {
-  module: '#c9f36b',
-  file: '#9bc5f5',
-  service: '#c1a8ee',
-  test: '#f1c27d',
-}
-
 export function CodeAtlas() {
   const [selectedId, setSelectedId] = useState('app')
   const [query, setQuery] = useState('')
