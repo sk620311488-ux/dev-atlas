@@ -3,10 +3,10 @@
 This is the persistent handover note for future development sessions. Source code and actual check results take priority over plans.
 
 **Last updated:** 2026-12-17  
-**Current phase:** M14 — Incremental Repository Scanning in progress  
+**Current phase:** M15 — Verified Dependency Graph first implementation  
 **Current release:** Not released  
 **Repository visibility:** Public  
-**Active feature branch:** `feat/incremental-code-scanning`  
+**Active feature branch:** `feat/verified-dependency-graph`  
 **Open pull request:** [PR #4](https://github.com/sk620311488-ux/dev-atlas/pull/4) is a draft targeting `feat/combined-backup`; it contains the M09 recovery work and the M10 mobile-navigation merge. PR #5 was merged into this feature branch, not into `main`.
 
 ## Product summary
@@ -23,7 +23,7 @@ DevAtlas is a local-first developer workspace. Existing tools organise projects 
 - **Timeline:** create, edit, delete, search, and chronologically view project milestones. Milestones remain as unlinked records if their project is deleted.
 - **Storage Health:** read-only diagnostics for project, note, and milestone localStorage collections, with backup-first recovery guidance.
 - **Mobile navigation:** a menu toggle reveals all workspace destinations on small screens; selecting a destination closes the menu.
-- **Code Atlas:** a Blueprint-inspired sample canvas plus local Dart/Flutter and Python file and symbol indexes. M14 adds metadata-based incremental scanning: unchanged files reuse cached symbols, changed/new files are analysed, and deleted files are removed from the index. A full-rescan action is available. Only file metadata and symbol metadata are persisted; source text is not uploaded or saved.
+- **Code Atlas:** a Blueprint-inspired sample canvas plus local Dart/Flutter and Python file and symbol indexes. M14 adds metadata-based incremental scanning. M15 extracts explicit Dart/Python import directives, resolves them only to files present in the selected repository, and displays directional verified file connections with source-line evidence. Per-file import metadata is cached locally and reused for unchanged files. Unresolved/external imports are listed separately. Only file/import/symbol metadata is persisted; source text is not uploaded or saved.
 
 ## Workspace backup and restore
 
@@ -49,7 +49,7 @@ DevAtlas is a local-first developer workspace. Existing tools organise projects 
 - React 19, TypeScript, Vite, handwritten CSS.
 - Browser localStorage for projects, notes, and milestones.
 - React-rendered SVG for Atlas Graph and a separate Blueprint-style Code Atlas canvas.
-- Code Atlas imports selected folders/files and indexes Dart/Python source metadata locally. It ignores common generated/dependency folders, limits the file index to 5,000 files, and persists metadata in browser localStorage. M13 adds heuristic declaration extraction with a 1 MiB per-file and 20 MiB per-scan source-read limit, and a 10,000-symbol cap. M14 stores per-file symbol metadata locally and compares path, language, size, and last-modified time to decide what to rescan. Identical metadata is treated as unchanged; a full rescan is available. Source text is transient and not persisted or uploaded.
+- Code Atlas imports selected folders/files and indexes Dart/Python source metadata locally. It ignores common generated/dependency folders, limits the file index to 5,000 files, and persists metadata in browser localStorage. M13 adds heuristic declaration extraction with a 1 MiB per-file and 20 MiB per-scan source-read limit, and a 10,000-symbol cap. M14 stores per-file symbol metadata locally and compares path, language, size, and last-modified time to decide what to rescan. M15 extracts Python import/from-import and Dart import/export/part directives from the same explicitly selected files, resolves local targets, and stores only import metadata and evidence. Identical metadata is treated as unchanged; a full rescan is available. Source text is transient and not persisted or uploaded.
 - Node.js built-in test runner and GitHub Actions.
 
 No AI service, cloud backend, graph library, or additional runtime dependency is required.
@@ -67,7 +67,7 @@ No AI service, cloud backend, graph library, or additional runtime dependency is
 - AI architecture: hybrid. Deterministic analysis will establish verified facts; optional AI may explain code and reason about potential change impact.
 - AI is not integrated yet. No source code is transmitted to any provider.
 - The node canvas still uses clearly labelled sample data. File and symbol lists are real local analysis results; source text is read only after explicit selection and is not uploaded or persisted. The symbol recogniser is line-based and heuristic, not a complete Dart/Python parser.
-- Next: verify incremental scanning in a browser, then derive verified dependency edges, impact analysis, and optional AI assistance.
+- Next: verify dependency resolution against real Flutter and Python repositories, then link dependency nodes into the canvas and build change-impact analysis.
 
 ## Verification status
 
@@ -83,7 +83,8 @@ No AI service, cloud backend, graph library, or additional runtime dependency is
 | M12 repository index automated verification | Passed: 53 tests, TypeScript check, and production build on run #251 |
 | M13 symbol extraction automated verification | Passed: 61 tests, TypeScript check, and production build on run #277 |
 | M14 incremental scan automated verification | Passed: 67 tests, TypeScript check, and production build on run #293 |
-| M11–M14 manual browser/mobile verification | Not yet performed; import, source scanning, persistence, incremental change detection, deletion, full rescan, and responsive symbol list need browser testing |
+| M15 dependency graph automated verification | Pending latest GitHub Actions run |
+| M11–M15 manual browser/mobile verification | Not yet performed; import, source scanning, persistence, incremental change detection, deletion, full rescan, dependency resolution/evidence, and responsive graph panel need browser testing |
 | Release | Not done |
 
 M10 workflow run [#219](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50065230777) completed successfully on commit `3060d0fc3971d1bc336447754a0cefbda8c57653`. M12 workflow run [#251](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50091024861) completed successfully on commit `d83d65afb2360746b4738e36b913d2986357c69f`: all 53 tests passed, followed by successful TypeScript checking and production build. M13 workflow run [#277](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50092700555) completed successfully on commit `cd2110f681794cff7c9eb40becb14b7a415f483a`: all 61 tests passed, followed by successful TypeScript checking and production build.  M14 workflow run [#293](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50094102420) completed successfully on commit `b2195eeac9d2ac518108633191af4b6c20887a84`: all 67 tests passed, followed by successful TypeScript checking and production build. Do not infer a manual browser check from CI.
@@ -102,7 +103,7 @@ M10 workflow run [#219](https://github.com/sk620311488-ux/dev-atlas/actions/runs
 2. Verify the importer on desktop and mobile; folder selection may not be available in every mobile browser, so multi-file selection is the fallback.
 3. Decide how repository indexes should be included in portable workspace backups.
 4. Verify M13 symbol extraction and refine parser accuracy for Dart/Python declarations.
-5. Verify incremental scanning in M14, then build verified dependency relationships in M15; keep sample canvas relationships visibly distinct from verified code relationships.
+5. Verify M14 incremental scanning and M15 dependency resolution in a browser; keep sample canvas relationships visibly distinct from verified file dependencies.
 6. Complete outstanding manual workflows for navigation, backup/restore, and storage recovery.
 7. Review public repository contents for secrets and personal data before announcing a release.
 
