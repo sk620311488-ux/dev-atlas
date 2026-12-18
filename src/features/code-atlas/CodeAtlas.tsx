@@ -320,6 +320,10 @@ export function CodeAtlas() {
                   const edge = dependencies.edges.find((item) => item.id === selectedDependencyId)!
                   return <div className="dependency-edge-detail"><strong>{edge.from} → {edge.to}</strong><code>{edge.statement}</code><span>Verified from {edge.evidence.path}:{edge.evidence.line} · {edge.language.toUpperCase()}</span></div>
                 })()}
+                {selectedSymbol && (() => {
+                  const related = dependencies.edges.filter((edge) => edge.from === selectedSymbol.path || edge.to === selectedSymbol.path)
+                  return <div className="dependency-symbol-links"><strong>Dependencies for {selectedSymbol.path}</strong>{related.length ? related.map((edge) => <button type="button" key={edge.id} onClick={() => setSelectedDependencyId(edge.id)}>{edge.from === selectedSymbol.path ? `imports → ${edge.to}` : `imported by ← ${edge.from}`} · line {edge.line}</button>) : <span>No verified file dependencies are linked to this symbol's file.</span>}</div>
+                })()}
                 {dependencies.unresolved.length > 0 && <details className="dependency-unresolved"><summary>{dependencies.unresolved.length} unresolved imports (not drawn as verified)</summary>{dependencies.unresolved.slice(0, 80).map((item, index) => <p key={`${item.from}:${item.line}:${index}`}>{item.from}:{item.line} → {item.specifier} <span>{item.reason}</span></p>)}</details>}
               </section>
               <p className="repository-privacy-note">Declaration extraction is line-based and heuristic, not a complete compiler parser. Dependency edges are based on explicit directives and selected-file path resolution; source text is not persisted or uploaded.</p>
