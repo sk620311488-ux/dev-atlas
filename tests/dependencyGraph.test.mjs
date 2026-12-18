@@ -26,6 +26,15 @@ test('resolves Python relative imports from package directories', () => {
   assert.equal(graph.edges[0].to, 'pkg/utils.py')
 })
 
+test('resolves nested Python relative imports from the current package', () => {
+  const graph = buildDependencyGraph([
+    { path: 'pkg/sub/module.py', language: 'python', content: 'from . import sibling\\nfrom .. import rootmod\\n' },
+    { path: 'pkg/sub/sibling.py', language: 'python', content: '' },
+    { path: 'pkg/rootmod.py', language: 'python', content: '' },
+  ])
+  assert.deepEqual(graph.edges.map((edge) => edge.to), ['pkg/sub/sibling.py', 'pkg/rootmod.py'])
+})
+
 test('resolves Dart relative and same-package imports', () => {
   const graph = buildDependencyGraph([
     { path: 'lib/main.dart', language: 'dart', content: "import 'pages/home.dart';\nimport 'package:sample_app/models/user.dart';\nimport 'dart:async';" },
