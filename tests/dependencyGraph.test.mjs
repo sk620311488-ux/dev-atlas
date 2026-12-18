@@ -28,7 +28,7 @@ test('resolves Python relative imports from package directories', () => {
 
 test('resolves nested Python relative imports from the current package', () => {
   const graph = buildDependencyGraph([
-    { path: 'pkg/sub/module.py', language: 'python', content: 'from . import sibling\\nfrom .. import rootmod\\n' },
+    { path: 'pkg/sub/module.py', language: 'python', content: 'from . import sibling\nfrom .. import rootmod\n' },
     { path: 'pkg/sub/sibling.py', language: 'python', content: '' },
     { path: 'pkg/rootmod.py', language: 'python', content: '' },
   ])
