@@ -155,6 +155,10 @@ export function CodeAtlas() {
       const previousCache = loadIncrementalScanCache()
       const previousDependencyCache = loadDependencyImportCache()
       const plan = buildIncrementalScanPlan(previousCache, sourceDescriptors, forceRescan)
+      const dependencyPlan = buildIncrementalScanPlan(previousDependencyCache, sourceDescriptors, forceRescan)
+      const descriptorsToScan = new Map(
+        [...plan.newFiles, ...plan.changedFiles, ...dependencyPlan.newFiles, ...dependencyPlan.changedFiles].map((file) => [file.path, file]),
+      )
       const scannedFiles: Array<{
         path: string
         language: 'dart' | 'python'
@@ -166,7 +170,7 @@ export function CodeAtlas() {
       let totalBytes = 0
       let skippedSourceFiles = 0
 
-      for (const descriptor of [...plan.newFiles, ...plan.changedFiles]) {
+      for (const descriptor of descriptorsToScan.values()) {
         const file = selectedByPath.get(descriptor.path)
         if (!file) { skippedSourceFiles += 1; continue }
         if (file.size > MAX_SYMBOL_SOURCE_FILE_BYTES || totalBytes + file.size > MAX_SYMBOL_SOURCE_TOTAL_BYTES) {
@@ -187,11 +191,11 @@ export function CodeAtlas() {
       }
 
       const symbolResult = mergeIncrementalSymbolCache(previousCache, plan, scannedFiles)
-      const dependencyCache = mergeDependencyImportCache(previousDependencyCache, plan, scannedFiles as DependencyImportFile[])
+      const dependencyCache = mergeDependencyImportCache(previousDependencyCache, dependencyPlan, scannedFiles as DependencyImportFile[])
       const manifest = selectedFiles.find((file) => (file.webkitRelativePath || file.name).split('/').at(-1)?.toLowerCase() === 'pubspec.yaml')
       let packageName = ''
       if (manifest && manifest.size <= 1024 * 1024) {
-        try { packageName = (await manifest.text()).match(/^name:\\s*([A-Za-z0-9_]+)/m)?.[1] ?? '' } catch { /* optional manifest metadata */ }
+        try { packageName = (await manifest.text()).match(/^name:\s*([A-Za-z0-9_]+)/m)?.[1] ?? '' } catch { /* optional manifest metadata */ }
       }
       const dependencyResult = buildDependencyGraphFromCache(dependencyCache, { packageName })
       symbolResult.summary.skippedFiles = skippedSourceFiles
@@ -204,7 +208,7 @@ export function CodeAtlas() {
       setSelectedDependencyId(dependencyResult.edges[0]?.id ?? null)
       const scanLabel = forceRescan ? 'Full rescan' : 'Incremental scan'
       setImportMessage(
-        `${scanLabel}: ${plan.newFiles.length} new, ${plan.changedFiles.length} changed, ${plan.unchangedFiles.length} unchanged, and ${plan.deletedFiles.length} deleted source files. Analysed ${symbolResult.summary.scannedFiles} files (${(symbolResult.summary.scannedBytes / 1024).toFixed(1)} KB); ${symbolResult.summary.totalSymbols} symbols and ${dependencyResult.summary.verifiedEdges} verified dependency edges are now indexed. ${skippedSourceFiles ? `${skippedSourceFiles} files were skipped by the safety/read limits. ` : ''}${!indexSaved || !cacheSaved || !dependencyCacheSaved || !symbolsSaved ? 'Browser storage could not save all metadata.' : ''} Source contents remain local and are not stored.`,
+        `${scanLabel}: ${plan.newFiles.length} new, ${plan.changedFiles.length} changed, ${plan.unchangedFiles.length} unchanged, and ${plan.deletedFiles.length} deleted source files; dependency cache ${dependencyPlan.newFiles.length} new, ${dependencyPlan.changedFiles.length} changed, ${dependencyPlan.unchangedFiles.length} unchanged, ${dependencyPlan.deletedFiles.length} deleted. Analysed ${symbolResult.summary.scannedFiles} files (${(symbolResult.summary.scannedBytes / 1024).toFixed(1)} KB); ${symbolResult.summary.totalSymbols} symbols and ${dependencyResult.summary.verifiedEdges} verified dependency edges are now indexed. ${skippedSourceFiles ? `${skippedSourceFiles} files were skipped by the safety/read limits. ` : ''}${!indexSaved || !cacheSaved || !dependencyCacheSaved || !symbolsSaved ? 'Browser storage could not save all metadata.' : ''} Source contents remain local and are not stored.`,
       )
     } finally {
       setIsIndexingSymbols(false)
