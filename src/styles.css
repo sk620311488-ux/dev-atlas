@@ -210,3 +210,31 @@ button{cursor:pointer}
  .repository-symbol-row{grid-template-columns:55px minmax(60px,.7fr) minmax(0,1.2fr);gap:6px;padding-left:10px;padding-right:10px}
  .repository-symbol-heading,.repository-symbol-detail{padding-left:10px;padding-right:10px}
 }
+
+
+.dependency-graph-panel{border-top:1px solid #edf0f2;padding:0 0 12px}
+.dependency-graph-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px 5px}
+.dependency-graph-heading>div{display:grid;gap:4px}
+.dependency-graph-heading strong{color:#3e4955;font:700 11px Manrope,sans-serif}
+.dependency-graph-heading span{color:#98a2ac;font:8px 'DM Mono',monospace;letter-spacing:.5px}
+.dependency-edge-list{max-height:300px;overflow:auto;border-top:1px solid #edf0f2;margin-top:8px}
+.dependency-edge-row{width:100%;display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr) auto;align-items:center;gap:8px;padding:9px 18px;border:0;border-bottom:1px solid #f1f3f5;background:#fff;text-align:left}
+.dependency-edge-row:hover,.dependency-edge-row.selected{background:#f4f8ed}
+.dependency-edge-file{min-width:0;overflow:hidden;color:#465462;font:9px 'DM Mono',monospace;text-overflow:ellipsis;white-space:nowrap}
+.dependency-edge-arrow{color:#789b45;text-align:center;font-size:14px}
+.dependency-edge-evidence{color:#98a2ac;font:8px 'DM Mono',monospace;white-space:nowrap}
+.dependency-edge-detail{display:grid;gap:6px;margin:10px 18px;padding:11px;border:1px solid #e7ebdf;border-radius:7px;background:#fafcf7}
+.dependency-edge-detail strong{color:#40513a;font:600 10px Manrope,sans-serif;overflow-wrap:anywhere}
+.dependency-edge-detail code{color:#687582;font:9px 'DM Mono',monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.dependency-edge-detail span{color:#98a2ac;font:8px 'DM Mono',monospace}
+.dependency-unresolved{margin:10px 18px;padding:9px 11px;border:1px solid #eceff2;border-radius:6px;color:#75818d;font-size:9px}
+.dependency-unresolved summary{cursor:pointer;font-weight:600}
+.dependency-unresolved p{margin:8px 0 0;overflow-wrap:anywhere;font-family:'DM Mono',monospace;font-size:8px}
+.dependency-unresolved p span{color:#a0a9b2}
+@media(max-width:680px){
+ .dependency-graph-heading{padding-left:10px;padding-right:10px}
+ .dependency-edge-row{grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr);gap:5px;padding-left:10px;padding-right:10px}
+ .dependency-edge-evidence{grid-column:1/-1;padding-left:2px}
+ .dependency-edge-detail{margin-left:10px;margin-right:10px}
+ .dependency-unresolved{margin-left:10px;margin-right:10px}
+}
