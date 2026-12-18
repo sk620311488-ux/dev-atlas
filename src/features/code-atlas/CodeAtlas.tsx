@@ -182,7 +182,7 @@ export function CodeAtlas() {
 
     try {
       const selectedByPath = new Map(selectedFiles.map((file) => [
-        (file.relativePath || file.webkitRelativePath || file.name).replace(/\\/g, '/').replace(/^\.\//, ''),
+        ((file as File & { relativePath?: string }).relativePath || file.webkitRelativePath || file.name).replace(/\\/g, '/').replace(/^\.\//, ''),
         file,
       ]))
       const sourceDescriptors = index.files
@@ -237,15 +237,15 @@ export function CodeAtlas() {
 
       const symbolResult = mergeIncrementalSymbolCache(previousCache, plan, scannedFiles)
       const dependencyCache = mergeDependencyImportCache(previousDependencyCache, dependencyPlan, scannedFiles as DependencyImportFile[])
-      const manifest = selectedFiles.find((file) => (file.webkitRelativePath || file.name).split('/').at(-1)?.toLowerCase() === 'pubspec.yaml')
+      const manifest = selectedFiles.find((file) => ((file as File & { relativePath?: string }).relativePath || file.webkitRelativePath || file.name).split('/').at(-1)?.toLowerCase() === 'pubspec.yaml')
       let packageName = ''
       if (manifest && manifest.size <= 1024 * 1024) {
         try { packageName = (await manifest.text()).match(/^name:\s*([A-Za-z0-9_]+)/m)?.[1] ?? '' } catch { /* optional manifest metadata */ }
       }
       const dependencyResult = buildDependencyGraphFromCache(dependencyCache, { packageName })
       const manifestContents = await Promise.all(selectedFiles
-        .filter((file) => ['pubspec.yaml', 'requirements.txt', 'pyproject.toml', 'pipfile', 'setup.py', 'setup.cfg'].includes((file.relativePath || file.webkitRelativePath || file.name).split('/').at(-1)?.toLowerCase() ?? ''))
-        .map(async (file) => ({ name: (file.relativePath || file.webkitRelativePath || file.name).split('/').at(-1), path: file.relativePath || file.webkitRelativePath || file.name, content: file.size <= 1024 * 1024 ? await file.text() : '' })))
+        .filter((file) => ['pubspec.yaml', 'requirements.txt', 'pyproject.toml', 'pipfile', 'setup.py', 'setup.cfg'].includes(((file as File & { relativePath?: string }).relativePath || file.webkitRelativePath || file.name).split('/').at(-1)?.toLowerCase() ?? ''))
+        .map(async (file) => ({ name: ((file as File & { relativePath?: string }).relativePath || file.webkitRelativePath || file.name).split('/').at(-1), path: (file as File & { relativePath?: string }).relativePath || file.webkitRelativePath || file.name, content: file.size <= 1024 * 1024 ? await file.text() : '' })))
       const externalResult = parseExternalDependencies(manifestContents)
       setExternalDependencies(externalResult.dependencies)
       setGraphView('modules')
