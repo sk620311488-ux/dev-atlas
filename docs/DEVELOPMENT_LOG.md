@@ -185,3 +185,14 @@ A factual record of meaningful project changes. Planned work is not recorded as 
 - Unresolved/external imports remain separate and are never drawn as verified edges. No source text is uploaded or persisted; no AI or graph library was added.
 - Python and Dart resolution remain first-pass heuristic; this change visualises the existing M15 evidence and does not claim compiler-level correctness.
 - Automated CI and manual browser/mobile verification are pending. The user will perform the first manual preview check after this implementation.
+
+
+## 2026-12-19 — M17 first implementation
+
+- Created `feat/m17-github-dependencies-hierarchical-graph` from the M16 Blueprint graph branch; `main` remains untouched.
+- Added a public GitHub importer using repository metadata, recursive Git trees, and raw file retrieval. The importer accepts repository URLs and optional branch names, applies file/source-size limits, and never requests or stores a GitHub token.
+- Reused the existing local scan pipeline for imported files so symbols and verified internal import evidence continue to be produced locally.
+- Added first-pass external dependency extraction from Dart and Python project manifests. Declared packages are presented separately from verified source-file imports; manifest parsing is intentionally lightweight and is not a package-manager lockfile resolver.
+- Replaced the flat repository file canvas with progressive module navigation: project module overview → selected module files → linked destination modules for cross-module dependencies.
+- Added unit tests for GitHub URL parsing, Dart/Python manifest extraction, and hierarchical module grouping.
+- Automated CI and manual browser/mobile verification are pending. Public GitHub API rate limits apply; private-repository OAuth and compiler-grade dependency resolution are not included.
