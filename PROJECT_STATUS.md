@@ -83,7 +83,7 @@ No AI service, cloud backend, graph library, or additional runtime dependency is
 | M12 repository index automated verification | Passed: 53 tests, TypeScript check, and production build on run #251 |
 | M13 symbol extraction automated verification | Passed: 61 tests, TypeScript check, and production build on run #277 |
 | M14 incremental scan automated verification | Passed: 67 tests, TypeScript check, and production build on run #293 |
-| M15 dependency graph automated verification | Pending latest GitHub Actions run |
+| M15 dependency graph automated verification | Pending final GitHub Actions run after symbol-to-edge linking and nested-relative-import coverage |
 | M11–M15 manual browser/mobile verification | Not yet performed; import, source scanning, persistence, incremental change detection, deletion, full rescan, dependency resolution/evidence, and responsive graph panel need browser testing |
 | Release | Not done |
 
