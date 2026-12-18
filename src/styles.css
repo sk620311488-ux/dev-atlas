@@ -246,3 +246,12 @@ button{cursor:pointer}
 .dependency-symbol-links button:hover{text-decoration:underline}
 .dependency-symbol-links>span{color:#98a2ac;font-size:8px}
 @media(max-width:680px){.dependency-symbol-links{margin-left:10px;margin-right:10px}}
+
+/* M16 foundation — actual repository files on the Blueprint canvas */
+.atlas-real-graph-status{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 14px;border-bottom:1px solid #e8ebef;background:#fbfcfd}
+.atlas-real-graph-status strong{color:#688746;font:700 8px 'DM Mono',monospace;letter-spacing:.8px}
+.atlas-real-graph-status span{color:#8c97a2;font:8px 'DM Mono',monospace}
+.atlas-node-real{width:235px;min-height:82px}
+.atlas-node-real small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.atlas-node-real .atlas-node-count{color:#7f8d9a}
+@media(max-width:680px){.atlas-real-graph-status{align-items:flex-start;flex-direction:column;gap:5px;padding:10px}}
