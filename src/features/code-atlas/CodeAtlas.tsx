@@ -16,6 +16,15 @@ import {
 } from '../../lib/symbolIndex.mjs'
 import type { SymbolIndex } from '../../lib/symbolIndex.mjs'
 import {
+  buildDependencyGraphFromCache,
+  clearDependencyImportCache,
+  extractDependencyImports,
+  loadDependencyImportCache,
+  mergeDependencyImportCache,
+  saveDependencyImportCache,
+} from '../../lib/dependencyGraph.mjs'
+import type { DependencyGraph, DependencyImportFile } from '../../lib/dependencyGraph.mjs'
+import {
   buildIncrementalScanPlan,
   clearIncrementalScanCache,
   loadIncrementalScanCache,
@@ -66,6 +75,8 @@ export function CodeAtlas() {
   const [isIndexingSymbols, setIsIndexingSymbols] = useState(false)
   const [importMessage, setImportMessage] = useState('')
   const [forceFullRescan, setForceFullRescan] = useState(false)
+  const [dependencies, setDependencies] = useState<DependencyGraph>(() => buildDependencyGraphFromCache(loadDependencyImportCache()))
+  const [selectedDependencyId, setSelectedDependencyId] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const selected = nodes.find((node) => node.id === selectedId) ?? nodes[0]
   const visibleNodes = useMemo(() => {
@@ -142,6 +153,7 @@ export function CodeAtlas() {
         })
         .filter((file): file is NonNullable<typeof file> => file !== null)
       const previousCache = loadIncrementalScanCache()
+      const previousDependencyCache = loadDependencyImportCache()
       const plan = buildIncrementalScanPlan(previousCache, sourceDescriptors, forceRescan)
       const scannedFiles: Array<{
         path: string
@@ -149,6 +161,7 @@ export function CodeAtlas() {
         size: number
         lastModified: number
         symbols: ReturnType<typeof buildSymbolIndex>['symbols']
+        imports: NonNullable<ReturnType<typeof extractDependencyImports>>['imports']
       }> = []
       let totalBytes = 0
       let skippedSourceFiles = 0
@@ -163,12 +176,10 @@ export function CodeAtlas() {
         try {
           const content = await file.text()
           totalBytes += file.size
-          const result = buildSymbolIndex([{
-            path: descriptor.path,
-            language: descriptor.language,
-            content,
-          }])
-          scannedFiles.push({ ...descriptor, symbols: result.symbols })
+          const sourceFile = { path: descriptor.path, language: descriptor.language, content }
+          const result = buildSymbolIndex([sourceFile])
+          const dependencyImports = extractDependencyImports(sourceFile)
+          scannedFiles.push({ ...descriptor, symbols: result.symbols, imports: dependencyImports?.imports ?? [] })
         } catch {
           skippedSourceFiles += 1
           // Keep the file metadata, but do not retain stale symbols for an unreadable changed file.
@@ -176,14 +187,24 @@ export function CodeAtlas() {
       }
 
       const symbolResult = mergeIncrementalSymbolCache(previousCache, plan, scannedFiles)
+      const dependencyCache = mergeDependencyImportCache(previousDependencyCache, plan, scannedFiles as DependencyImportFile[])
+      const manifest = selectedFiles.find((file) => (file.webkitRelativePath || file.name).split('/').at(-1)?.toLowerCase() === 'pubspec.yaml')
+      let packageName = ''
+      if (manifest && manifest.size <= 1024 * 1024) {
+        try { packageName = (await manifest.text()).match(/^name:\\s*([A-Za-z0-9_]+)/m)?.[1] ?? '' } catch { /* optional manifest metadata */ }
+      }
+      const dependencyResult = buildDependencyGraphFromCache(dependencyCache, { packageName })
       symbolResult.summary.skippedFiles = skippedSourceFiles
       setSymbols(symbolResult)
       setSelectedSymbolId(symbolResult.symbols[0]?.id ?? null)
       const cacheSaved = saveIncrementalScanCache(symbolResult)
+      const dependencyCacheSaved = saveDependencyImportCache(dependencyCache)
       const symbolsSaved = saveSymbolIndex(symbolResult)
+      setDependencies(dependencyResult)
+      setSelectedDependencyId(dependencyResult.edges[0]?.id ?? null)
       const scanLabel = forceRescan ? 'Full rescan' : 'Incremental scan'
       setImportMessage(
-        `${scanLabel}: ${plan.newFiles.length} new, ${plan.changedFiles.length} changed, ${plan.unchangedFiles.length} unchanged, and ${plan.deletedFiles.length} deleted source files. Analysed ${symbolResult.summary.scannedFiles} files (${(symbolResult.summary.scannedBytes / 1024).toFixed(1)} KB); ${symbolResult.summary.totalSymbols} symbols are now indexed. ${skippedSourceFiles ? `${skippedSourceFiles} files were skipped by the safety/read limits. ` : ''}${!indexSaved || !cacheSaved || !symbolsSaved ? 'Browser storage could not save all metadata.' : ''} Source contents remain local and are not stored.`,
+        `${scanLabel}: ${plan.newFiles.length} new, ${plan.changedFiles.length} changed, ${plan.unchangedFiles.length} unchanged, and ${plan.deletedFiles.length} deleted source files. Analysed ${symbolResult.summary.scannedFiles} files (${(symbolResult.summary.scannedBytes / 1024).toFixed(1)} KB); ${symbolResult.summary.totalSymbols} symbols and ${dependencyResult.summary.verifiedEdges} verified dependency edges are now indexed. ${skippedSourceFiles ? `${skippedSourceFiles} files were skipped by the safety/read limits. ` : ''}${!indexSaved || !cacheSaved || !dependencyCacheSaved || !symbolsSaved ? 'Browser storage could not save all metadata.' : ''} Source contents remain local and are not stored.`,
       )
     } finally {
       setIsIndexingSymbols(false)
@@ -194,11 +215,12 @@ export function CodeAtlas() {
     const removedIndex = clearRepositoryIndex()
     const removedSymbols = clearSymbolIndex()
     const removedScanCache = clearIncrementalScanCache()
+    const removedDependencyCache = clearDependencyImportCache()
     setRepository(null)
     setSymbols(null)
     setSelectedSymbolId(null)
     setImportMessage(
-      removedIndex && removedSymbols && removedScanCache
+      removedIndex && removedSymbols && removedScanCache && removedDependencyCache
         ? 'The saved repository and symbol indexes were removed. Your original files were not changed.'
         : 'The indexes were cleared from this view, but browser storage did not confirm every deletion.',
     )
@@ -210,7 +232,7 @@ export function CodeAtlas() {
         <div>
           <div className="code-atlas-kicker">CODE ATLAS / CANVAS PREVIEW</div>
           <h2>Explore how software fits together.</h2>
-          <p>Import a Flutter/Dart or Python project to build a local file and declaration index. Dependency analysis comes later.</p>
+          <p>Import a Flutter/Dart or Python project to build a local file, symbol, and evidence-backed dependency index.</p>
         </div>
         <span className="demo-indicator"><i /> CANVAS DEMO</span>
       </div>
@@ -271,7 +293,32 @@ export function CodeAtlas() {
                   <span>{selectedSymbol.language.toUpperCase()} · {selectedSymbol.path}:{selectedSymbol.line}</span>
                 </div>
               )}
-              <p className="repository-privacy-note">Declaration extraction is line-based and heuristic, not a complete compiler parser. Source text is not persisted or uploaded.</p>
+              <section className="dependency-graph-panel" aria-labelledby="dependency-graph-title">
+                <div className="dependency-graph-heading">
+                  <div><strong id="dependency-graph-title">Verified dependency graph</strong><span>{dependencies.summary.verifiedEdges} VERIFIED CONNECTIONS</span></div>
+                  <span>{dependencies.summary.unresolvedImports} unresolved</span>
+                </div>
+                <p className="repository-empty">Connections are created only when an explicit import/export/part directive resolves to another selected source file. Unresolved or external imports are not drawn as verified edges.</p>
+                {dependencies.edges.length ? (
+                  <div className="dependency-edge-list">
+                    {dependencies.edges.filter((edge) => !query.trim() || [edge.from, edge.to, edge.statement].join(' ').toLowerCase().includes(query.trim().toLowerCase())).slice(0, 150).map((edge) => (
+                      <button type="button" key={edge.id} className={`dependency-edge-row${selectedDependencyId === edge.id ? ' selected' : ''}`} onClick={() => setSelectedDependencyId(edge.id)}>
+                        <span className="dependency-edge-file">{edge.from}</span>
+                        <span className="dependency-edge-arrow" aria-label="imports">→</span>
+                        <span className="dependency-edge-file">{edge.to}</span>
+                        <span className="dependency-edge-evidence">:{edge.line} · {edge.kind}</span>
+                      </button>
+                    ))}
+                    {dependencies.edges.length > 150 && <p className="repository-empty">Showing up to 150 verified edges. Refine the search to narrow the graph.</p>}
+                  </div>
+                ) : <p className="repository-empty">No verified internal dependencies found yet. Import the complete project folder for the best results.</p>}
+                {dependencies.edges.find((edge) => edge.id === selectedDependencyId) && (() => {
+                  const edge = dependencies.edges.find((item) => item.id === selectedDependencyId)!
+                  return <div className="dependency-edge-detail"><strong>{edge.from} → {edge.to}</strong><code>{edge.statement}</code><span>Verified from {edge.evidence.path}:{edge.evidence.line} · {edge.language.toUpperCase()}</span></div>
+                })()}
+                {dependencies.unresolved.length > 0 && <details className="dependency-unresolved"><summary>{dependencies.unresolved.length} unresolved imports (not drawn as verified)</summary>{dependencies.unresolved.slice(0, 80).map((item, index) => <p key={`${item.from}:${item.line}:${index}`}>{item.from}:{item.line} → {item.specifier} <span>{item.reason}</span></p>)}</details>}
+              </section>
+              <p className="repository-privacy-note">Declaration extraction is line-based and heuristic, not a complete compiler parser. Dependency edges are based on explicit directives and selected-file path resolution; source text is not persisted or uploaded.</p>
             </div>
             {repository.summary.truncated && <p className="repository-import-message">The file index reached its 5,000-file safety limit. Import a smaller project or a focused folder.</p>}
             <div className="repository-file-list" aria-label="Indexed repository files">
@@ -353,7 +400,7 @@ export function CodeAtlas() {
           {selected.children && <div className="atlas-related"><span>CONTAINS / CONNECTS TO</span><div>{selected.children.map((id) => <button key={id} type="button" onClick={() => setSelectedId(id)}>{nodes.find((node) => node.id === id)?.title} ↗</button>)}</div></div>}
         </>}
       </aside>
-      <p className="atlas-footnote">Imported file and symbol indexes are real local analysis results. The node canvas above remains labelled sample data until verified dependency relationships are implemented.</p>
+      <p className="atlas-footnote">Imported file and symbol indexes are real local analysis results. The node canvas above remains labelled sample data. The verified dependency list below the symbol index is derived from actual selected source files.</p>
     </section>
   )
 }
