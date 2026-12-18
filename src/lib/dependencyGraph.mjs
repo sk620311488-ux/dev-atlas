@@ -1,23 +1,21 @@
+export const DEPENDENCY_CACHE_KEY = 'dev-atlas.dependency-imports.v1'
 const IDENTIFIER = /^[A-Za-z_]\w*$/
 
 function normalise(path) {
   const parts = []
   for (const part of String(path ?? '').replace(/\\/g, '/').split('/')) {
     if (!part || part === '.') continue
-    if (part === '..') {
-      if (!parts.length) return null
-      parts.pop()
-    } else parts.push(part)
+    if (part === '..') { if (!parts.length) return null; parts.pop() }
+    else parts.push(part)
   }
   return parts.join('/')
 }
 
-function parsePython(source, path) {
+function parsePython(source) {
   const imports = []
   const lines = String(source).split(/\r?\n/)
   for (let index = 0; index < lines.length; index += 1) {
-    const line = lines[index]
-    const trimmed = line.trim()
+    const trimmed = lines[index].trim()
     if (!trimmed || trimmed.startsWith('#')) continue
     let match = trimmed.match(/^import\s+(.+)$/)
     if (match) {
@@ -29,16 +27,9 @@ function parsePython(source, path) {
     }
     match = trimmed.match(/^from\s+([.A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\s+import\s+(.+)$/)
     if (match) {
-      const names = match[2].replace(/^\(|\)$/g, '').split(',')
       const base = match[1]
-      const relative = base.startsWith('.')
-      const module = base.replace(/^\.+/, '')
-      if (module) imports.push({ specifier: base, line: index + 1, statement: trimmed, kind: 'from-import', importedNames: names.map((name) => name.trim().split(/\s+as\s+/)[0]).filter((name) => IDENTIFIER.test(name)), relative })
-      else {
-        for (const name of names.map((item) => item.trim().split(/\s+as\s+/)[0]).filter((item) => IDENTIFIER.test(item))) {
-          imports.push({ specifier: base + name, line: index + 1, statement: trimmed, kind: 'from-import', relative: true })
-        }
-      }
+      const names = match[2].replace(/^\(|\)$/g, '').split(',').map((name) => name.trim().split(/\s+as\s+/)[0]).filter((name) => IDENTIFIER.test(name))
+      imports.push({ specifier: base, line: index + 1, statement: trimmed, kind: 'from-import', importedNames: names, relative: base.startsWith('.') })
     }
   }
   return imports
@@ -56,24 +47,44 @@ function parseDart(source) {
   return imports
 }
 
-function pythonCandidates(specifier, fromPath, relative) {
+export function extractDependencyImports(file) {
+  if (!file || typeof file.path !== 'string' || typeof file.content !== 'string' || !['dart', 'python'].includes(file.language)) return null
+  return {
+    path: normalise(file.path),
+    language: file.language,
+    imports: file.language === 'python' ? parsePython(file.content) : parseDart(file.content),
+  }
+}
+
+function pythonCandidates(item, fromPath) {
   const fromDir = fromPath.split('/').slice(0, -1).join('/')
-  let module = specifier
-  if (relative) {
+  const specifier = item.specifier
+  if (item.relative) {
     const dotCount = (specifier.match(/^\.+/)?.[0] ?? '').length
-    module = specifier.replace(/^\.+/, '')
+    const module = specifier.replace(/^\.+/, '')
     const packageBase = fromPath.endsWith('/__init__.py') ? fromDir : fromDir.split('/').slice(0, Math.max(0, dotCount - 1)).join('/')
     const prefix = packageBase ? packageBase + '/' : ''
-    return [prefix + module.replace(/\./g, '/') + '.py', prefix + module.replace(/\./g, '/') + '/__init__.py']
+    const candidates = [prefix + module.replace(/\./g, '/') + '.py', prefix + module.replace(/\./g, '/') + '/__init__.py']
+    for (const name of item.importedNames ?? []) {
+      if (IDENTIFIER.test(name)) {
+        candidates.push(prefix + module.replace(/\./g, '/') + '/' + name + '.py')
+        candidates.push(prefix + module.replace(/\./g, '/') + '/' + name + '/__init__.py')
+      }
+    }
+    return candidates
   }
-  const base = module.replace(/\./g, '/')
-  return [base + '.py', base + '/__init__.py']
+  const base = specifier.replace(/\./g, '/')
+  const candidates = [base + '.py', base + '/__init__.py']
+  for (const name of item.importedNames ?? []) {
+    if (IDENTIFIER.test(name)) candidates.push(base + '/' + name + '.py', base + '/' + name + '/__init__.py')
+  }
+  return candidates
 }
 
 function resolveDart(specifier, fromPath, packageName) {
   if (specifier.startsWith('dart:')) return null
   if (specifier.startsWith('package:')) {
-    const rest = specifier.slice('package:'.length)
+    const rest = specifier.slice(8)
     const slash = rest.indexOf('/')
     if (slash < 1) return null
     const name = rest.slice(0, slash)
@@ -83,97 +94,82 @@ function resolveDart(specifier, fromPath, packageName) {
   return normalise(fromPath.split('/').slice(0, -1).concat(specifier).join('/'))
 }
 
-function isSupportedPath(path, language) {
-  return language === 'python' ? path.endsWith('.py') : path.endsWith('.dart')
+function validDescriptor(file) {
+  return file && typeof file.path === 'string' && ['dart', 'python'].includes(file.language) &&
+    Number.isFinite(file.size) && file.size >= 0 && Number.isFinite(file.lastModified) && file.lastModified >= 0 &&
+    Array.isArray(file.imports) && file.imports.every((item) => item && typeof item.specifier === 'string' && Number.isInteger(item.line) && item.line > 0 && typeof item.statement === 'string')
 }
 
-/**
- * Extracts only explicit import/export/part directives and resolves them to files
- * present in the same selected repository. No inferred call or symbol edges are made.
- */
-export function buildDependencyGraph(sourceFiles, options = {}) {
-  const files = Array.from(sourceFiles ?? []).filter((file) =>
-    file && typeof file.path === 'string' && typeof file.content === 'string' &&
-    ['dart', 'python'].includes(file.language)
-  )
-  const fileMap = new Map(files.map((file) => [normalise(file.path), file]))
-  const packageName = options.packageName ?? ''
+export function mergeDependencyImportCache(previousCache, plan, scannedFiles) {
+  const previous = new Map((previousCache?.files ?? []).map((file) => [file.path, file]))
+  const scanned = new Map(Array.from(scannedFiles ?? []).map((file) => [file.path, file]))
+  const files = []
+  for (const descriptor of plan.unchangedFiles) {
+    const cached = previous.get(descriptor.path)
+    if (cached) files.push(cached)
+  }
+  for (const descriptor of [...plan.newFiles, ...plan.changedFiles]) {
+    const current = scanned.get(descriptor.path)
+    if (current) files.push({ ...descriptor, imports: current.imports })
+  }
+  files.sort((a, b) => a.path.localeCompare(b.path))
+  return { schemaVersion: 1, files }
+}
+
+export function buildDependencyGraphFromCache(cache, options = {}) {
+  const filePaths = new Set((cache?.files ?? []).map((file) => file.path))
   const edges = []
   const unresolved = []
   const seen = new Set()
-
-  for (const file of files) {
-    const imports = file.language === 'python'
-      ? parsePython(file.content, file.path)
-      : parseDart(file.content)
-    for (const item of imports) {
-      let candidates = []
-      if (file.language === 'python') {
-        candidates = pythonCandidates(item.specifier, file.path, item.relative)
-        if (item.kind === 'from-import' && item.importedNames?.length) {
-          const base = candidates.slice()
-          for (const name of item.importedNames) {
-            if (IDENTIFIER.test(name)) {
-              for (const candidate of base) {
-                const packageDir = candidate.endsWith('/__init__.py') ? candidate.slice(0, -'/__init__.py'.length) : null
-                if (packageDir) candidates.push(packageDir + '/' + name + '.py', packageDir + '/' + name + '/__init__.py')
-              }
-            }
-          }
-        }
-      } else {
-        const target = resolveDart(item.specifier, file.path, packageName)
-        if (target) candidates = [target]
-      }
-
-      const targetPath = candidates.map(normalise).find((candidate) =>
-        candidate && candidate !== normalise(file.path) && fileMap.has(candidate) &&
-        isSupportedPath(candidate, file.language)
-      )
-      if (!targetPath) {
-        unresolved.push({
-          from: normalise(file.path),
-          specifier: item.specifier,
-          line: item.line,
-          statement: item.statement.slice(0, 200),
-          kind: item.kind,
-          reason: file.language === 'dart' && /^(?:dart:|package:)/.test(item.specifier)
-            ? 'external-or-unmatched-package'
-            : 'not-found-in-selected-files',
-        })
+  for (const file of cache?.files ?? []) {
+    for (const item of file.imports ?? []) {
+      const candidates = file.language === 'python'
+        ? pythonCandidates(item, file.path)
+        : [resolveDart(item.specifier, file.path, options.packageName)].filter(Boolean)
+      const target = candidates.map(normalise).find((path) => path && path !== file.path && filePaths.has(path) && (file.language === 'python' ? path.endsWith('.py') : path.endsWith('.dart')))
+      if (!target) {
+        unresolved.push({ from: file.path, specifier: item.specifier, line: item.line, statement: item.statement.slice(0, 200), kind: item.kind, reason: file.language === 'dart' && /^(?:dart:|package:)/.test(item.specifier) ? 'external-or-unmatched-package' : 'not-found-in-selected-files' })
         continue
       }
-
-      const id = [normalise(file.path), targetPath, item.line, item.kind].join('->')
+      const id = [file.path, target, item.line, item.kind].join('->')
       if (seen.has(id)) continue
       seen.add(id)
-      edges.push({
-        id,
-        from: normalise(file.path),
-        to: targetPath,
-        language: file.language,
-        line: item.line,
-        statement: item.statement.slice(0, 200),
-        specifier: item.specifier,
-        kind: item.kind,
-        evidence: { path: normalise(file.path), line: item.line },
-        status: 'verified',
-      })
+      edges.push({ id, from: file.path, to: target, language: file.language, line: item.line, statement: item.statement.slice(0, 200), specifier: item.specifier, kind: item.kind, evidence: { path: file.path, line: item.line }, status: 'verified' })
     }
   }
-
   edges.sort((a, b) => a.from.localeCompare(b.from) || a.line - b.line || a.to.localeCompare(b.to))
   unresolved.sort((a, b) => a.from.localeCompare(b.from) || a.line - b.line)
-  return {
-    schemaVersion: 1,
-    edges,
-    unresolved,
-    summary: {
-      filesAnalysed: files.length,
-      verifiedEdges: edges.length,
-      unresolvedImports: unresolved.length,
-      pythonEdges: edges.filter((edge) => edge.language === 'python').length,
-      dartEdges: edges.filter((edge) => edge.language === 'dart').length,
-    },
-  }
+  return { schemaVersion: 1, edges, unresolved, summary: { filesAnalysed: filePaths.size, verifiedEdges: edges.length, unresolvedImports: unresolved.length, pythonEdges: edges.filter((edge) => edge.language === 'python').length, dartEdges: edges.filter((edge) => edge.language === 'dart').length } }
+}
+
+export function buildDependencyGraph(sourceFiles, options = {}) {
+  const descriptors = Array.from(sourceFiles ?? []).map((file) => {
+    const parsed = extractDependencyImports(file)
+    return parsed ? { ...parsed, size: file.size ?? 0, lastModified: file.lastModified ?? 0 } : null
+  }).filter(Boolean)
+  return buildDependencyGraphFromCache({ files: descriptors }, options)
+}
+
+export function saveDependencyImportCache(cache, storage = defaultStorage()) {
+  if (!cache || cache.schemaVersion !== 1 || !Array.isArray(cache.files) || !cache.files.every(validDescriptor) || !storage) return false
+  try { storage.setItem(DEPENDENCY_CACHE_KEY, JSON.stringify(cache)); return true } catch { return false }
+}
+
+export function loadDependencyImportCache(storage = defaultStorage()) {
+  if (!storage) return null
+  try {
+    const raw = storage.getItem(DEPENDENCY_CACHE_KEY)
+    if (!raw) return null
+    const value = JSON.parse(raw)
+    return value?.schemaVersion === 1 && Array.isArray(value.files) && value.files.every(validDescriptor) ? value : null
+  } catch { return null }
+}
+
+export function clearDependencyImportCache(storage = defaultStorage()) {
+  if (!storage) return false
+  try { storage.removeItem(DEPENDENCY_CACHE_KEY); return true } catch { return false }
+}
+
+function defaultStorage() {
+  try { return globalThis.localStorage ?? null } catch { return null }
 }
