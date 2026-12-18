@@ -74,7 +74,7 @@ GitHub Actions runs automated tests, TypeScript checking, and the production bui
 ## Current limitations
 
 - Manual browser, responsive-layout, keyboard, and screen-reader verification is still required.
-- Atlas Graph is derived and read-only. Code Atlas has local Dart/Python file and declaration indexes plus a separate evidence-backed file-dependency explorer. The Blueprint canvas itself still shows sample architecture nodes; the dependency panel is not yet a full interactive canvas.
+- Atlas Graph is derived and read-only. Code Atlas supports local folder/file indexing, first-pass Dart/Python symbol extraction, explicit verified import edges, public GitHub repository import, manifest-based external dependency inventory, and a hierarchical module-first graph. GitHub import is public-repository only in this first pass; private-repository OAuth is not included.
 - Backup restore uses browser localStorage; rollback is best-effort if the browser rejects a storage write.
 - Local data is not cloud-synced and is not shared between devices.
 - Desktop packaging, SQLite persistence, cloud sync, accounts, collaboration, full canvas integration of dependency nodes, advanced package resolution, change-impact analysis, and AI features are not implemented. Symbol extraction is a first-pass line-based heuristic and may miss multiline or complex declarations.
