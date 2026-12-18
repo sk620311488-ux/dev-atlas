@@ -89,6 +89,10 @@ No AI service, cloud backend, graph library, or additional runtime dependency is
 
 M10 workflow run [#219](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50065230777) completed successfully on commit `3060d0fc3971d1bc336447754a0cefbda8c57653`. M12 workflow run [#251](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50091024861) completed successfully on commit `d83d65afb2360746b4738e36b913d2986357c69f`: all 53 tests passed, followed by successful TypeScript checking and production build. M13 workflow run [#277](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50092700555) completed successfully on commit `cd2110f681794cff7c9eb40becb14b7a415f483a`: all 61 tests passed, followed by successful TypeScript checking and production build.  M14 workflow run [#293](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50094102420) completed successfully on commit `b2195eeac9d2ac518108633191af4b6c20887a84`: all 67 tests passed, followed by successful TypeScript checking and production build. M15 workflow run [#329](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50299934332) completed successfully on commit `f4ee08a10d8587833a7cdd7a7aab2d1c8a6b6461`: all 76 tests passed, followed by successful TypeScript checking and production build. Do not infer a manual browser check from CI.
 
+
+- M16 Blueprint canvas integration (first implementation): imported source files now replace sample canvas nodes; verified internal dependency edges are drawn between real file nodes, with file selection, incoming/outgoing connection inspection, search, zoom, and explicit display caps. The canvas remains sample-only until a repository is imported. Unresolved imports are not drawn. Package/module resolution remains first-pass heuristic.
+- M16 automated verification: pending for this branch. Manual browser/mobile verification is pending and is the next user check.
+
 ## Known limitations
 
 - Project, note, and milestone data are stored locally in the current browser, not synced between devices.
