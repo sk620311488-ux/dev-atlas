@@ -1,13 +1,26 @@
+function normaliseRepositoryPaths(files) {
+  const paths = Array.from(files ?? []).filter((item) => item.kind === 'source').map((item) => String(item.path).replace(/\\/g, '/').split('/').filter(Boolean))
+  if (!paths.length) return new Map()
+  const first = paths[0][0]
+  const hasCommonWrapper = first && !new Set(['lib','src','app','packages','tests']).has(first.toLowerCase()) && paths.every((parts) => parts.length > 1 && parts[0] === first)
+  return new Map(Array.from(files ?? []).map((file) => {
+    const parts = String(file.path).replace(/\\/g, '/').split('/').filter(Boolean)
+    return [file.path, hasCommonWrapper && parts[0] === first ? parts.slice(1).join('/') : parts.join('/')]
+  }))
+}
 function modulePath(path) {
   const parts = String(path).replace(/\\/g, '/').split('/').filter(Boolean)
   if (parts.length <= 1) return 'root'
   const roots = new Set(['lib','src','app','packages'])
-  return roots.has(parts[0].toLowerCase()) && parts.length > 2 ? parts.slice(0, 2).join('/') : parts[0]
+  if (roots.has(parts[0].toLowerCase())) return parts.length > 2 ? parts.slice(0, 2).join('/') : parts[0]
+  return parts[0]
 }
 export function buildHierarchicalGraph(files, edges) {
+  const sourceFiles = Array.from(files ?? []).filter((item) => item.kind === 'source')
+  const normalised = normaliseRepositoryPaths(sourceFiles)
   const modules = new Map()
-  for (const file of Array.from(files ?? []).filter((item) => item.kind === 'source')) {
-    const id = modulePath(file.path)
+  for (const file of sourceFiles) {
+    const id = modulePath(normalised.get(file.path) ?? file.path)
     if (!modules.has(id)) modules.set(id, { id, name: id === 'root' ? 'Root files' : id.split('/').at(-1), path: id, files: [] })
     modules.get(id).files.push(file)
   }
