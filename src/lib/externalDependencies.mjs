@@ -59,3 +59,29 @@ export function parseExternalDependencies(manifests) {
   dependencies.sort((a, b) => a.ecosystem.localeCompare(b.ecosystem) || a.name.localeCompare(b.name))
   return { dependencies, summary: { total: dependencies.length, dart: dependencies.filter((item) => item.ecosystem === 'dart').length, python: dependencies.filter((item) => item.ecosystem === 'python').length } }
 }
+
+
+export const EXTERNAL_DEPENDENCIES_KEY = 'dev-atlas.external-dependencies.v1'
+function defaultStorage() { try { return globalThis.localStorage ?? null } catch { return null } }
+function validDependency(item) {
+  return item && typeof item.id === 'string' && typeof item.name === 'string' &&
+    typeof item.version === 'string' && ['dart', 'python'].includes(item.ecosystem) &&
+    typeof item.source === 'string' && item.status === 'declared'
+}
+export function saveExternalDependencies(dependencies, storage = defaultStorage()) {
+  if (!Array.isArray(dependencies) || !dependencies.every(validDependency) || !storage) return false
+  try { storage.setItem(EXTERNAL_DEPENDENCIES_KEY, JSON.stringify({ schemaVersion: 1, dependencies })); return true } catch { return false }
+}
+export function loadExternalDependencies(storage = defaultStorage()) {
+  if (!storage) return []
+  try {
+    const raw = storage.getItem(EXTERNAL_DEPENDENCIES_KEY)
+    if (!raw) return []
+    const value = JSON.parse(raw)
+    return value?.schemaVersion === 1 && Array.isArray(value.dependencies) && value.dependencies.every(validDependency) ? value.dependencies : []
+  } catch { return [] }
+}
+export function clearExternalDependencies(storage = defaultStorage()) {
+  if (!storage) return false
+  try { storage.removeItem(EXTERNAL_DEPENDENCIES_KEY); return true } catch { return false }
+}
