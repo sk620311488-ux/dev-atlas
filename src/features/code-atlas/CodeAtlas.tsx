@@ -25,7 +25,7 @@ import {
 } from '../../lib/dependencyGraph.mjs'
 import type { DependencyGraph, DependencyImportFile } from '../../lib/dependencyGraph.mjs'
 import { importPublicGitHubRepository } from '../../lib/githubRepository.mjs'
-import { parseExternalDependencies } from '../../lib/externalDependencies.mjs'
+import { parseExternalDependencies, loadExternalDependencies, saveExternalDependencies, clearExternalDependencies } from '../../lib/externalDependencies.mjs'
 import type { ExternalDependency } from '../../lib/externalDependencies.mjs'
 import { buildHierarchicalGraph } from '../../lib/hierarchicalGraph.mjs'
 import {
@@ -74,7 +74,7 @@ export function CodeAtlas() {
   const [githubUrl, setGithubUrl] = useState('')
   const [githubBranch, setGithubBranch] = useState('')
   const [isImportingGitHub, setIsImportingGitHub] = useState(false)
-  const [externalDependencies, setExternalDependencies] = useState<ExternalDependency[]>([])
+  const [externalDependencies, setExternalDependencies] = useState<ExternalDependency[]>(() => loadExternalDependencies())
   const [forceFullRescan, setForceFullRescan] = useState(false)
   const [dependencies, setDependencies] = useState<DependencyGraph>(() => buildDependencyGraphFromCache(loadDependencyImportCache()))
   const [selectedDependencyId, setSelectedDependencyId] = useState<string | null>(null)
@@ -213,6 +213,7 @@ export function CodeAtlas() {
         .map(async (file) => ({ name: ((file as File & { relativePath?: string }).relativePath || file.webkitRelativePath || file.name).split('/').at(-1), path: (file as File & { relativePath?: string }).relativePath || file.webkitRelativePath || file.name, content: file.size <= 1024 * 1024 ? await file.text() : '' })))
       const externalResult = parseExternalDependencies(manifestContents)
       setExternalDependencies(externalResult.dependencies)
+      saveExternalDependencies(externalResult.dependencies)
       setGraphView('modules')
       setActiveModuleId(null)
       setSelectedGraphPath(null)
