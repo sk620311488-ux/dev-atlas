@@ -255,11 +255,13 @@ export function CodeAtlas() {
     const removedSymbols = clearSymbolIndex()
     const removedScanCache = clearIncrementalScanCache()
     const removedDependencyCache = clearDependencyImportCache()
+    const removedExternalDependencies = clearExternalDependencies()
+    setExternalDependencies([])
     setRepository(null)
     setSymbols(null)
     setSelectedSymbolId(null)
     setImportMessage(
-      removedIndex && removedSymbols && removedScanCache && removedDependencyCache
+      removedIndex && removedSymbols && removedScanCache && removedDependencyCache && removedExternalDependencies
         ? 'The saved repository and symbol indexes were removed. Your original files were not changed.'
         : 'The indexes were cleared from this view, but browser storage did not confirm every deletion.',
     )
