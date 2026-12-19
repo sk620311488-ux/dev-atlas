@@ -105,3 +105,23 @@ test('does not resolve package imports as internal when the repository package n
   assert.equal(graph.unresolved.length, 1)
   assert.equal(graph.unresolved[0].reason, 'external-or-unmatched-package')
 })
+
+
+test('retains the Dart package name so verified package imports survive reload', () => {
+  let value = null
+  const storage = { getItem: () => value, setItem: (_key, next) => { value = next }, removeItem: () => { value = null } }
+  const source = [
+    { path: 'lib/main.dart', language: 'dart', content: "import 'package:sample_app/models/user.dart';" },
+    { path: 'lib/models/user.dart', language: 'dart', content: '' },
+  ]
+  const imports = source.map((file) => {
+    const parsed = extractDependencyImports(file)
+    return { ...parsed, size: file.content.length, lastModified: 1 }
+  })
+  const cache = { schemaVersion: 1, packageName: 'sample_app', files: imports }
+  assert.equal(saveDependencyImportCache(cache, storage), true)
+  const restored = loadDependencyImportCache(storage)
+  const graph = buildDependencyGraphFromCache(restored)
+  assert.equal(graph.edges.length, 1)
+  assert.equal(graph.edges[0].to, 'lib/models/user.dart')
+})
