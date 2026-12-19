@@ -108,7 +108,7 @@ function validDescriptor(file) {
     Array.isArray(file.imports) && file.imports.every((item) => item && typeof item.specifier === 'string' && Number.isInteger(item.line) && item.line > 0 && typeof item.statement === 'string')
 }
 
-export function mergeDependencyImportCache(previousCache, plan, scannedFiles) {
+export function mergeDependencyImportCache(previousCache, plan, scannedFiles, options = {}) {
   const previous = new Map((previousCache?.files ?? []).map((file) => [file.path, file]))
   const scanned = new Map(Array.from(scannedFiles ?? []).map((file) => [file.path, file]))
   const files = []
@@ -121,10 +121,11 @@ export function mergeDependencyImportCache(previousCache, plan, scannedFiles) {
     if (current) files.push({ ...descriptor, imports: current.imports })
   }
   files.sort((a, b) => a.path.localeCompare(b.path))
-  return { schemaVersion: 1, files }
+  return { schemaVersion: 1, packageName: options.packageName ?? previousCache?.packageName ?? '', files }
 }
 
 export function buildDependencyGraphFromCache(cache, options = {}) {
+  const packageName = options.packageName ?? cache?.packageName ?? '';
   const filePaths = new Set((cache?.files ?? []).map((file) => file.path))
   const edges = []
   const unresolved = []
@@ -133,7 +134,7 @@ export function buildDependencyGraphFromCache(cache, options = {}) {
     for (const item of file.imports ?? []) {
       const candidates = file.language === 'python'
         ? pythonCandidates(item, file.path)
-        : [resolveDart(item.specifier, file.path, options.packageName)].filter(Boolean)
+        : [resolveDart(item.specifier, file.path, packageName)].filter(Boolean)
       const target = candidates.map(normalise).find((path) => path && path !== file.path && filePaths.has(path) && (file.language === 'python' ? path.endsWith('.py') : path.endsWith('.dart')))
       if (!target) {
         unresolved.push({ from: file.path, specifier: item.specifier, line: item.line, statement: item.statement.slice(0, 200), kind: item.kind, reason: file.language === 'dart' && /^(?:dart:|package:)/.test(item.specifier) ? 'external-or-unmatched-package' : 'not-found-in-selected-files' })
@@ -169,7 +170,7 @@ export function loadDependencyImportCache(storage = defaultStorage()) {
     const raw = storage.getItem(DEPENDENCY_CACHE_KEY)
     if (!raw) return null
     const value = JSON.parse(raw)
-    return value?.schemaVersion === 1 && Array.isArray(value.files) && value.files.every(validDescriptor) ? value : null
+    return value?.schemaVersion === 1 && Array.isArray(value.files) && value.files.every(validDescriptor) && (value.packageName === undefined || typeof value.packageName === 'string') ? value : null
   } catch { return null }
 }
 
