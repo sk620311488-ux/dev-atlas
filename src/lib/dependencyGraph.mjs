@@ -96,7 +96,7 @@ function resolveDart(specifier, fromPath, packageName) {
     const slash = rest.indexOf('/')
     if (slash < 1) return null
     const name = rest.slice(0, slash)
-    if (packageName && name !== packageName) return null
+    if (!packageName || name !== packageName) return null
     return normalise('lib/' + rest.slice(slash + 1))
   }
   return normalise(fromPath.split('/').slice(0, -1).concat(specifier).join('/'))
