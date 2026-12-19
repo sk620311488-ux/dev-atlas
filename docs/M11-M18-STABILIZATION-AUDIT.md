@@ -26,6 +26,11 @@ This pass corrects and verifies the existing M11–M18 implementation before any
 - Disabled the fixed-coordinate SVG wire overlay on narrow screens because those coordinates cannot align reliably with the reflowed mobile cards. The verified module-connection list remains available below the cards.
 - Desktop layout and all analysis/indexing behaviour remain unchanged in this first fix.
 
+## Additional correctness fixes applied
+
+7. **Dart package identity was lost after reload.** The dependency cache previously persisted import records but not the selected Dart package name. On reload, valid `package:<name>/...` imports could become unresolved because the graph was rebuilt without the package identity. The cache now stores the package name and graph reconstruction uses it as the default; a regression test covers save/load/rebuild.
+8. **Declared external dependencies disappeared after reload.** The UI previously held manifest-derived dependency records only in component state. They are now persisted as bounded, validated local metadata and restored on page reload. Repository reset clears this metadata too. A regression test covers save/load/clear.
+
 ## Verification still required
 
 - Run the complete automated test suite, TypeScript check and production build on this branch.
