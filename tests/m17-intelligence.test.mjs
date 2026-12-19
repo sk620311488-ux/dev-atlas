@@ -56,3 +56,19 @@ test('strips a shared GitHub repository wrapper before deriving modules', () => 
   assert.equal(graph.edges.length, 1)
   assert.equal(graph.edges[0].count, 2)
 })
+
+
+test('persists declared external dependency metadata and clears it with repository data', async () => {
+  const { saveExternalDependencies, loadExternalDependencies, clearExternalDependencies, EXTERNAL_DEPENDENCIES_KEY } = await import('../src/lib/externalDependencies.mjs')
+  let value = null
+  const storage = {
+    getItem(key) { assert.equal(key, EXTERNAL_DEPENDENCIES_KEY); return value },
+    setItem(key, next) { assert.equal(key, EXTERNAL_DEPENDENCIES_KEY); value = next },
+    removeItem(key) { assert.equal(key, EXTERNAL_DEPENDENCIES_KEY); value = null },
+  }
+  const parsed = parseExternalDependencies([{ name: 'requirements.txt', content: 'requests>=2.0' }])
+  assert.equal(saveExternalDependencies(parsed.dependencies, storage), true)
+  assert.deepEqual(loadExternalDependencies(storage), parsed.dependencies)
+  assert.equal(clearExternalDependencies(storage), true)
+  assert.deepEqual(loadExternalDependencies(storage), [])
+})
