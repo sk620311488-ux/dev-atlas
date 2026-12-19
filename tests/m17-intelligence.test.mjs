@@ -38,3 +38,21 @@ test('builds module-level links and preserves same-module file dependencies for 
   assert.equal(graph.edges[0].to, 'lib/services')
   assert.equal(graph.modules.find((item) => item.id === 'lib/screens').files.length, 2)
 })
+
+
+test('strips a shared GitHub repository wrapper before deriving modules', () => {
+  const files = [
+    { path: 'Sudarshan-mobile-main/lib/features/auth/login.dart', name: 'login.dart', kind: 'source' },
+    { path: 'Sudarshan-mobile-main/lib/features/home/home.dart', name: 'home.dart', kind: 'source' },
+    { path: 'Sudarshan-mobile-main/lib/core/client.dart', name: 'client.dart', kind: 'source' },
+  ]
+  const graph = buildHierarchicalGraph(files, [
+    { from: files[0].path, to: files[2].path, line: 4 },
+    { from: files[1].path, to: files[2].path, line: 8 },
+  ])
+  assert.equal(graph.modules.length, 2)
+  assert.ok(graph.modules.some((item) => item.id === 'lib/features'))
+  assert.ok(graph.modules.some((item) => item.id === 'lib/core'))
+  assert.equal(graph.edges.length, 1)
+  assert.equal(graph.edges[0].count, 2)
+})

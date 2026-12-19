@@ -196,3 +196,8 @@ A factual record of meaningful project changes. Planned work is not recorded as 
 - Replaced the flat repository file canvas with progressive module navigation: project module overview → selected module files → linked destination modules for cross-module dependencies.
 - Added unit tests for GitHub URL parsing, Dart/Python manifest extraction, and hierarchical module grouping.
 - Automated CI and manual browser/mobile verification are pending. Public GitHub API rate limits apply; private-repository OAuth and compiler-grade dependency resolution are not included.
+
+
+## M18 — Fix repository module grouping and visual connections
+
+The mobile preview exposed a hierarchy bug: GitHub imports prefixed every file path with the repository directory, causing the module grouper to classify the entire project as one module. M18 detects and strips a shared wrapper directory before grouping. The module overview now renders directional SVG wires between module cards using verified internal import edges, displays aggregated counts, and lets a connection open its destination module. The map is horizontally scrollable on narrow screens. Added regression coverage; CI and manual verification remain pending.

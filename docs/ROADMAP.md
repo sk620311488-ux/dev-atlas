@@ -164,3 +164,11 @@ Do not start later modules simply to increase feature count. Complete browser ve
 - [ ] Pass CI (unit tests, TypeScript check, production build)
 - [ ] Manually test public repository import, branch selection, rate-limit/error states, dependency inventories, and module navigation on desktop/mobile
 - [ ] Improve manifest parsing and add lockfile-backed resolved versions; private repository OAuth remains a later security-reviewed feature
+
+
+## M18 — Architecture canvas correction
+- [x] Strip a shared repository wrapper folder before deriving source modules
+- [x] Render verified module-to-module directional wires on a scrollable canvas
+- [x] Make verified connection summaries navigate to destination modules
+- [x] Add regression tests for GitHub root-prefixed paths and aggregated module edges
+- [ ] Run CI and verify the imported Sudarshan repository on mobile and desktop

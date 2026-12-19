@@ -414,7 +414,20 @@ export function CodeAtlas() {
               {graphView === 'files' && activeModule && <><span>›</span><strong>{activeModule.path}</strong></>}
             </div>
             {graphView === 'modules' ? (
-              <div className="atlas-module-grid">
+              <div className="atlas-module-map">
+                <svg className="atlas-module-wires" viewBox="0 0 900 560" role="img" aria-label="Verified connections between repository modules">
+                  <defs><marker id="atlas-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" /></marker></defs>
+                  {hierarchy.edges.map((edge) => {
+                    const visible = hierarchy.modules.filter((module) => !query.trim() || module.path.toLowerCase().includes(query.toLowerCase()) || module.files.some((file) => file.path.toLowerCase().includes(query.toLowerCase())))
+                    const fromIndex = visible.findIndex((module) => module.id === edge.from)
+                    const toIndex = visible.findIndex((module) => module.id === edge.to)
+                    if (fromIndex < 0 || toIndex < 0) return null
+                    const point = (index: number) => ({ x: 150 + (index % 3) * 300, y: 90 + Math.floor(index / 3) * 230 })
+                    const from = point(fromIndex), to = point(toIndex)
+                    return <g key={edge.id} className="atlas-module-wire"><line x1={from.x} y1={from.y} x2={to.x} y2={to.y} markerEnd="url(#atlas-arrow)" /><text x={(from.x + to.x) / 2} y={(from.y + to.y) / 2 - 10}>{edge.count}</text></g>
+                  })}
+                </svg>
+                <div className="atlas-module-grid">
                 {hierarchy.modules.filter((module) => !query.trim() || module.path.toLowerCase().includes(query.toLowerCase()) || module.files.some((file) => file.path.toLowerCase().includes(query.toLowerCase()))).map((module) => {
                   const outgoing = hierarchy.edges.filter((edge) => edge.from === module.id)
                   const incoming = hierarchy.edges.filter((edge) => edge.to === module.id)
@@ -425,7 +438,8 @@ export function CodeAtlas() {
                   </button>
                 })}
                 {hierarchy.modules.length === 0 && <p className="repository-empty">No source modules found in this repository.</p>}
-                {hierarchy.edges.length > 0 && <div className="atlas-module-connections"><h3>Module connections</h3>{hierarchy.edges.map((edge) => <div key={edge.id}><strong>{edge.from}</strong><span>→</span><strong>{edge.to}</strong><small>{edge.count} verified imports</small></div>)}</div>}
+                {hierarchy.edges.length > 0 && <div className="atlas-module-connections"><h3>Verified module connections</h3>{hierarchy.edges.map((edge) => <button type="button" key={edge.id} onClick={() => { const target = hierarchy.modules.find((module) => module.id === edge.to); if (target) { setActiveModuleId(target.id); setGraphView('files'); setSelectedGraphPath(target.files[0]?.path ?? null) } }}><strong>{edge.from}</strong><span>→</span><strong>{edge.to}</strong><small>{edge.count} verified imports · open destination</small></button>)}</div>}
+                </div>
               </div>
             ) : activeModule ? (
               <div className="atlas-module-detail">
