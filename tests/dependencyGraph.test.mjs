@@ -94,3 +94,14 @@ test('persists dependency metadata safely', () => {
   assert.equal(clearDependencyImportCache(storage), true)
   assert.equal(loadDependencyImportCache(storage), null)
 })
+
+
+test('does not resolve package imports as internal when the repository package name is unknown', () => {
+  const graph = buildDependencyGraph([
+    { path: 'lib/main.dart', language: 'dart', content: "import 'package:another_package/models/user.dart';" },
+    { path: 'lib/models/user.dart', language: 'dart', content: '' },
+  ])
+  assert.equal(graph.edges.length, 0)
+  assert.equal(graph.unresolved.length, 1)
+  assert.equal(graph.unresolved[0].reason, 'external-or-unmatched-package')
+})
