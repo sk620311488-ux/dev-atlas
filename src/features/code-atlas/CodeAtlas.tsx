@@ -206,6 +206,7 @@ export function CodeAtlas() {
       if (manifest && manifest.size <= 1024 * 1024) {
         try { packageName = (await manifest.text()).match(/^name:\s*([A-Za-z0-9_]+)/m)?.[1] ?? '' } catch { /* optional manifest metadata */ }
       }
+      dependencyCache.packageName = packageName
       const dependencyResult = buildDependencyGraphFromCache(dependencyCache, { packageName })
       const manifestContents = await Promise.all(selectedFiles
         .filter((file) => ['pubspec.yaml', 'requirements.txt', 'pyproject.toml', 'pipfile', 'setup.py', 'setup.cfg'].includes(((file as File & { relativePath?: string }).relativePath || file.webkitRelativePath || file.name).split('/').at(-1)?.toLowerCase() ?? ''))
