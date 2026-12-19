@@ -298,3 +298,14 @@ button{cursor:pointer}
 .atlas-module-connections>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 0;border-top:1px solid #edf0f2;color:#7892a9;font:8px 'DM Mono',monospace}
 .atlas-module-connections>div strong{color:#465462}
 .atlas-module-connections>div small{margin-left:auto;color:#8d98a2}
+
+/* M18: connected, scrollable architecture map */
+.atlas-module-map { position: relative; min-height: 560px; overflow: auto; border: 1px solid var(--border, #d9e0e8); border-radius: 14px; background-color: var(--surface, #fff); background-image: radial-gradient(#aab6c5 0.8px, transparent 0.8px); background-size: 18px 18px; }
+.atlas-module-map .atlas-module-grid { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, minmax(210px, 1fr)); gap: 86px 48px; min-width: 900px; padding: 38px 24px; }
+.atlas-module-wires { position: absolute; inset: 0; width: 100%; min-width: 900px; height: 100%; min-height: 560px; z-index: 0; overflow: visible; pointer-events: none; }
+.atlas-module-wire line { stroke: #8da4bd; stroke-width: 2.5; opacity: .85; }
+.atlas-module-wire marker path { fill: #8da4bd; }
+.atlas-module-wire text { fill: #52677e; font-size: 13px; font-weight: 700; paint-order: stroke; stroke: white; stroke-width: 4px; stroke-linejoin: round; }
+.atlas-module-connections button { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; padding: 10px; border: 1px solid var(--border, #d9e0e8); border-radius: 9px; background: var(--surface, #fff); color: inherit; text-align: left; cursor: pointer; }
+.atlas-module-connections button small { flex-basis: 100%; }
+@media (max-width: 680px) { .atlas-module-map { min-height: 500px; } .atlas-module-map .atlas-module-grid { grid-template-columns: repeat(3, 220px); gap: 70px 28px; min-width: 900px; } }
