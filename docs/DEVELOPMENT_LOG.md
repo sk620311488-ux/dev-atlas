@@ -200,4 +200,14 @@ A factual record of meaningful project changes. Planned work is not recorded as 
 
 ## M18 — Fix repository module grouping and visual connections
 
+## 2026-12-19 — M19 responsive graph UI
+
+- Created `feat/m19-responsive-graph-ui` from the M11–M18 stabilization branch; `main` remains untouched.
+- Replaced the fixed-coordinate module SVG overlay and clipped wide card layout with a responsive architecture overview: module nodes plus a distinct relationship map. Each relationship displays source, direction, verified import count, destination, and a navigation action. This avoids drawing inaccurate wires between cards whose positions are controlled by CSS layout.
+- Reworked module drill-down into a file-node view and a selected-file dependency inspector. The inspector lists verified incoming/outgoing file edges with exact evidence line numbers and can navigate to a connected module/file.
+- Added desktop multi-column and two-panel layouts, plus mobile single-column and stacked layouts with no forced 900px minimum width. The inspector becomes non-sticky on small screens.
+- M19 changes presentation only. It does not modify the parser, dependency resolver, source limits, or persisted analysis data.
+- Automated CI and manual browser verification are pending.
+
+
 The mobile preview exposed a hierarchy bug: GitHub imports prefixed every file path with the repository directory, causing the module grouper to classify the entire project as one module. M18 detects and strips a shared wrapper directory before grouping. The module overview now renders directional SVG wires between module cards using verified internal import edges, displays aggregated counts, and lets a connection open its destination module. The map is horizontally scrollable on narrow screens. Added regression coverage; CI and manual verification remain pending.
