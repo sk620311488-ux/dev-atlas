@@ -309,3 +309,38 @@ button{cursor:pointer}
 .atlas-module-connections button { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; padding: 10px; border: 1px solid var(--border, #d9e0e8); border-radius: 9px; background: var(--surface, #fff); color: inherit; text-align: left; cursor: pointer; }
 .atlas-module-connections button small { flex-basis: 100%; }
 @media (max-width: 680px) { .atlas-module-map { min-height: 500px; } .atlas-module-map .atlas-module-grid { grid-template-columns: repeat(3, 220px); gap: 70px 28px; min-width: 900px; } }
+
+
+/* M11-M18 stabilization: keep the existing hierarchy usable on narrow screens. */
+@media (max-width: 680px) {
+  .atlas-module-map {
+    min-height: 0;
+    max-height: min(68vh, 680px);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .atlas-module-map .atlas-module-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    min-width: 0;
+    padding: 14px;
+  }
+
+  .atlas-module-wires {
+    display: none;
+  }
+
+  .atlas-module-card {
+    width: 100%;
+  }
+
+  .atlas-module-connections {
+    min-width: 0;
+  }
+
+  .atlas-module-connections button {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
