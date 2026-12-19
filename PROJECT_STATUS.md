@@ -132,6 +132,15 @@ M10 workflow run [#219](https://github.com/sk620311488-ux/dev-atlas/actions/runs
 
 ## M18 — Architecture canvas correction
 
+## M19 — Responsive graph UI (implementation)
+
+- Reworked the module overview into a responsive architecture map with distinct module nodes and a separate verified relationship map. Each connection shows direction, import count, and a direct action to inspect the destination module.
+- Reworked module drill-down into a file-node workspace with a selected-file dependency inspector. Incoming and outgoing verified edges show the other file, evidence line, and cross-module navigation where applicable.
+- Desktop uses a multi-column node layout and a two-panel file/inspector workspace. Narrow screens switch to a single-column layout, stacked dependency rows, and a non-sticky inspector to avoid clipped cards and sideways overflow.
+- No dependency-analysis rules, import formats, data schemas, or source scanning behaviour were changed in M19; the UI presents the existing verified evidence only.
+- Implementation branch: `feat/m19-responsive-graph-ui`; `main` remains untouched. CI and manual desktop/mobile verification are pending.
+
+
 - Corrected module grouping for GitHub imports that include a shared repository-root directory, so paths such as `Sudarshan-mobile-main/lib/features/...` are grouped by their real code areas rather than as one repository-wide module.
 - Added a scrollable module architecture canvas with directional SVG wires and verified import counts between module nodes. Selecting a connection opens its destination module.
 - Existing file drill-down and per-file dependency evidence remain in place. Wires are derived only from verified internal imports; unresolved/external packages are not drawn as verified.
