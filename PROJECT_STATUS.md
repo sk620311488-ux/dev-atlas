@@ -128,3 +128,12 @@ M10 workflow run [#219](https://github.com/sk620311488-ux/dev-atlas/actions/runs
 - Added unit coverage for URL parsing, manifest dependency extraction, and module graph grouping.
 - Implementation is on `feat/m17-github-dependencies-hierarchical-graph`; `main` remains untouched.
 - Automated CI and manual browser verification are pending. Public GitHub API rate limits apply; private repository OAuth, compiler-grade package resolution, and full lockfile/version resolution are not included.
+
+
+## M18 — Architecture canvas correction
+
+- Corrected module grouping for GitHub imports that include a shared repository-root directory, so paths such as `Sudarshan-mobile-main/lib/features/...` are grouped by their real code areas rather than as one repository-wide module.
+- Added a scrollable module architecture canvas with directional SVG wires and verified import counts between module nodes. Selecting a connection opens its destination module.
+- Existing file drill-down and per-file dependency evidence remain in place. Wires are derived only from verified internal imports; unresolved/external packages are not drawn as verified.
+- Added regression coverage for repository-root-prefixed paths and cross-module aggregation.
+- Automated verification pending; manual mobile/browser verification still required.
