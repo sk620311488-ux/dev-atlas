@@ -167,6 +167,16 @@ Do not start later modules simply to increase feature count. Complete browser ve
 
 
 ## M18 — Architecture canvas correction
+
+## M19 — Responsive graph UI
+- [x] Replace the cramped module overview with responsive module nodes and a readable verified relationship map
+- [x] Show directional module dependencies and verified import counts with destination navigation
+- [x] Replace the plain file-card drill-down with a file-node workspace and selected-file dependency inspector
+- [x] Make cross-module file dependencies navigable from the inspector
+- [x] Adapt desktop and mobile layouts independently; prevent forced-width canvas overflow on phones
+- [ ] Pass unit tests, TypeScript check, and production build on the M19 branch
+- [ ] Manually verify graph layout, navigation, touch scrolling, and readable node details on desktop and phone
+
 - [x] Strip a shared repository wrapper folder before deriving source modules
 - [x] Render verified module-to-module directional wires on a scrollable canvas
 - [x] Make verified connection summaries navigate to destination modules
