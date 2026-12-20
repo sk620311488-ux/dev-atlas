@@ -525,8 +525,7 @@ export function CodeAtlas() {
                   </>}
                 </aside>
               </div>
-            ) : <p className="repository-empty">Choose a module to inspect its contents.</p>}
-
+            ) : <p className="repository-empty">Choose a module to inspect its contents.</p>
             )}
             <div className="atlas-legend"><span><i style={{ background: '#c9f36b' }} />Module</span><span><i style={{ background: '#9bc5f5' }} />Source file</span><span className="atlas-legend-line"><i />Verified cross-module import</span></div>
           </>
