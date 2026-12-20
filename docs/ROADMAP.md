@@ -1,91 +1,215 @@
 # Development Roadmap
 
-The roadmap is milestone-based, not deadline-based. A milestone is complete only when its acceptance criteria are met.
+The roadmap records implementation status, not promises or deadlines. A feature is not fully verified until automated checks and relevant manual checks are complete.
 
 ## M00 — Repository foundation
-
-- [x] Product definition
-- [x] MVP boundaries
+- [x] Product definition and scope
 - [x] Architecture decisions
-- [x] Project status tracker
 - [x] Contribution guide
+- [x] Project status and handover notes
 
-## M01 — Web application shell
+## M01 — Web application shell and Project Hub
+- [x] React + TypeScript + Vite application
+- [x] Responsive dashboard and navigation
+- [x] Project cards, create/edit/delete/search, and local persistence
+- [ ] Manual browser, responsive, and keyboard verification
 
-- [ ] Create React + TypeScript + Vite application.
-- [ ] Add Tailwind CSS.
-- [ ] Establish a small app layout and navigation.
-- [ ] Add formatting, linting, and type-check scripts.
-- [ ] Add a basic test setup.
-- [ ] Document setup commands.
-- [ ] Verify clean install and production build.
-
-**Exit condition:** the app can be installed, started, tested, and built using documented commands.
-
-## M02 — Project Hub
-
-- [ ] Project list view and empty state.
-- [ ] Create project form.
-- [ ] Edit project details.
-- [ ] Archive/delete with confirmation.
-- [ ] Project detail view.
-- [ ] Initial persistence.
-- [ ] Unit tests for project operations.
-
-**Exit condition:** users can manage projects and data persists across restarts.
+## M02 — Project backup and restore
+- [x] Versioned JSON export and validated project restore
+- [x] File size limit, replacement confirmation, and empty-workspace restore
+- [x] Combined workspace backup for projects, Knowledge Library notes, and Timeline milestones (M08)
+- [x] Preserve import compatibility with legacy version 1 project-only backups
+- [x] Validate collection records and duplicate IDs
+- [x] Add rollback handling for failed localStorage writes
 
 ## M03 — Atlas Graph
-
-- [ ] Graph canvas.
-- [ ] Add and edit nodes.
-- [ ] Connect nodes.
-- [ ] Label relationships.
-- [ ] Save graph layout and data.
-- [ ] Reopen saved graph.
-- [ ] Validate graph data.
-- [ ] Test graph persistence and key operations.
-
-**Exit condition:** a user can create, save, close, and reopen a small architecture map.
+- [x] Derive project and technology nodes
+- [x] Draw project-to-technology connections with SVG
+- [x] Select a project and highlight its links
+- [ ] Manual interaction and responsive verification
+- [ ] Evaluate whether custom architecture nodes/edges are needed
 
 ## M04 — Knowledge Library
+- [x] Create, edit, delete, search, and link notes to projects
+- [x] Preserve notes when a linked project is deleted
+- [x] Local storage warning and startup protection
+- [x] Automated storage tests
+- [ ] Manual browser verification
+- [x] Include notes in combined backup
 
-- [ ] Create and edit notes.
-- [ ] Link notes to projects.
-- [ ] Link notes to graph nodes.
-- [ ] Search notes.
-- [ ] Markdown support after basic notes work.
+## M05 — Technology Tracker
+- [x] Derive and categorise technology inventory
+- [x] Case-insensitive grouping and search
+- [x] Automated inventory tests
+- [ ] Manual browser verification
 
-## M05 — Technology Tracker and Timeline
+## M06 — Reliability and verification
+- [x] Protect Project Hub and Knowledge Library from unsafe startup writes
+- [x] Add regression tests for unavailable and malformed storage
+- [x] Previous branch CI passed 28 tests, TypeScript check, and Vite production build
+- [ ] Browser workflow testing
+- [ ] Responsive and keyboard/accessibility review
 
-- [ ] Add technologies to a project.
-- [ ] Categorise technologies.
-- [ ] Add project milestones.
-- [ ] Display chronological timeline.
+## M07 — Timeline
+- [x] Define milestone model and storage format
+- [x] Add milestone creation and editing
+- [x] Add milestone deletion and search
+- [x] Show milestones chronologically with date status
+- [x] Preserve milestones as unlinked when a project is deleted
+- [x] Add automated storage tests
+- [ ] Manual browser verification
 
-## M06 — Desktop application
+## M08 — Combined Workspace Backup
+- [x] Export projects, notes, and milestones in version 2 JSON
+- [x] Validate all collections before restore
+- [x] Preserve version 1 project-only import compatibility
+- [x] Preserve notes and milestones when importing a legacy version 1 file
+- [x] Add rollback handling and automated restore tests
+- [ ] Manual browser export/import and failure-path verification
 
-- [ ] Evaluate Tauri integration with the working web app.
-- [ ] Add desktop packaging.
-- [ ] Choose and implement SQLite persistence.
-- [ ] Test local data storage and backup/export.
-- [ ] Document desktop build process.
+## M09 — Workspace Reliability & Recovery
+- [x] Add read-only storage health checks for projects, notes, and milestones
+- [x] Distinguish empty, healthy, partially invalid, malformed, and unavailable storage
+- [x] Show record counts and safe recovery guidance without changing stored data
+- [ ] Manual browser verification of each storage state and recovery guidance
 
-## M07 — Quality and first release
+## M10 — Mobile navigation accessibility
+- [x] Add a visible mobile menu control
+- [x] Reveal all workspace destinations on small screens, including Atlas Graph and Storage Health
+- [x] Expose expanded/collapsed state to assistive technology
+- [x] Close the menu after selecting a destination
+- [x] GitHub Actions run #219 passed the automated test, TypeScript check, and production build steps
+- [ ] Manual mobile browser verification
+- [ ] Keyboard and screen-reader verification
 
-- [ ] End-to-end test for the main user journey.
-- [ ] Accessibility and keyboard review.
-- [ ] Performance review on modest hardware.
-- [ ] User-facing documentation.
-- [ ] Export/backup path.
-- [ ] Release checklist and versioning.
+## M11 — Code Atlas Blueprint Canvas foundation
+- [x] Add a separate Code Atlas destination without changing the existing Atlas Graph
+- [x] Add a Blueprint-inspired canvas with module, file, service, and test node styles
+- [x] Add relationship wires, node selection, an inspector, search, zoom, and reset controls
+- [x] Label initial architecture content clearly as sample/demo data
+- [x] Add repository import and a safe metadata-only file index (M12 first slice)
+- [ ] Verify canvas behaviour at desktop and mobile widths
+- [x] Previous canvas commits passed GitHub Actions tests, TypeScript check, and production build
 
-## Later ideas — not commitments
+## M12 — Repository Import & File Index (in progress)
+- [x] Import a project folder where browser folder selection is supported, with multi-file selection as a fallback
+- [x] Index Dart (`.dart`) and Python (`.py`) source files plus common project manifests
+- [x] Ignore common generated/dependency folders and reject unsafe relative paths
+- [x] Persist metadata-only repository indexes locally and allow re-import/removal
+- [x] Cap an index at 5,000 files and display a clear truncation notice
+- [x] Pass GitHub Actions run #251: 53 tests, TypeScript check, and production build
+- [ ] Verify folder and multi-file selection, persistence, filtering, and removal in a browser
+- [ ] Replace demo canvas nodes with imported file/folder nodes after the file index is verified
+- [x] Add first-pass local Dart/Python declaration extraction in M13
 
-- Git repository links/import.
-- Project templates.
-- API documentation workspace.
-- Environment overview (never store secrets in plain text).
-- Optional sync.
-- Collaboration.
+## M13 — Symbol Intelligence (first implementation in progress)
+- [x] Read explicitly selected Dart/Python source files locally in the browser
+- [x] Extract first-pass classes, functions, methods, and selected Dart declarations with source line locations
+- [x] Persist symbol metadata only; do not persist or upload source contents
+- [x] Add per-file (1 MiB), per-scan (20 MiB), and symbol-count safety limits
+- [x] Add symbol search, selection, source location, and signature preview
+- [x] Add automated tests for Dart/Python declarations, nested Python functions, storage, and size limits
+- [x] Pass GitHub Actions run #277: 61 tests, TypeScript check, and production build
+- [ ] Manually verify import, symbol results, persistence, and responsive layout
+- [ ] Improve multiline and complex declaration recognition; a complete parser is not included in this first pass
 
-Do not start later ideas until the first release criteria are satisfied.
+## M14 — Incremental Repository Scanning (first implementation)
+- [x] Compare selected source-file path, language, size, and last-modified metadata with the previous local scan
+- [x] Classify files as new, changed, unchanged, or deleted
+- [x] Reuse cached symbol metadata for unchanged files and analyse only new/changed files
+- [x] Replace symbols for changed files and remove symbols for deleted files
+- [x] Add an explicit full-rescan action
+- [x] Keep source text transient and preserve the 1 MiB/file, 20 MiB/scan, and 10,000-symbol limits
+- [x] Add automated tests for classification, cache reuse, deletion, full rescan, and storage failures
+- [x] Pass GitHub Actions run #293: 67 tests, TypeScript check, and production build
+- [ ] Verify repeated folder import, changed-file detection, deletion, and full rescan in a browser
+- [ ] Consider content hashing or stronger file identity if metadata-only change detection proves insufficient
+
+## M15 — Verified Dependency Graph (first implementation)
+- [x] Extract explicit Python import/from-import and Dart import/export/part directives
+- [x] Resolve only to matching source files in the explicitly selected repository
+- [x] Store per-file import metadata locally and reuse it for unchanged files
+- [x] Rebuild edges when files change and remove edges when files are deleted
+- [x] Show directional file-to-file connections with source line and original directive evidence
+- [x] Link the selected symbol's file to its verified incoming/outgoing dependency edges
+- [x] Separate unresolved/external imports from verified edges; never draw them as verified
+- [x] Add automated tests for Dart/Python resolution, relative imports, cache reuse, deletion, and evidence
+- [x] Pass GitHub Actions run #329: 76 tests, TypeScript check, and production build
+- [ ] Verify dependency results against real Flutter and Python repositories in a browser
+- [ ] Expand resolver coverage for complex Python package layouts and Dart package configurations
+
+## Later evaluation — not commitments
+- Desktop packaging with Tauri.
+- SQLite persistence for desktop.
+- Optional sync or collaboration.
+
+Do not start later modules simply to increase feature count. Complete browser verification and improve data portability before expanding scope.
+
+
+## M16 — Blueprint canvas integration
+
+- First implementation displays imported repository source files as canvas nodes and explicit, resolved dependency directives as directional wires.
+- Selecting a file reveals verified incoming/outgoing file relationships and evidence line numbers.
+- Unresolved/external imports remain outside the verified graph. The canvas shows up to 120 source files and 250 edges per view; search narrows the visible graph.
+- Current Python and Dart resolution remains first-pass heuristic, not compiler-grade. Manual browser/mobile validation is required before considering this complete.
+
+
+## M17 — Git import, external dependency intelligence and hierarchical graph (first implementation)
+- [x] Import public GitHub repositories by URL and optional branch without requesting a token
+- [x] Reuse the existing local file/symbol/dependency analysis pipeline for imported GitHub source files
+- [x] Extract declared Dart/Python packages from supported manifests and show them separately from verified internal imports
+- [x] Group repository source files into modules and show module overview before file-level detail
+- [x] Show cross-module dependency links at module level and navigate into the connected module
+- [x] Add tests for GitHub URL parsing, manifest extraction, and hierarchical grouping
+- [ ] Pass CI (unit tests, TypeScript check, production build)
+- [ ] Manually test public repository import, branch selection, rate-limit/error states, dependency inventories, and module navigation on desktop/mobile
+- [ ] Improve manifest parsing and add lockfile-backed resolved versions; private repository OAuth remains a later security-reviewed feature
+
+
+## M18 — Architecture canvas correction
+
+## M19 — Responsive graph UI
+- [x] Replace the cramped module overview with responsive module nodes and a readable verified relationship map
+- [x] Show directional module dependencies and verified import counts with destination navigation
+- [x] Replace the plain file-card drill-down with a file-node workspace and selected-file dependency inspector
+- [x] Make cross-module file dependencies navigable from the inspector
+- [x] Adapt desktop and mobile layouts independently; prevent forced-width canvas overflow on phones
+- [ ] Pass unit tests, TypeScript check, and production build on the M19 branch
+- [ ] Manually verify graph layout, navigation, touch scrolling, and readable node details on desktop and phone
+
+- [x] Strip a shared repository wrapper folder before deriving source modules
+- [x] Render verified module-to-module directional wires on a scrollable canvas
+- [x] Make verified connection summaries navigate to destination modules
+- [x] Add regression tests for GitHub root-prefixed paths and aggregated module edges
+- [ ] Run CI and verify the imported Sudarshan repository on mobile and desktop
+
+
+## M20 — Blueprint visual graph canvas
+
+- [x] Replace the module card grid with positioned module nodes and directional SVG dependency wires.
+- [x] Replace the file card list with positioned file nodes and verified file-to-file wires within the selected module.
+- [x] Preserve evidence-backed dependency inspection and module/file navigation.
+- [ ] Verify desktop graph readability, large-repository behaviour, zoom/pan interactions, and responsive fallback in a real browser.
+- [ ] Run automated CI and review the resulting preview before considering this phase complete.
+
+
+## M21 — Progressive dependency explorer
+
+- [x] Show repository modules first, without rendering every file node at once.
+- [x] Drill into nested folders/modules before listing files.
+- [x] Show incoming and outgoing verified dependencies separately for a selected file.
+- [x] Navigate to connected modules while retaining the original selected file context.
+- [x] Filter the connected module view to files linked to the original selection.
+- [x] Show direct and transitive potential impact using reverse verified-dependency traversal.
+- [ ] Verify navigation, nested folders, cycles, large repositories and impact results in browser tests.
+
+
+## M22 — Full Repository Graph
+
+- [x] Keep M21 Progressive Explorer as the default focused navigation experience.
+- [x] Add a separate full repository file-level graph showing all indexed source files and verified imports.
+- [x] Group full-graph nodes into module lanes and provide directional SVG connections.
+- [x] Highlight selected-file incoming/outgoing connections and provide an all-connections / selected-file-focus filter.
+- [x] Make the full graph independently scrollable horizontally and vertically.
+- [x] Fix connected-module navigation to use the destination module's canonical path.
+- [ ] Verify dense graph readability and selection behaviour on desktop browsers.
