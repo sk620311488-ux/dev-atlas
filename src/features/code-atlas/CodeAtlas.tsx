@@ -117,7 +117,8 @@ export function CodeAtlas() {
     return items
   }, []).sort()
   const visibleModules = hierarchy.modules.filter((module) => !query.trim() || module.path.toLowerCase().includes(query.toLowerCase()) || module.files.some((file) => file.path.toLowerCase().includes(query.toLowerCase())))
-  const visibleDirectoryFiles = directoryFiles.filter((file) => !query.trim() || file.path.toLowerCase().includes(query.toLowerCase()))
+  const connectedPathSet = connectedModuleId && activeModuleId === connectedModuleId ? new Set(connectedFiles.filter((item) => item.moduleId === connectedModuleId).map((item) => item.path)) : null
+  const visibleDirectoryFiles = directoryFiles.filter((file) => (!connectedPathSet || connectedPathSet.has(file.path)) && (!query.trim() || file.path.toLowerCase().includes(query.toLowerCase())))
   const connectedFiles = selectedGraphPath ? selectedGraphLinks.map((edge) => {
     const outgoing = edge.from === selectedGraphPath
     const path = outgoing ? edge.to : edge.from
@@ -450,7 +451,7 @@ export function CodeAtlas() {
             </div>
             <div className="atlas-graph-breadcrumb">
               <button type="button" onClick={() => { setGraphView('modules'); setActiveModuleId(null); setSelectedGraphPath(null) }}>All modules</button>
-              {graphView === 'files' && activeModule && <><span>›</span><strong>{activeModule.path}</strong></>}
+              {graphView === 'files' && activeModule && <><span>›</span><strong>{activeDirectoryPath ?? activeModule.path}</strong>{connectedModuleId && <><span>›</span><strong>Files connected to original selection</strong></>}</>}
             </div>
             {graphView === 'modules' ? (
               <div className="atlas-visual-graph atlas-progressive">
