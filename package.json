@@ -10,7 +10,7 @@
     "typecheck": "tsc -b",
     "test": "node --test",
     "desktop:electron": "electron .",
-    "desktop:build": "npm run build && electron-builder --win nsis --x64",
+    "desktop:build": "npm run build && electron-builder --win nsis --x64 --publish never",
     "desktop:start": "electron ."
   },
   "dependencies": {
