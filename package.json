@@ -9,9 +9,9 @@
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "test": "node --test",
-    "desktop:dev": "vite --host 127.0.0.1",
     "desktop:electron": "electron .",
-    "desktop:build": "npm run build && electron-builder --win nsis --x64"
+    "desktop:build": "npm run build && electron-builder --win nsis --x64",
+    "desktop:start": "electron ."
   },
   "dependencies": {
     "react": "^19.3.1",
