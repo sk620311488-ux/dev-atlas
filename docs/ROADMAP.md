@@ -202,3 +202,14 @@ Do not start later modules simply to increase feature count. Complete browser ve
 - [x] Filter the connected module view to files linked to the original selection.
 - [x] Show direct and transitive potential impact using reverse verified-dependency traversal.
 - [ ] Verify navigation, nested folders, cycles, large repositories and impact results in browser tests.
+
+
+## M22 — Full Repository Graph
+
+- [x] Keep M21 Progressive Explorer as the default focused navigation experience.
+- [x] Add a separate full repository file-level graph showing all indexed source files and verified imports.
+- [x] Group full-graph nodes into module lanes and provide directional SVG connections.
+- [x] Highlight selected-file incoming/outgoing connections and provide an all-connections / selected-file-focus filter.
+- [x] Make the full graph independently scrollable horizontally and vertically.
+- [x] Fix connected-module navigation to use the destination module's canonical path.
+- [ ] Verify dense graph readability and selection behaviour on desktop browsers.
