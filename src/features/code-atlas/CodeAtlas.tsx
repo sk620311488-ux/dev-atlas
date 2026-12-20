@@ -542,9 +542,10 @@ export function CodeAtlas() {
       {repository ? (
         <aside className="atlas-inspector">
           <div className="atlas-inspector-top">
-            <div><span>INSPECTOR / {graphView === 'modules' ? 'MODULE OVERVIEW' : 'SOURCE FILE'}</span><h3>{graphView === 'modules' ? 'Project modules' : selectedGraphNode?.name ?? 'Select a file'}</h3></div>
+            <div><span>INSPECTOR / {graphMode === 'full' ? 'FULL REPOSITORY FILE' : graphView === 'modules' ? 'MODULE OVERVIEW' : 'SOURCE FILE'}</span><h3>{graphMode === 'full' ? selectedGraphNode?.name ?? 'Select a file' : graphView === 'modules' ? 'Project modules' : selectedGraphNode?.name ?? 'Select a file'}</h3></div>
             <button type="button" onClick={() => setExpanded((value) => !value)} aria-expanded={expanded}>{expanded ? 'Hide details' : 'Show details'}</button>
           </div>
+          {expanded && graphMode === 'full' && <>{selectedGraphNode ? <><p>{selectedGraphNode.path}</p><div className="atlas-related"><span>VERIFIED CONNECTIONS</span>{selectedGraphLinks.length ? selectedGraphLinks.map((edge) => <div key={edge.id}><button type="button" onClick={() => setSelectedGraphPath(edge.from === selectedGraphPath ? edge.to : edge.from)}>{edge.from === selectedGraphPath ? 'OUTGOING → ' + edge.to : 'INCOMING ← ' + edge.from} · line {edge.line}</button></div>) : <div><span>No verified internal dependencies for this file.</span></div>}</div></> : <p>Select any file node in the full repository graph to inspect its verified connections.</p>}</>}
           {expanded && graphView === 'modules' && <p>{hierarchy.modules.length} modules are grouped from repository paths. Open a module to see its files and cross-module links.</p>}
           {expanded && graphView === 'files' && activeModule && <>
             <p>{activeModule.path}</p>
