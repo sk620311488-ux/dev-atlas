@@ -155,3 +155,14 @@ M10 workflow run [#219](https://github.com/sk620311488-ux/dev-atlas/actions/runs
 - Kept node selection and the existing dependency inspector/evidence navigation. Connection evidence remains available below the module graph; no inferred edges are drawn.
 - The graph canvas uses a wide, three-column node layout designed for desktop exploration; narrow screens can scroll the canvas horizontally.
 - Branch: `feat/m20-blueprint-visual-graph`. Automated CI and manual desktop verification are pending.
+
+
+## M21 — Progressive dependency explorer
+
+- Replaced the all-at-once file graph with progressive navigation: repository modules → nested folders/modules → files.
+- Selecting a file shows incoming and outgoing verified imports separately, including evidence file paths and line numbers.
+- Cross-module navigation preserves the original selected file and filters the destination module to only files connected to that original selection.
+- Selecting a connected file updates the dependency view and computes potentially affected files by reverse traversal of verified imports, separating direct from transitive dependants.
+- Circular dependency traversal is guarded with a visited set. Impact results are potential impact, not a claim that every dependant will break.
+- The graph does not fabricate dependencies; unresolved/external imports remain outside the verified graph.
+- Branch: `feat/m21-progressive-dependency-explorer`. Automated CI and browser verification pending.
