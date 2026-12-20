@@ -146,3 +146,12 @@ M10 workflow run [#219](https://github.com/sk620311488-ux/dev-atlas/actions/runs
 - Existing file drill-down and per-file dependency evidence remain in place. Wires are derived only from verified internal imports; unresolved/external packages are not drawn as verified.
 - Added regression coverage for repository-root-prefixed paths and cross-module aggregation.
 - Automated verification pending; manual mobile/browser verification still required.
+
+
+## M20 — Blueprint visual graph canvas
+
+- Replaced the card-grid-only module overview with a desktop-first, scrollable Blueprint canvas containing positioned module nodes and SVG directional wires for verified cross-module imports.
+- Replaced the file-card list inside a selected module with positioned file nodes and SVG wires for verified dependencies between files in that module.
+- Kept node selection and the existing dependency inspector/evidence navigation. Connection evidence remains available below the module graph; no inferred edges are drawn.
+- The graph canvas uses a wide, three-column node layout designed for desktop exploration; narrow screens can scroll the canvas horizontally.
+- Branch: `feat/m20-blueprint-visual-graph`. Automated CI and manual desktop verification are pending.
