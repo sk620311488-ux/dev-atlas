@@ -166,3 +166,14 @@ M10 workflow run [#219](https://github.com/sk620311488-ux/dev-atlas/actions/runs
 - Circular dependency traversal is guarded with a visited set. Impact results are potential impact, not a claim that every dependant will break.
 - The graph does not fabricate dependencies; unresolved/external imports remain outside the verified graph.
 - Branch: `feat/m21-progressive-dependency-explorer`. Automated CI and browser verification pending.
+
+
+## M22 — Full Repository Graph
+
+- Added a separate Full Repository Graph mode alongside the M21 Progressive Explorer; neither replaces the other.
+- Full mode displays every indexed source file in module lanes with directional SVG wires for verified file-to-file imports.
+- Selecting a file highlights its incoming/outgoing connections; users can switch between all connections and selected-file focus.
+- The canvas is intentionally scrollable in both directions for repositories larger than the viewport. Layout is deterministic by module and file path order; dense graphs can still have crossing wires.
+- Fixed progressive connected-module navigation to open the actual module path rather than the module ID, preventing an empty folder view.
+- External/unresolved imports are not drawn as verified connections. Automated CI and desktop browser testing pending.
+- Branch: `feat/m22-full-repository-graph`.
