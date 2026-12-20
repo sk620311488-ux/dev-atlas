@@ -79,6 +79,27 @@ GitHub Actions runs automated tests, TypeScript checking, and the production bui
 - Local data is not cloud-synced and is not shared between devices.
 - Desktop packaging, SQLite persistence, cloud sync, accounts, collaboration, full canvas integration of dependency nodes, advanced package resolution, change-impact analysis, and AI features are not implemented. Symbol extraction is a first-pass line-based heuristic and may miss multiline or complex declarations.
 
+## Windows desktop app
+
+DevAtlas can also be packaged as a Windows desktop installer using Electron.
+
+### Build locally
+
+```bash
+npm install
+npm test
+npm run build
+npm run desktop:build
+```
+
+The Windows x64 NSIS installer is written to `release/`. To launch the built desktop app from the repository after building the web app, run `npm run desktop:start`.
+
+### Download
+
+When a Windows installer release is published, it will be available from the [GitHub Releases page](https://github.com/sk620311488-ux/dev-atlas/releases). The first installer is not available until the Windows release workflow has completed successfully.
+
+Maintainers can start the Windows build from **Actions → Windows Desktop Release → Run workflow**. The workflow runs tests, type-checks and builds the app, packages the x64 installer, then attaches the `.exe` to the specified GitHub release tag.
+
 ## Documentation
 
 - [Product scope](docs/PRODUCT_SCOPE.md)
