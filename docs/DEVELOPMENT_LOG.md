@@ -231,3 +231,12 @@ The mobile preview exposed a hierarchy bug: GitHub imports prefixed every file p
 - Cross-module navigation retains the original selected file and displays only files in the destination module connected to it.
 - Added potential change-impact analysis through reverse traversal of verified import edges, with direct and transitive dependants separated and cycle-safe traversal.
 - No parser or resolver semantics were changed. Automated CI and manual browser testing remain pending.
+
+
+## 2026-12-20 — M22 Full Repository Graph
+
+- Created `feat/m22-full-repository-graph` from the M21 progressive dependency explorer branch.
+- Added a second graph mode for a complete file-level repository overview, retaining all M21 progressive navigation and impact analysis.
+- Full graph groups source files into module lanes and draws directional SVG paths for verified imports. Added all-connections and selected-file-focus modes.
+- Corrected connected-module navigation to use the canonical module path instead of its identifier.
+- CI and desktop browser verification are pending.
