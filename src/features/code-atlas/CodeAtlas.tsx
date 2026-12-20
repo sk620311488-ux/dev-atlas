@@ -62,10 +62,6 @@ const nodes: AtlasNode[] = [
 ]
 
 
-function blueprintPosition(index: number) {
-  return { x: 36 + (index % 3) * 410, y: 36 + Math.floor(index / 3) * 210 }
-}
-
 export function CodeAtlas() {
   const [selectedId, setSelectedId] = useState('app')
   const [query, setQuery] = useState('')
@@ -108,7 +104,6 @@ export function CodeAtlas() {
   const selectedFileModule = selectedGraphPath ? hierarchy.fileModule[selectedGraphPath] : undefined
   const selectedGraphNode = repository?.files.find((file) => file.path === selectedGraphPath) ?? null
   const selectedGraphLinks = selectedGraphPath ? dependencies.edges.filter((edge) => edge.from === selectedGraphPath || edge.to === selectedGraphPath) : []
-  const activeModule = hierarchy.modules.find((module) => module.id === activeModuleId) ?? null
   const directoryFiles = (activeModule?.files ?? []).filter((file) => !activeDirectoryPath || file.path.slice(0, file.path.lastIndexOf('/')) === activeDirectoryPath)
   const directoryChildren = (activeModule?.files ?? []).reduce<string[]>((items, file) => {
     const relative = activeDirectoryPath ? file.path.slice(activeDirectoryPath.length + 1) : file.path.slice(activeModule?.path.length ?? 0).replace(/^\//, '')
@@ -117,13 +112,13 @@ export function CodeAtlas() {
     return items
   }, []).sort()
   const visibleModules = hierarchy.modules.filter((module) => !query.trim() || module.path.toLowerCase().includes(query.toLowerCase()) || module.files.some((file) => file.path.toLowerCase().includes(query.toLowerCase())))
-  const connectedPathSet = connectedModuleId && activeModuleId === connectedModuleId ? new Set(connectedFiles.filter((item) => item.moduleId === connectedModuleId).map((item) => item.path)) : null
-  const visibleDirectoryFiles = directoryFiles.filter((file) => (!connectedPathSet || connectedPathSet.has(file.path)) && (!query.trim() || file.path.toLowerCase().includes(query.toLowerCase())))
   const connectedFiles = selectedGraphPath ? selectedGraphLinks.map((edge) => {
     const outgoing = edge.from === selectedGraphPath
     const path = outgoing ? edge.to : edge.from
     return { edge, path, outgoing, moduleId: hierarchy.fileModule[path] }
   }) : []
+  const connectedPathSet = connectedModuleId && activeModuleId === connectedModuleId ? new Set(connectedFiles.filter((item) => item.moduleId === connectedModuleId).map((item) => item.path)) : null
+  const visibleDirectoryFiles = directoryFiles.filter((file) => (!connectedPathSet || connectedPathSet.has(file.path)) && (!query.trim() || file.path.toLowerCase().includes(query.toLowerCase())))
   const connectedModules = Array.from(new Map(connectedFiles.filter((item) => item.moduleId && item.moduleId !== selectedFileModule).map((item) => [item.moduleId!, item])).values())
   const shownConnectedFiles = connectedModuleId ? connectedFiles.filter((item) => item.moduleId === connectedModuleId) : connectedFiles
   const affectedFiles = (() => {
@@ -505,7 +500,7 @@ export function CodeAtlas() {
             <div className="atlas-related"><span>VERIFIED CONNECTIONS</span>
               {selectedGraphLinks.length ? selectedGraphLinks.map((edge) => <div key={edge.id}><button type="button" onClick={() => { const other = edge.from === selectedGraphPath ? edge.to : edge.from; const targetModule = hierarchy.fileModule[other]; if (targetModule && targetModule !== activeModule.id) { setActiveModuleId(targetModule); setGraphView('files') } setSelectedGraphPath(other) }}>{edge.from === selectedGraphPath ? 'imports → ' + edge.to : 'imported by ← ' + edge.from} · line {edge.line}</button></div>) : <div><span>No verified internal dependencies for this file.</span></div>}
             </div>
-            {selectedFileCrossModules.length > 0 && <div className="atlas-related"><span>CONNECTED MODULES</span>{selectedFileCrossModules.map((edge) => { const target = hierarchy.modules.find((module) => module.id === edge.targetModule); return target ? <button type="button" key={edge.id} onClick={() => { setActiveModuleId(target.id); setGraphView('files'); setSelectedGraphPath(edge.otherPath) }}>{target.name} · {edge.otherPath} · line {edge.line} ↗</button> : null })}</div>}
+
           </>}
         </aside>
       ) : (
