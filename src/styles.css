@@ -420,3 +420,27 @@ button{cursor:pointer}
  .atlas-neighbour-list{grid-template-columns:minmax(0,1fr)}
 }
 @media(prefers-reduced-motion:reduce){.atlas-graph-node{transition:none}.atlas-graph-node:hover{transform:none}}
+
+
+/* M20 — desktop-first Blueprint-style graph canvas */
+.atlas-blueprint-viewport{width:100%;overflow:auto;overscroll-behavior:contain;border:1px solid #d6e1eb;border-radius:12px;background-color:#f4f8fc;background-image:radial-gradient(#c7d5e3 1px,transparent 1px),linear-gradient(#eaf0f6 1px,transparent 1px),linear-gradient(90deg,#eaf0f6 1px,transparent 1px);background-size:18px 18px,90px 90px,90px 90px;scrollbar-color:#9aabba #e9eff5}
+.atlas-blueprint-stage{position:relative;width:1270px;min-width:1270px}
+.atlas-blueprint-wires{position:absolute;inset:0;overflow:visible;pointer-events:none}
+.atlas-blueprint-wire{fill:none;stroke:#79a9d7;stroke-width:2.2;opacity:.9;filter:drop-shadow(0 1px 1px #fff)}
+.atlas-blueprint-wire-label{fill:#557b9e;font:700 10px 'DM Mono',monospace;paint-order:stroke;stroke:#f4f8fc;stroke-width:5px;stroke-linejoin:round}
+.atlas-blueprint-node{position:absolute;display:grid;gap:10px;width:320px;min-height:142px;padding:14px 16px;border:1px solid #c7d6e4;border-left:4px solid #8bb8e2;border-radius:10px;background:linear-gradient(150deg,#fff,#f8fbff);box-shadow:0 5px 18px #29415b16;text-align:left;color:#263b50;cursor:pointer;z-index:1;transition:border-color .15s,box-shadow .15s,transform .15s}
+.atlas-blueprint-node:hover{border-color:#4c91c9;box-shadow:0 9px 24px #29415b25;transform:translateY(-2px)}
+.atlas-blueprint-node.selected{border-color:#3c8bc9;border-left-color:#3c8bc9;background:#f4faff;box-shadow:0 0 0 2px #3c8bc928,0 8px 22px #29415b1c}
+.atlas-blueprint-node-head{display:flex;align-items:center;gap:8px;color:#7890a6;font:800 9px 'DM Mono',monospace;letter-spacing:.8px}
+.atlas-blueprint-port{width:10px;height:10px;border:2px solid #6eaa83;border-radius:50%;background:#e6f6eb;box-shadow:0 0 0 3px #e6f6eb}
+.atlas-blueprint-port.file{border-color:#4c91c9;background:#e7f2fc;box-shadow:0 0 0 3px #e7f2fc}
+.atlas-blueprint-node-action{margin-left:auto;color:#6e91ad;font-size:8px}
+.atlas-blueprint-node>strong{font:750 16px Manrope,sans-serif;color:#263d53;overflow-wrap:anywhere}
+.atlas-blueprint-node>small{font:10px 'DM Mono',monospace;color:#7a8c9d;overflow-wrap:anywhere}
+.atlas-blueprint-node-foot{display:flex;align-items:center;gap:8px;padding-top:8px;border-top:1px solid #e8eef4;color:#7d8e9e;font:9px 'DM Mono',monospace}
+.atlas-blueprint-node-foot b{color:#426b8e;font-size:11px}
+.atlas-blueprint-node-foot i{width:4px;height:4px;border-radius:50%;background:#b3c2cf}
+.atlas-file-blueprint-viewport{min-height:390px}
+@media(min-width:1500px){.atlas-blueprint-viewport{max-height:calc(100vh - 310px)}}
+@media(max-width:680px){.atlas-blueprint-viewport{margin:0 -2px}.atlas-blueprint-node{width:290px}.atlas-blueprint-stage{width:1270px;min-width:1270px}.atlas-blueprint-wire{stroke-width:2}}
+@media(prefers-reduced-motion:reduce){.atlas-blueprint-node{transition:none}.atlas-blueprint-node:hover{transform:none}}

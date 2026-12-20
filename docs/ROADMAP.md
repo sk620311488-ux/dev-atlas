@@ -182,3 +182,12 @@ Do not start later modules simply to increase feature count. Complete browser ve
 - [x] Make verified connection summaries navigate to destination modules
 - [x] Add regression tests for GitHub root-prefixed paths and aggregated module edges
 - [ ] Run CI and verify the imported Sudarshan repository on mobile and desktop
+
+
+## M20 — Blueprint visual graph canvas
+
+- [x] Replace the module card grid with positioned module nodes and directional SVG dependency wires.
+- [x] Replace the file card list with positioned file nodes and verified file-to-file wires within the selected module.
+- [x] Preserve evidence-backed dependency inspection and module/file navigation.
+- [ ] Verify desktop graph readability, large-repository behaviour, zoom/pan interactions, and responsive fallback in a real browser.
+- [ ] Run automated CI and review the resulting preview before considering this phase complete.

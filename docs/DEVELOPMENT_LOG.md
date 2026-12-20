@@ -211,3 +211,13 @@ A factual record of meaningful project changes. Planned work is not recorded as 
 
 
 The mobile preview exposed a hierarchy bug: GitHub imports prefixed every file path with the repository directory, causing the module grouper to classify the entire project as one module. M18 detects and strips a shared wrapper directory before grouping. The module overview now renders directional SVG wires between module cards using verified internal import edges, displays aggregated counts, and lets a connection open its destination module. The map is horizontally scrollable on narrow screens. Added regression coverage; CI and manual verification remain pending.
+
+
+## 2026-12-20 — M20 Blueprint visual graph canvas (first implementation)
+
+- Created `feat/m20-blueprint-visual-graph` from the M19 responsive graph branch; `main` remains untouched.
+- Replaced the module overview's card grid with a desktop-first graph canvas: positioned module nodes, SVG directional wires for verified cross-module imports, and import-count labels.
+- Replaced the module file-card list with positioned file nodes and SVG wires for verified file dependencies within the active module.
+- Preserved node selection, the dependency inspector, evidence line references, and destination navigation.
+- The graph canvas uses a three-column desktop layout with horizontal overflow on narrow screens. No dependency parsing or resolution rules were changed.
+- Automated CI and manual desktop verification are pending.
