@@ -96,10 +96,39 @@ export function CodeAtlas() {
   const selectedSymbol = symbols?.symbols.find((symbol) => symbol.id === selectedSymbolId) ?? null
   const [selectedGraphPath, setSelectedGraphPath] = useState<string | null>(null)
   const [graphView, setGraphView] = useState<'modules' | 'files'>('modules')
+  const [graphMode, setGraphMode] = useState<'progressive' | 'full'>('progressive')
+  const [fullGraphFilter, setFullGraphFilter] = useState<'all' | 'selected'>('all')
   const [activeModuleId, setActiveModuleId] = useState<string | null>(null)
   const [activeDirectoryPath, setActiveDirectoryPath] = useState<string | null>(null)
   const [connectedModuleId, setConnectedModuleId] = useState<string | null>(null)
   const hierarchy = useMemo(() => buildHierarchicalGraph(repository?.files ?? [], dependencies.edges), [repository, dependencies])
+
+  const fullGraphLayout = useMemo(() => {
+    const nodeWidth = 232, nodeHeight = 76, moduleGap = 310, rowGap = 104, top = 72
+    const positions = new Map<string, { x: number; y: number; moduleId: string }>()
+    const items: Array<{ path: string; name: string; language: string; moduleId: string; x: number; y: number }> = []
+    hierarchy.modules.forEach((module, moduleIndex) => {
+      module.files.forEach((file, fileIndex) => {
+        const x = 28 + moduleIndex * moduleGap, y = top + fileIndex * rowGap
+        positions.set(file.path, { x, y, moduleId: module.id })
+        items.push({ path: file.path, name: file.name, language: file.language, moduleId: module.id, x, y })
+      })
+    })
+    const edges = dependencies.edges.flatMap((edge) => {
+      const from = positions.get(edge.from), to = positions.get(edge.to)
+      if (!from || !to) return []
+      const forward = to.x > from.x
+      const startX = from.x + (forward ? nodeWidth : 0), endX = to.x + (forward ? 0 : nodeWidth)
+      const startY = from.y + nodeHeight / 2, endY = to.y + nodeHeight / 2
+      const bend = Math.max(56, Math.abs(endX - startX) * 0.42), direction = forward ? 1 : -1
+      const path = from.moduleId === to.moduleId
+        ? 'M ' + (from.x + nodeWidth) + ' ' + startY + ' C ' + (from.x + nodeWidth + 82) + ' ' + startY + ', ' + (to.x + nodeWidth + 82) + ' ' + endY + ', ' + (to.x + nodeWidth) + ' ' + endY
+        : 'M ' + startX + ' ' + startY + ' C ' + (startX + direction * bend) + ' ' + startY + ', ' + (endX - direction * bend) + ' ' + endY + ', ' + endX + ' ' + endY
+      return [{ ...edge, path }]
+    })
+    const maxRows = Math.max(1, ...hierarchy.modules.map((module) => module.files.length))
+    return { items, edges, width: Math.max(760, 48 + hierarchy.modules.length * moduleGap), height: top + maxRows * rowGap + 50, nodeWidth, nodeHeight }
+  }, [hierarchy, dependencies])
   const activeModule = hierarchy.modules.find((module) => module.id === activeModuleId) ?? null
   const selectedFileModule = selectedGraphPath ? hierarchy.fileModule[selectedGraphPath] : undefined
   const selectedGraphNode = repository?.files.find((file) => file.path === selectedGraphPath) ?? null
@@ -444,10 +473,31 @@ export function CodeAtlas() {
               <span>{hierarchy.modules.length} modules · {repository.summary.dartFiles + repository.summary.pythonFiles} source files · {dependencies.edges.length} verified file connections</span>
               {graphView === 'files' && activeModule ? <span>MODULE / {activeModule.path}</span> : <span>PROJECT / MODULE OVERVIEW</span>}
             </div>
+
+            <div className="atlas-mode-switch" role="group" aria-label="Graph display mode">
+              <button type="button" className={graphMode === 'progressive' ? 'active' : ''} onClick={() => setGraphMode('progressive')}>Progressive Explorer</button>
+              <button type="button" className={graphMode === 'full' ? 'active' : ''} onClick={() => { setGraphMode('full'); setGraphView('modules'); setActiveModuleId(null); setActiveDirectoryPath(null); setConnectedModuleId(null) }}>Full Repository Graph</button>
+            </div>
             <div className="atlas-graph-breadcrumb">
               <button type="button" onClick={() => { setGraphView('modules'); setActiveModuleId(null); setSelectedGraphPath(null) }}>All modules</button>
               {graphView === 'files' && activeModule && <><span>›</span><strong>{activeDirectoryPath ?? activeModule.path}</strong>{connectedModuleId && <><span>›</span><strong>Files connected to original selection</strong></>}</>}
             </div>
+
+            {graphMode === 'full' ? (
+              <section className="atlas-full-graph-panel">
+                <div className="atlas-graph-section-heading"><div><span>FULL REPOSITORY / FILE-LEVEL MAP</span><h3>All indexed files and verified connections</h3></div><small>{fullGraphLayout.items.length} files · {fullGraphLayout.edges.length} connections</small></div>
+                <div className="atlas-full-graph-controls"><span>Every node represents an indexed source file. Wires represent verified imports.</span><div><button type="button" className={fullGraphFilter === 'all' ? 'active' : ''} onClick={() => setFullGraphFilter('all')}>All connections</button><button type="button" className={fullGraphFilter === 'selected' ? 'active' : ''} onClick={() => setFullGraphFilter('selected')} disabled={!selectedGraphPath}>Selected file focus</button></div></div>
+                <div className="atlas-full-graph-scroll"><div className="atlas-full-graph-canvas" style={{ width: fullGraphLayout.width, height: fullGraphLayout.height }}>
+                  <svg className="atlas-full-graph-wires" width={fullGraphLayout.width} height={fullGraphLayout.height} aria-label="Verified repository dependency connections">
+                    <defs><marker id="atlas-full-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#78a9c9" strokeWidth="1.2" /></marker></defs>
+                    {fullGraphLayout.edges.filter((edge) => fullGraphFilter === 'all' || edge.from === selectedGraphPath || edge.to === selectedGraphPath).map((edge) => <path key={edge.id} d={edge.path} className={selectedGraphPath && (edge.from === selectedGraphPath || edge.to === selectedGraphPath) ? 'focused' : ''} markerEnd="url(#atlas-full-arrow)"><title>{edge.from} imports {edge.to} · line {edge.line}</title></path>)}
+                  </svg>
+                  {hierarchy.modules.map((module, index) => <div className="atlas-full-graph-lane" key={module.id} style={{ left: 28 + index * 310, height: fullGraphLayout.height - 28 }}><strong>{module.name}</strong><small>{module.path} · {module.files.length} files</small></div>)}
+                  {fullGraphLayout.items.map((item) => <button type="button" key={item.path} className={'atlas-full-graph-node' + (selectedGraphPath === item.path ? ' selected' : '')} style={{ left: item.x, top: item.y, width: fullGraphLayout.nodeWidth, height: fullGraphLayout.nodeHeight }} onClick={() => setSelectedGraphPath(item.path)} title={item.path}><span>{item.language.toUpperCase()} FILE</span><strong>{item.name}</strong><small>{item.path}</small><b>{dependencies.edges.filter((edge) => edge.from === item.path).length} out · {dependencies.edges.filter((edge) => edge.to === item.path).length} in</b></button>)}
+                </div></div>
+                <p className="atlas-full-graph-note">The full map can be wider and taller than the viewport. Scroll horizontally and vertically. Select a file to highlight its verified incoming and outgoing connections; use Selected file focus to reduce visual noise.</p>
+              </section>
+            ) : (
             {graphView === 'modules' ? (
               <div className="atlas-visual-graph atlas-progressive">
                 <div className="atlas-graph-section-heading"><div><span>LEVEL 1 / PROJECT MODULES</span><h3>Choose a module to explore</h3></div><small>{visibleModules.length} modules</small></div>
@@ -476,6 +526,8 @@ export function CodeAtlas() {
                 </aside>
               </div>
             ) : <p className="repository-empty">Choose a module to inspect its contents.</p>}
+
+            )}
             <div className="atlas-legend"><span><i style={{ background: '#c9f36b' }} />Module</span><span><i style={{ background: '#9bc5f5' }} />Source file</span><span className="atlas-legend-line"><i />Verified cross-module import</span></div>
           </>
         ) : (
