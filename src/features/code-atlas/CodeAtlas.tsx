@@ -62,10 +62,6 @@ const nodes: AtlasNode[] = [
 ]
 
 
-function blueprintPosition(index: number) {
-  return { x: 36 + (index % 3) * 410, y: 36 + Math.floor(index / 3) * 210 }
-}
-
 export function CodeAtlas() {
   const [selectedId, setSelectedId] = useState('app')
   const [query, setQuery] = useState('')
@@ -101,31 +97,50 @@ export function CodeAtlas() {
   const [selectedGraphPath, setSelectedGraphPath] = useState<string | null>(null)
   const [graphView, setGraphView] = useState<'modules' | 'files'>('modules')
   const [activeModuleId, setActiveModuleId] = useState<string | null>(null)
+  const [activeDirectoryPath, setActiveDirectoryPath] = useState<string | null>(null)
+  const [connectedModuleId, setConnectedModuleId] = useState<string | null>(null)
   const hierarchy = useMemo(() => buildHierarchicalGraph(repository?.files ?? [], dependencies.edges), [repository, dependencies])
   const activeModule = hierarchy.modules.find((module) => module.id === activeModuleId) ?? null
   const selectedFileModule = selectedGraphPath ? hierarchy.fileModule[selectedGraphPath] : undefined
-  const selectedFileCrossModules = selectedGraphPath ? dependencies.edges
-    .filter((edge) => edge.from === selectedGraphPath || edge.to === selectedGraphPath)
-    .map((edge) => {
-      const otherPath = edge.from === selectedGraphPath ? edge.to : edge.from
-      return { id: edge.id, targetModule: hierarchy.fileModule[otherPath], otherPath, line: edge.line }
-    })
-    .filter((edge) => edge.targetModule && edge.targetModule !== selectedFileModule) : []
   const selectedGraphNode = repository?.files.find((file) => file.path === selectedGraphPath) ?? null
-  const selectedGraphLinks = selectedGraphPath
-    ? dependencies.edges.filter((edge) => edge.from === selectedGraphPath || edge.to === selectedGraphPath)
-    : []
-
-  const visibleModules = hierarchy.modules.filter((module) => !query.trim() || module.path.toLowerCase().includes(query.toLowerCase()) || module.files.some((file) => file.path.toLowerCase().includes(query.toLowerCase()))).slice(0, 90)
-  const moduleGraphNodes = visibleModules.map((module, index) => ({ ...module, ...blueprintPosition(index) }))
-  const moduleGraphNodeIds = new Set(moduleGraphNodes.map((module) => module.id))
-  const moduleGraphEdges = hierarchy.edges.filter((edge) => moduleGraphNodeIds.has(edge.from) && moduleGraphNodeIds.has(edge.to))
-  const moduleGraphHeight = Math.max(390, Math.ceil(moduleGraphNodes.length / 3) * 210 + 70)
-  const visibleFiles = (activeModule?.files ?? []).filter((file) => !query.trim() || file.path.toLowerCase().includes(query.toLowerCase())).slice(0, 90)
-  const fileGraphNodes = visibleFiles.map((file, index) => ({ ...file, ...blueprintPosition(index) }))
-  const fileGraphNodePaths = new Set(fileGraphNodes.map((file) => file.path))
-  const fileGraphEdges = dependencies.edges.filter((edge) => fileGraphNodePaths.has(edge.from) && fileGraphNodePaths.has(edge.to))
-  const fileGraphHeight = Math.max(390, Math.ceil(fileGraphNodes.length / 3) * 210 + 70)
+  const selectedGraphLinks = selectedGraphPath ? dependencies.edges.filter((edge) => edge.from === selectedGraphPath || edge.to === selectedGraphPath) : []
+  const directoryFiles = (activeModule?.files ?? []).filter((file) => !activeDirectoryPath || file.path.slice(0, file.path.lastIndexOf('/')) === activeDirectoryPath)
+  const directoryChildren = (activeModule?.files ?? []).reduce<string[]>((items, file) => {
+    const relative = activeDirectoryPath ? file.path.slice(activeDirectoryPath.length + 1) : file.path.slice(activeModule?.path.length ?? 0).replace(/^\//, '')
+    const child = relative.split('/')[0]
+    if (relative.includes('/') && child && !items.includes(child)) items.push(child)
+    return items
+  }, []).sort()
+  const visibleModules = hierarchy.modules.filter((module) => !query.trim() || module.path.toLowerCase().includes(query.toLowerCase()) || module.files.some((file) => file.path.toLowerCase().includes(query.toLowerCase())))
+  const connectedFiles = selectedGraphPath ? selectedGraphLinks.map((edge) => {
+    const outgoing = edge.from === selectedGraphPath
+    const path = outgoing ? edge.to : edge.from
+    return { edge, path, outgoing, moduleId: hierarchy.fileModule[path] }
+  }) : []
+  const connectedPathSet = connectedModuleId && activeModuleId === connectedModuleId ? new Set(connectedFiles.filter((item) => item.moduleId === connectedModuleId).map((item) => item.path)) : null
+  const visibleDirectoryFiles = directoryFiles.filter((file) => (!connectedPathSet || connectedPathSet.has(file.path)) && (!query.trim() || file.path.toLowerCase().includes(query.toLowerCase())))
+  const connectedModules = Array.from(new Map(connectedFiles.filter((item) => item.moduleId && item.moduleId !== selectedFileModule).map((item) => [item.moduleId!, item])).values())
+  const shownConnectedFiles = connectedModuleId ? connectedFiles.filter((item) => item.moduleId === connectedModuleId) : connectedFiles
+  const affectedFiles = (() => {
+    if (!selectedGraphPath) return { direct: [] as string[], transitive: [] as string[] }
+    const reverse = new Map<string, Set<string>>()
+    for (const edge of dependencies.edges) {
+      if (!reverse.has(edge.to)) reverse.set(edge.to, new Set())
+      reverse.get(edge.to)!.add(edge.from)
+    }
+    const direct = Array.from(reverse.get(selectedGraphPath) ?? [])
+    const visited = new Set<string>([selectedGraphPath])
+    const queue = [...direct]
+    const transitive: string[] = []
+    while (queue.length) {
+      const path = queue.shift()!
+      if (visited.has(path)) continue
+      visited.add(path)
+      if (!direct.includes(path)) transitive.push(path)
+      for (const parent of reverse.get(path) ?? []) if (!visited.has(parent)) queue.push(parent)
+    }
+    return { direct, transitive }
+  })()
 
   function openFilePicker(mode: 'folder' | 'files') {
     const input = fileInputRef.current
@@ -419,7 +434,7 @@ export function CodeAtlas() {
             <button type="button" onClick={() => setScale((value) => Math.max(0.7, Number((value - 0.1).toFixed(1))))} aria-label="Zoom out">−</button>
             <span>{Math.round(scale * 100)}%</span>
             <button type="button" onClick={() => setScale((value) => Math.min(1.4, Number((value + 0.1).toFixed(1))))} aria-label="Zoom in">＋</button>
-            <button type="button" onClick={() => { setScale(1); setQuery(''); setGraphView('modules'); setActiveModuleId(null); setSelectedGraphPath(null); setSelectedId('app') }}>Reset</button>
+            <button type="button" onClick={() => { setScale(1); setQuery(''); setGraphView('modules'); setActiveModuleId(null); setActiveDirectoryPath(null); setSelectedGraphPath(null); setConnectedModuleId(null); setSelectedId('app') }}>Reset</button>
           </div>
         </div>
         {repository ? (
@@ -431,114 +446,36 @@ export function CodeAtlas() {
             </div>
             <div className="atlas-graph-breadcrumb">
               <button type="button" onClick={() => { setGraphView('modules'); setActiveModuleId(null); setSelectedGraphPath(null) }}>All modules</button>
-              {graphView === 'files' && activeModule && <><span>›</span><strong>{activeModule.path}</strong></>}
+              {graphView === 'files' && activeModule && <><span>›</span><strong>{activeDirectoryPath ?? activeModule.path}</strong>{connectedModuleId && <><span>›</span><strong>Files connected to original selection</strong></>}</>}
             </div>
             {graphView === 'modules' ? (
-              <div className="atlas-visual-graph">
-                <div className="atlas-graph-section-heading">
-                  <div><span>ARCHITECTURE OVERVIEW</span><h3>Modules and verified dependencies</h3></div>
-                  <small>{hierarchy.modules.length} modules · {hierarchy.edges.length} module links</small>
-                </div>
-                <div className="atlas-blueprint-viewport" aria-label="Interactive module dependency graph">
-                  <div className="atlas-blueprint-stage" style={{ height: moduleGraphHeight }}>
-                    <svg className="atlas-blueprint-wires" width="1270" height={moduleGraphHeight} viewBox={`0 0 1270 ${moduleGraphHeight}`} role="img" aria-label="Verified directional connections between modules">
-                      <defs><marker id="atlas-module-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="none" stroke="#79a9d7" strokeWidth="1.4"/></marker></defs>
-                      {moduleGraphEdges.map((edge) => {
-                        const from = moduleGraphNodes.find((node) => node.id === edge.from)
-                        const to = moduleGraphNodes.find((node) => node.id === edge.to)
-                        if (!from || !to) return null
-                        const forward = to.x > from.x
-                        const sx = forward ? from.x + 320 : from.x
-                        const tx = forward ? to.x : to.x + 320
-                        const sy = from.y + 72
-                        const ty = to.y + 72
-                        const bend = Math.max(70, Math.abs(tx - sx) * .42)
-                        return <g key={edge.id}><path className="atlas-blueprint-wire" d={`M ${sx} ${sy} C ${sx + (forward ? bend : -bend)} ${sy}, ${tx - (forward ? bend : -bend)} ${ty}, ${tx} ${ty}`} markerEnd="url(#atlas-module-arrow)"/><text className="atlas-blueprint-wire-label" x={(sx+tx)/2} y={(sy+ty)/2-9}>{edge.count} imports</text></g>
-                      })}
-                    </svg>
-                    {moduleGraphNodes.map((module) => {
-                      const outgoing = hierarchy.edges.filter((edge) => edge.from === module.id).length
-                      const incoming = hierarchy.edges.filter((edge) => edge.to === module.id).length
-                      return <button type="button" key={module.id} className="atlas-blueprint-node atlas-blueprint-module" style={{ left: module.x, top: module.y }} onClick={() => { setActiveModuleId(module.id); setGraphView('files'); setSelectedGraphPath(module.files[0]?.path ?? null) }}>
-                        <span className="atlas-blueprint-node-head"><span className="atlas-blueprint-port"/> MODULE <span className="atlas-blueprint-node-action">OPEN ↗</span></span>
-                        <strong>{module.name}</strong><small>{module.path}</small>
-                        <span className="atlas-blueprint-node-foot"><b>{module.files.length}</b> files <i/> <b>{outgoing}</b> out <i/> <b>{incoming}</b> in</span>
-                      </button>
-                    })}
-                  </div>
-                </div>
-                {hierarchy.modules.length > visibleModules.length && <p className="repository-empty">Showing {visibleModules.length} of {hierarchy.modules.length} modules. Refine the search to focus the canvas.</p>}
-                <section className="atlas-edge-map">
-                  <div className="atlas-graph-section-heading"><div><span>CONNECTION EVIDENCE</span><h3>Verified module links</h3></div><small>{moduleGraphEdges.length} visible links</small></div>
-                  {moduleGraphEdges.length ? <div className="atlas-edge-list">{moduleGraphEdges.map((edge) => {
-                    const from = hierarchy.modules.find((module) => module.id === edge.from)
-                    const to = hierarchy.modules.find((module) => module.id === edge.to)
-                    return <button type="button" className="atlas-edge-item" key={edge.id} onClick={() => { if (to) { setActiveModuleId(to.id); setGraphView('files'); setSelectedGraphPath(to.files[0]?.path ?? null) } }}>
-                      <span className="atlas-edge-endpoint"><i/> <strong>{from?.name ?? edge.from}</strong></span><span className="atlas-edge-arrow"><span/><b>{edge.count} verified imports</b><span/></span><span className="atlas-edge-endpoint destination"><i/> <strong>{to?.name ?? edge.to}</strong></span><span className="atlas-edge-action">Inspect destination ↗</span>
-                    </button>
-                  })}</div> : <p className="repository-empty">No verified cross-module imports were found. Internal file dependencies may still exist within modules.</p>}
-                </section>
+              <div className="atlas-visual-graph atlas-progressive">
+                <div className="atlas-graph-section-heading"><div><span>LEVEL 1 / PROJECT MODULES</span><h3>Choose a module to explore</h3></div><small>{visibleModules.length} modules</small></div>
+                <div className="atlas-progressive-grid">{visibleModules.map((module) => <button type="button" className="atlas-progressive-node" key={module.id} onClick={() => { setActiveModuleId(module.id); setActiveDirectoryPath(module.path); setGraphView('files'); setSelectedGraphPath(null); setConnectedModuleId(null) }}><span>MODULE</span><strong>{module.name}</strong><small>{module.path}</small><b>{module.files.length} source files · Open ↗</b></button>)}</div>
               </div>
             ) : activeModule ? (
-              <div className="atlas-module-detail atlas-module-detail-redesign">
-                <section className="atlas-file-graph-panel">
-                  <div className="atlas-graph-section-heading"><div><span>MODULE / FILE NODES</span><h3>{activeModule.name}</h3></div><small>{activeModule.files.length} files</small></div>
-                  <div className="atlas-blueprint-viewport atlas-file-blueprint-viewport" aria-label="Interactive file dependency graph">
-                    <div className="atlas-blueprint-stage" style={{ height: fileGraphHeight }}>
-                      <svg className="atlas-blueprint-wires" width="1270" height={fileGraphHeight} viewBox={`0 0 1270 ${fileGraphHeight}`} role="img" aria-label="Verified directional connections between files">
-                        <defs><marker id="atlas-file-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="none" stroke="#79a9d7" strokeWidth="1.4"/></marker></defs>
-                        {fileGraphEdges.map((edge) => {
-                          const from = fileGraphNodes.find((node) => node.path === edge.from)
-                          const to = fileGraphNodes.find((node) => node.path === edge.to)
-                          if (!from || !to) return null
-                          const forward = to.x > from.x
-                          const sx = forward ? from.x + 320 : from.x
-                          const tx = forward ? to.x : to.x + 320
-                          const sy = from.y + 72
-                          const ty = to.y + 72
-                          const bend = Math.max(70, Math.abs(tx - sx) * .42)
-                          return <path key={edge.id} className="atlas-blueprint-wire" d={`M ${sx} ${sy} C ${sx + (forward ? bend : -bend)} ${sy}, ${tx - (forward ? bend : -bend)} ${ty}, ${tx} ${ty}`} markerEnd="url(#atlas-file-arrow)"/>
-                        })}
-                      </svg>
-                      {fileGraphNodes.map((file) => {
-                        const outgoing = dependencies.edges.filter((edge) => edge.from === file.path).length
-                        const incoming = dependencies.edges.filter((edge) => edge.to === file.path).length
-                        return <button type="button" key={file.path} className={`atlas-blueprint-node atlas-blueprint-file${selectedGraphPath === file.path ? ' selected' : ''}`} style={{ left: file.x, top: file.y }} onClick={() => setSelectedGraphPath(file.path)}>
-                          <span className="atlas-blueprint-node-head"><span className="atlas-blueprint-port file"/> {file.language.toUpperCase()} FILE <span className="atlas-blueprint-node-action">{selectedGraphPath === file.path ? 'SELECTED' : 'INSPECT'}</span></span>
-                          <strong>{file.name}</strong><small>{file.path}</small>
-                          <span className="atlas-blueprint-node-foot"><b>{outgoing}</b> outgoing <i/> <b>{incoming}</b> incoming</span>
-                        </button>
-                      })}
-                    </div>
-                  </div>
-                  {activeModule.files.length > visibleFiles.length && <p className="repository-empty">Showing {visibleFiles.length} of {activeModule.files.length} files in this module. Refine the search to focus the canvas.</p>}
-                </section>
-                <aside className="atlas-cross-module-panel atlas-file-inspector">
-                  <span className="atlas-inspector-kicker">DEPENDENCY INSPECTOR</span>
+              <div className="atlas-progressive-detail">
+                <div className="atlas-progressive-main">
+                  <div className="atlas-graph-section-heading"><div><span>LEVEL 2 / MODULE CONTENTS</span><h3>{activeDirectoryPath?.split('/').at(-1) ?? activeModule.name}</h3></div><small>{directoryChildren.length} nested folders · {visibleDirectoryFiles.length} files</small></div>
+                  {activeDirectoryPath !== activeModule.path && <button type="button" className="atlas-progressive-back" onClick={() => { const parent = activeDirectoryPath?.slice(0,activeDirectoryPath.lastIndexOf('/')); setActiveDirectoryPath(parent && parent.length >= activeModule.path.length ? parent : activeModule.path); setSelectedGraphPath(null) }}>← Parent folder</button>}
+                  {directoryChildren.length > 0 && <div className="atlas-progressive-grid">{directoryChildren.map((name) => { const path = (activeDirectoryPath ?? activeModule.path) + '/' + name; return <button type="button" className="atlas-progressive-node folder" key={path} onClick={() => { setActiveDirectoryPath(path); setSelectedGraphPath(null) }}><span>NESTED MODULE / FOLDER</span><strong>📁 {name}</strong><small>{path}</small><b>Explore folder ↗</b></button> })}</div>}
+                  <div className="atlas-progressive-grid files">{visibleDirectoryFiles.map((file) => <button type="button" className={`atlas-progressive-node file${selectedGraphPath === file.path ? ' selected' : ''}`} key={file.path} onClick={() => { setSelectedGraphPath(file.path); setConnectedModuleId(null) }}><span>{file.language.toUpperCase()} FILE</span><strong>📄 {file.name}</strong><small>{file.path}</small><b>{dependencies.edges.filter((edge) => edge.from === file.path).length} outgoing · {dependencies.edges.filter((edge) => edge.to === file.path).length} incoming · Inspect ↗</b></button>)}</div>
+                  {visibleDirectoryFiles.length === 0 && directoryChildren.length === 0 && <p className="repository-empty">No source files in this folder.</p>}
+                </div>
+                <aside className="atlas-progressive-inspector">
+                  <span className="atlas-inspector-kicker">LEVEL 3 / FILE DEPENDENCIES</span>
                   <h3>{selectedGraphNode?.name ?? 'Select a file'}</h3>
                   {selectedGraphNode && <p>{selectedGraphNode.path}</p>}
-                  {selectedGraphPath && selectedGraphLinks.length ? <div className="atlas-file-edge-list">{selectedGraphLinks.map((edge) => {
-                    const outgoing = edge.from === selectedGraphPath
-                    const otherPath = outgoing ? edge.to : edge.from
-                    const otherModuleId = hierarchy.fileModule[otherPath]
-                    const otherModule = hierarchy.modules.find((module) => module.id === otherModuleId)
-                    return <button type="button" className="atlas-file-edge" key={edge.id} onClick={() => {
-                      if (otherModule && otherModule.id !== activeModule.id) { setActiveModuleId(otherModule.id); setGraphView('files') }
-                      setSelectedGraphPath(otherPath)
-                    }}>
-                      <span>{outgoing ? 'IMPORTS →' : '← IMPORTED BY'}</span><strong>{otherPath.split('/').at(-1)}</strong><small>{otherPath} · line {edge.line}</small>
-                      {otherModule && otherModule.id !== activeModule.id && <em>Open {otherModule.name} ↗</em>}
-                    </button>
-                  })}</div> : <p>{selectedGraphPath ? 'No verified file dependencies for this selection.' : 'Choose a file node to inspect its connections.'}</p>}
-                  <div className="atlas-inspector-summary"><b>{selectedGraphLinks.filter((edge) => edge.from === selectedGraphPath).length}</b> outgoing <i/> <b>{selectedGraphLinks.filter((edge) => edge.to === selectedGraphPath).length}</b> incoming</div>
+                  {selectedGraphPath && <>
+                    <section className="atlas-impact-group"><h4>INCOMING · USED BY THIS FILE</h4>{selectedGraphLinks.filter((edge) => edge.to === selectedGraphPath).map((edge) => <button type="button" key={edge.id} onClick={() => { const moduleId=hierarchy.fileModule[edge.from]; if(moduleId && moduleId!==activeModule.id){setActiveModuleId(moduleId);setActiveDirectoryPath(moduleId);setGraphView('files')} setSelectedGraphPath(edge.from) }}>{edge.from.split('/').at(-1)}<small>{edge.from} · line {edge.line}</small></button>)}{selectedGraphLinks.every((edge) => edge.to !== selectedGraphPath) && <p>No verified incoming imports.</p>}</section>
+                    <section className="atlas-impact-group"><h4>OUTGOING · IMPORTED BY THIS FILE</h4>{selectedGraphLinks.filter((edge) => edge.from === selectedGraphPath).map((edge) => <button type="button" key={edge.id} onClick={() => { const moduleId=hierarchy.fileModule[edge.to]; if(moduleId && moduleId!==activeModule.id){setActiveModuleId(moduleId);setActiveDirectoryPath(moduleId);setGraphView('files')} setSelectedGraphPath(edge.to) }}>{edge.to.split('/').at(-1)}<small>{edge.to} · line {edge.line}</small></button>)}{selectedGraphLinks.every((edge) => edge.from !== selectedGraphPath) && <p>No verified outgoing imports.</p>}</section>
+                    {connectedModules.length > 0 && <section className="atlas-impact-group"><h4>CONNECTED MODULES</h4>{connectedModules.map((item) => {const mod=hierarchy.modules.find((m)=>m.id===item.moduleId);return mod ? <button type="button" key={mod.id} onClick={()=>{setConnectedModuleId(mod.id);setActiveModuleId(mod.id);setActiveDirectoryPath(mod.id)}}>{mod.name}<small>{connectedFiles.filter((f)=>f.moduleId===mod.id).length} connected files · Open module ↗</small></button>:null})}</section>}
+                    {connectedModuleId && <section className="atlas-impact-group"><h4>FILES CONNECTED TO ORIGINAL SELECTION</h4>{shownConnectedFiles.map((item)=><button type="button" key={item.edge.id} onClick={()=>setSelectedGraphPath(item.path)}>{item.path.split('/').at(-1)}<small>{item.outgoing?'Imported by selected file':'Imports selected file'} · {item.path}</small></button>)}</section>}
+                    <section className="atlas-impact-group impact"><h4>POTENTIALLY AFFECTED IF THIS FILE CHANGES</h4><p>Based on reverse traversal of verified imports. This is a potential impact list, not a guarantee of breakage.</p><strong>{affectedFiles.direct.length} direct · {affectedFiles.transitive.length} transitive</strong>{affectedFiles.direct.map((path)=><button type="button" key={path} onClick={()=>setSelectedGraphPath(path)}>DIRECT · {path.split('/').at(-1)}<small>{path}</small></button>)}{affectedFiles.transitive.map((path)=><button type="button" key={path} onClick={()=>setSelectedGraphPath(path)}>TRANSITIVE · {path.split('/').at(-1)}<small>{path}</small></button>)}{affectedFiles.direct.length+affectedFiles.transitive.length===0 && <p>No verified files currently depend on this file.</p>}</section>
+                  </>}
                 </aside>
-                {hierarchy.edges.some((edge) => edge.from === activeModule.id || edge.to === activeModule.id) && <section className="atlas-module-neighbours"><div className="atlas-graph-section-heading"><div><span>CROSS-MODULE LINKS</span><h3>Connected modules</h3></div></div><div className="atlas-neighbour-list">{hierarchy.edges.filter((edge) => edge.from === activeModule.id || edge.to === activeModule.id).map((edge) => {
-                  const outgoing = edge.from === activeModule.id
-                  const target = hierarchy.modules.find((module) => module.id === (outgoing ? edge.to : edge.from))
-                  return target ? <button type="button" key={edge.id} onClick={() => { setActiveModuleId(target.id); setSelectedGraphPath(target.files[0]?.path ?? null) }}><span>{outgoing ? 'OUTGOING →' : '← INCOMING'}</span><strong>{target.name}</strong><small>{edge.count} verified imports</small></button> : null
-                })}</div></section>}
               </div>
-            ) : <p className="repository-empty">Choose a module to inspect its files.</p>}
+            ) : <p className="repository-empty">Choose a module to inspect its contents.</p>}
             <div className="atlas-legend"><span><i style={{ background: '#c9f36b' }} />Module</span><span><i style={{ background: '#9bc5f5' }} />Source file</span><span className="atlas-legend-line"><i />Verified cross-module import</span></div>
           </>
         ) : (
@@ -563,7 +500,7 @@ export function CodeAtlas() {
             <div className="atlas-related"><span>VERIFIED CONNECTIONS</span>
               {selectedGraphLinks.length ? selectedGraphLinks.map((edge) => <div key={edge.id}><button type="button" onClick={() => { const other = edge.from === selectedGraphPath ? edge.to : edge.from; const targetModule = hierarchy.fileModule[other]; if (targetModule && targetModule !== activeModule.id) { setActiveModuleId(targetModule); setGraphView('files') } setSelectedGraphPath(other) }}>{edge.from === selectedGraphPath ? 'imports → ' + edge.to : 'imported by ← ' + edge.from} · line {edge.line}</button></div>) : <div><span>No verified internal dependencies for this file.</span></div>}
             </div>
-            {selectedFileCrossModules.length > 0 && <div className="atlas-related"><span>CONNECTED MODULES</span>{selectedFileCrossModules.map((edge) => { const target = hierarchy.modules.find((module) => module.id === edge.targetModule); return target ? <button type="button" key={edge.id} onClick={() => { setActiveModuleId(target.id); setGraphView('files'); setSelectedGraphPath(edge.otherPath) }}>{target.name} · {edge.otherPath} · line {edge.line} ↗</button> : null })}</div>}
+
           </>}
         </aside>
       ) : (

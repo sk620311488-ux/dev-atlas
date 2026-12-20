@@ -221,3 +221,13 @@ The mobile preview exposed a hierarchy bug: GitHub imports prefixed every file p
 - Preserved node selection, the dependency inspector, evidence line references, and destination navigation.
 - The graph canvas uses a three-column desktop layout with horizontal overflow on narrow screens. No dependency parsing or resolution rules were changed.
 - Automated CI and manual desktop verification are pending.
+
+
+## 2026-12-20 — M21 Progressive dependency explorer
+
+- Created `feat/m21-progressive-dependency-explorer` from the M20 visual graph branch.
+- Reworked Code Atlas to reveal architecture progressively: modules first, nested directories next, then files.
+- Selecting a file separates incoming and outgoing verified import relationships and shows source evidence.
+- Cross-module navigation retains the original selected file and displays only files in the destination module connected to it.
+- Added potential change-impact analysis through reverse traversal of verified import edges, with direct and transitive dependants separated and cycle-safe traversal.
+- No parser or resolver semantics were changed. Automated CI and manual browser testing remain pending.
