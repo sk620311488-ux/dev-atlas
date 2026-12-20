@@ -191,3 +191,14 @@ Do not start later modules simply to increase feature count. Complete browser ve
 - [x] Preserve evidence-backed dependency inspection and module/file navigation.
 - [ ] Verify desktop graph readability, large-repository behaviour, zoom/pan interactions, and responsive fallback in a real browser.
 - [ ] Run automated CI and review the resulting preview before considering this phase complete.
+
+
+## M21 — Progressive dependency explorer
+
+- [x] Show repository modules first, without rendering every file node at once.
+- [x] Drill into nested folders/modules before listing files.
+- [x] Show incoming and outgoing verified dependencies separately for a selected file.
+- [x] Navigate to connected modules while retaining the original selected file context.
+- [x] Filter the connected module view to files linked to the original selection.
+- [x] Show direct and transitive potential impact using reverse verified-dependency traversal.
+- [ ] Verify navigation, nested folders, cycles, large repositories and impact results in browser tests.
