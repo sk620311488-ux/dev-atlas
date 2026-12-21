@@ -132,7 +132,7 @@ test('classifies nested Python functions as functions rather than class methods'
 
 test('keeps browser persistence bounded while allowing an explicit larger MCP build budget', () => {
   assert.equal(MAX_INDEXED_SYMBOLS, 10000)
-  const source = Array.from({ length: 4 }, (_, index) => 'def task' + index + '(): pass').join('\\n')
+  const source = Array.from({ length: 4 }, (_, index) => 'def task' + index + '(): pass').join('\n')
   const browserIndex = buildSymbolIndex([{ path: 'tasks.py', language: 'python', content: source }])
   const mcpIndex = buildSymbolIndex([{ path: 'tasks.py', language: 'python', content: source }], undefined, 2)
   assert.equal(browserIndex.symbols.length, 4)
