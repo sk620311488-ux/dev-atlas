@@ -12,7 +12,7 @@ test('MCP stdio server initializes and exposes repository and function-graph too
   const serverPath = fileURLToPath(new URL('./server.mjs', import.meta.url))
   let child
   try {
-    await writeFile(path.join(root, 'main.py'), 'def main():\\n    return True\\n')
+    await writeFile(path.join(root, 'main.py'), 'def main():\n    return True\n')
     child = spawn(process.execPath, [serverPath, root], { stdio: ['pipe', 'pipe', 'pipe'] })
     let stderr = ''
     let buffer = ''
@@ -20,7 +20,7 @@ test('MCP stdio server initializes and exposes repository and function-graph too
     child.stdout.on('data', (chunk) => {
       buffer += chunk.toString()
       let newline
-      while ((newline = buffer.indexOf('\\n')) >= 0) {
+      while ((newline = buffer.indexOf('\n')) >= 0) {
         const line = buffer.slice(0, newline).trim()
         buffer = buffer.slice(newline + 1)
         if (!line) continue
@@ -40,7 +40,7 @@ test('MCP stdio server initializes and exposes repository and function-graph too
         reject(new Error('Timed out waiting for MCP response to ' + method + '. stderr: ' + stderr))
       }, 10000)
       waiters.set(id, (message) => { clearTimeout(timeout); resolve(message) })
-      child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\\n')
+      child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n')
     })
 
     const initialized = await request(1, 'initialize', {
@@ -49,7 +49,7 @@ test('MCP stdio server initializes and exposes repository and function-graph too
       clientInfo: { name: 'devatlas-smoke-test', version: '1.0.0' },
     })
     assert.equal(initialized.error, undefined)
-    child.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\\n')
+    child.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n')
 
     const listed = await request(2, 'tools/list')
     const names = listed.result.tools.map((tool) => tool.name)
