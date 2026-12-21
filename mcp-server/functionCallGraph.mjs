@@ -15,7 +15,7 @@ function indentation(line) {
   return line.match(/^\s*/)?.[0].replace(/\t/g, '  ').length ?? 0
 }
 
-function bodyFor(source, symbol, language) {
+function bodyFor(source, symbol, language, nextSymbolLine) {
   const lines = source.split(/\r?\n/)
   const start = Math.max(0, symbol.line - 1)
   if (language === 'python') {
@@ -29,7 +29,8 @@ function bodyFor(source, symbol, language) {
     return { source: lines.slice(start, end).join('\n'), offset: startOffset }
   }
 
-  const declaration = lines.slice(start, Math.min(lines.length, start + 8)).join('\n')
+  const end = nextSymbolLine ? Math.max(start + 1, nextSymbolLine - 1) : lines.length
+  const declaration = lines.slice(start, Math.min(end, start + 8)).join('\n')
   const opening = declaration.indexOf('{')
   const startOffset = lines.slice(0, start).join('\n').length + (start ? 1 : 0)
   if (opening >= 0) {
@@ -53,7 +54,7 @@ function bodyFor(source, symbol, language) {
     return { source: source.slice(startOffset, end), offset: startOffset }
   }
 
-  return { source: lines.slice(start, Math.min(lines.length, start + 40)).join('\n'), offset: startOffset }
+  return { source: lines.slice(start, Math.min(end, start + 40)).join('\n'), offset: startOffset }
 }
 
 function callsInBody(body, baseLine) {
@@ -85,6 +86,18 @@ export function buildFunctionCallGraph(sourceFiles, symbols) {
     byName.set(item.name, list)
   }
 
+  const symbolsByFile = new Map()
+  for (const item of functionSymbols) {
+    const list = symbolsByFile.get(item.path) ?? []
+    list.push(item)
+    symbolsByFile.set(item.path, list)
+  }
+  const nextSymbolLineById = new Map()
+  for (const list of symbolsByFile.values()) {
+    list.sort((a, b) => a.line - b.line)
+    for (let i = 0; i < list.length - 1; i += 1) nextSymbolLineById.set(list[i].id, list[i + 1].line)
+  }
+
   const nodes = functionSymbols.map((item) => ({
     id: item.id, name: item.name, kind: item.kind, language: item.language,
     path: item.path, line: item.line, signature: item.signature,
@@ -95,7 +108,7 @@ export function buildFunctionCallGraph(sourceFiles, symbols) {
   for (const caller of functionSymbols) {
     const file = filesByPath.get(caller.path)
     if (!file) continue
-    const body = bodyFor(file.content, caller, caller.language)
+    const body = bodyFor(file.content, caller, caller.language, nextSymbolLineById.get(caller.id))
     for (const call of callsInBody(body.source, caller.line)) {
       // Java/Dart-style method declarations can look like calls on their declaration line.
       if (call.name === caller.name && call.line === caller.line) continue
