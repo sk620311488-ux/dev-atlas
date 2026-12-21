@@ -104,7 +104,7 @@ See [MCP setup and tool reference](docs/MCP_AGENT_INTEGRATION.md) for details.
 ## Analysis coverage and limitations
 
 - The MCP scanner recognises Dart, Python, JavaScript, TypeScript, Java, Go, and Rust source files. It extracts first-pass declarations and import relationships for all seven languages; resolution coverage varies by ecosystem.
-- The scanner indexes up to 5,000 supported files, reads source files up to 1 MiB each, and caps source text at 20 MiB per scan. Symbol extraction is capped at 10,000 declarations.
+- The local MCP scanner indexes up to 20,000 supported source/manifest files, reads source files up to 2 MiB each, and caps source text at 100 MiB per scan. Its global symbol cap is 50,000; the browser-persisted symbol index retains a separate 10,000-symbol cap to protect localStorage quotas.
 - Symbol and import extraction are heuristic first-pass analysis, not compiler-grade parsing. Complex syntax, dynamic imports, generated code, and some package layouts may be missed.
 - A dependency is marked verified only when an explicit import/export/part directive resolves to another indexed source file. Unresolved imports are not promoted to verified edges.
 - Reverse dependency traversal reports potential impact, not guaranteed runtime breakage.
