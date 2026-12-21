@@ -25,8 +25,8 @@ export interface SymbolIndex {
     truncated: boolean
   }
 }
-export function extractSymbolsFromSource(source: string, file: { path: string; language: SymbolLanguage }): RepositorySymbol[]
-export function buildSymbolIndex(files: Iterable<{ path: string; language: SymbolLanguage; content: string }>, indexedAt?: string): SymbolIndex
+export function extractSymbolsFromSource(source: string, file: { path: string; language: SymbolLanguage }, limit?: number): RepositorySymbol[]
+export function buildSymbolIndex(files: Iterable<{ path: string; language: SymbolLanguage; content: string }>, indexedAt?: string, maxSymbols?: number): SymbolIndex
 export function saveSymbolIndex(index: SymbolIndex, storage?: Pick<Storage, 'setItem'> | null): boolean
 export function loadSymbolIndex(storage?: Pick<Storage, 'getItem'> | null): SymbolIndex | null
 export function clearSymbolIndex(storage?: Pick<Storage, 'removeItem'> | null): boolean
