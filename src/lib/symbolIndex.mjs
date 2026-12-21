@@ -137,8 +137,8 @@ function isValidSymbolIndex(value) {
     value.symbols.every((item) =>
       item && typeof item.id === 'string' && typeof item.name === 'string' &&
       typeof item.path === 'string' && Number.isInteger(item.line) && item.line > 0 &&
-      ['dart', 'python'].includes(item.language) &&
-      ['class', 'enum', 'mixin', 'typedef', 'extension', 'accessor', 'function', 'method'].includes(item.kind) &&
+      ['dart', 'python', 'javascript', 'typescript', 'java', 'go', 'rust'].includes(item.language) &&
+      ['class', 'enum', 'mixin', 'typedef', 'extension', 'accessor', 'function', 'method', 'type', 'struct', 'trait', 'record'].includes(item.kind) &&
       typeof item.signature === 'string'
     ) &&
     value.summary && ['totalSymbols', 'classes', 'functions', 'methods', 'other', 'scannedFiles', 'skippedFiles', 'scannedBytes'].every((key) =>

@@ -105,7 +105,7 @@ export async function createCodebaseService(repositoryPath) {
       }
     }
 
-    const repositoryIndex = buildRepositoryIndex(descriptors.filter((file) => ['dart','python','config'].includes(file.language)).map((file) => ({ name: file.name, relativePath: file.path, size: file.size })))
+    const repositoryIndex = buildRepositoryIndex(descriptors.filter((file) => ['dart','python','javascript','typescript','java','go','rust','config'].includes(file.language)).map((file) => ({ name: file.name, relativePath: file.path, size: file.size })))
     repositoryIndex.files = descriptors.map((file) => ({ path:file.path, name:file.name, extension:path.extname(file.name).toLowerCase(), language:file.language, kind:file.kind, size:file.size })).sort((a,b)=>a.path.localeCompare(b.path))
     repositoryIndex.repositoryName = path.basename(root)
     const maxSymbols = 50000

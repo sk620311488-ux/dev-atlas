@@ -1,5 +1,5 @@
-export type SymbolLanguage = 'dart' | 'python'
-export type SymbolKind = 'class' | 'enum' | 'mixin' | 'typedef' | 'extension' | 'accessor' | 'function' | 'method'
+export type SymbolLanguage = 'dart' | 'python' | 'javascript' | 'typescript' | 'java' | 'go' | 'rust'
+export type SymbolKind = 'class' | 'enum' | 'mixin' | 'typedef' | 'extension' | 'accessor' | 'function' | 'method' | 'type' | 'struct' | 'trait' | 'record'
 export interface RepositorySymbol {
   id: string
   name: string

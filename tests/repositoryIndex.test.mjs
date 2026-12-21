@@ -116,3 +116,26 @@ test('rejects malformed saved indexes instead of exposing invalid UI data', () =
   const storage = { getItem() { return JSON.stringify(malformed) } }
   assert.equal(loadRepositoryIndex(storage), null)
 })
+
+
+test('indexes all seven supported source languages and common ecosystem manifests', () => {
+  const index = buildRepositoryIndex([
+    { name: 'main.dart', relativePath: 'repo/lib/main.dart' },
+    { name: 'worker.py', relativePath: 'repo/app/worker.py' },
+    { name: 'app.ts', relativePath: 'repo/src/app.ts' },
+    { name: 'view.tsx', relativePath: 'repo/src/view.tsx' },
+    { name: 'helper.js', relativePath: 'repo/src/helper.js' },
+    { name: 'Main.java', relativePath: 'repo/src/Main.java' },
+    { name: 'main.go', relativePath: 'repo/cmd/main.go' },
+    { name: 'lib.rs', relativePath: 'repo/src/lib.rs' },
+    { name: 'package.json', relativePath: 'repo/package.json' },
+    { name: 'go.mod', relativePath: 'repo/go.mod' },
+    { name: 'Cargo.toml', relativePath: 'repo/Cargo.toml' },
+  ], fixedDate)
+  assert.equal(index.projectType, 'mixed')
+  assert.equal(index.summary.dartFiles, 1)
+  assert.equal(index.summary.pythonFiles, 1)
+  assert.equal(index.summary.otherSourceFiles, 6)
+  assert.equal(index.summary.manifestFiles, 3)
+  assert.deepEqual(new Set(index.files.filter((file) => file.kind === 'source').map((file) => file.language)), new Set(['dart', 'python', 'typescript', 'javascript', 'java', 'go', 'rust']))
+})

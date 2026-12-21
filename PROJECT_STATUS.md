@@ -1,7 +1,7 @@
 # DevAtlas — Project Status
 
 **Last updated:** 2026-12-21  
-**Current phase:** M25 — Function Intelligence & Call Graph MCP  
+**Current phase:** M26 — Shared multilingual browser and MCP adapters  
 **Published release:** [v0.2.0 — Windows x64 installer](https://github.com/sk620311488-ux/dev-atlas/releases/tag/v0.2.0)  
 **Repository:** Public, MIT licensed  
 **Default branch:** `main` (M25 integration merged)
@@ -15,8 +15,9 @@ DevAtlas is a local-first visual code-intelligence workspace. Its web app provid
 - Project Hub, workspace backup/restore, Atlas Graph, Knowledge Library, Technology Tracker, Timeline, and Storage Health.
 - Code Atlas repository import and module-first progressive navigation.
 - Separate Full Repository Graph view; it does not replace the progressive explorer.
-- Public GitHub repository import in the web app.
-- Local MCP scanner for Dart, Python, JavaScript, TypeScript, Java, Go, and Rust.
+- Public GitHub repository import in the web app, now supporting Dart, Python, JavaScript, TypeScript, Java, Go, and Rust.
+- Shared modular language adapters in src/lib/languages/adapters.mjs, used by browser Code Atlas and the MCP server.
+- Browser symbol extraction and verified import analysis for the seven supported languages; declared package inventory from Dart/Python, npm, Go, Cargo, Maven, and Gradle manifests.
 - MCP tools: `get_repository_summary`, `refresh_repository_index`, `search_code`, `get_symbol_context`, `get_dependencies`, `analyze_impact`, `list_modules`, `get_module`, `get_file`, `get_function_call_graph`, and `analyze_function_impact`.
 - Function/method call graph is separate from the main architecture graph, preserving its visibility and layout.
 
@@ -38,6 +39,7 @@ DevAtlas is a local-first visual code-intelligence workspace. Its web app provid
 | Scope | Result |
 |---|---|
 | M24 multi-language hardening | 98/98 tests passed; TypeScript check and production build passed — [run #50716350259](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50716350259) |
+| M26 shared multilingual browser/MCP adapters | 113/113 tests passed; TypeScript check and production build passed — [run #50801791409](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50801791409) |
 | M25 function-call MCP | 106/106 tests passed; TypeScript check and production build passed — [run #50717584037](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50717584037) |
 | MCP stdio protocol | Automated initialize, tools/list, and get_file smoke test passed in CI |
 | Main branch integration | 106/106 tests, TypeScript check, and production build passed — [run #50717809369](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50717809369) |
@@ -55,7 +57,8 @@ DevAtlas is a local-first visual code-intelligence workspace. Its web app provid
 
 - The language adapters are heuristic first-pass analysis, not full compiler ASTs.
 - JS/TS multiline imports, Java wildcard imports, complex Go build constraints, and Rust use trees are not fully parsed.
-- Full external package inventory for JavaScript/TypeScript, Java, Go, and Rust is not yet implemented.
+- Browser incremental caching currently covers Dart/Python only; JavaScript, TypeScript, Java, Go, and Rust are re-analysed locally on each browser import.
+- External manifest extraction is first-pass and does not resolve workspace inheritance, version catalogs, conditional dependencies, or lockfile-resolved versions.
 - Function call analysis cannot reliably resolve dynamic dispatch, reflection, aliases, callbacks, overloads, macros, or generated code.
 - Manual real-repository browser testing and host-specific MCP client testing remain outstanding.
 
@@ -86,3 +89,17 @@ DevAtlas is a local-first visual code-intelligence workspace. Its web app provid
 - Windows installer rebuilt and the previous v0.2.0 release/tag was replaced after tests and packaging succeeded — [run #50799313259](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50799313259).
 - Phone viewport smoke test at 390px: no page-level horizontal overflow; import fields stack, mobile navigation opens, and sidebar shows v0.2.0.
 - Physical-device visual, keyboard, and screen-reader verification remains pending.
+
+
+## M26 — Shared multilingual browser and MCP adapters (automated CI passed)
+
+- Added a shared adapter registry in src/lib/languages/adapters.mjs for Dart, Python, JavaScript, TypeScript, Java, Go, and Rust.
+- Kept mcp-server/languageSupport.mjs as a compatibility re-export, so MCP tools and browser Code Atlas consume the same adapter implementation.
+- Expanded browser repository indexing and public GitHub import to recognise all seven source languages and common ecosystem manifests.
+- Connected additional language declaration extraction and conservative verified dependency edges to browser Code Atlas.
+- Added first-pass package inventory parsing for npm, Go modules, Cargo, Maven, and Gradle alongside Dart/Python manifests.
+- Improved missing-branch and rate-limit error messages; added regression tests for multilingual indexing, declarations, imports, manifests, and GitHub default-branch selection.
+- Browser caps: 5,000 indexed files, 2 MiB per source file, 100 MiB source text per import, and 10,000 persisted symbols. Existing MCP caps remain 20,000 files and 50,000 symbols.
+- Browser incremental symbol/import caching remains Dart/Python only; additional languages are locally re-analysed on each import. Source text is not persisted or uploaded.
+- Automated CI passed: 113/113 tests, TypeScript check, and production build (run #50801791409).
+- Manual browser verification against real mixed-language repositories remains pending.

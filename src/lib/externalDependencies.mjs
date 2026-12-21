@@ -1,4 +1,4 @@
-const MANIFESTS = new Set(['pubspec.yaml','requirements.txt','pyproject.toml','pipfile','setup.py','setup.cfg'])
+const MANIFESTS = new Set(['pubspec.yaml','requirements.txt','pyproject.toml','pipfile','setup.py','setup.cfg','package.json','go.mod','cargo.toml','pom.xml','build.gradle','build.gradle.kts'])
 function clean(value) { return String(value ?? '').trim().replace(/^['"]|['"]$/g, '') }
 function add(result, seen, name, version, ecosystem, source) {
   const normalized = clean(name)
@@ -50,6 +50,43 @@ export function parseExternalDependencies(manifests) {
         if (/^\s*\[/.test(line)) inInstall = /^\s*\[options\]\s*$/i.test(line)
         else if (inInstall && /^\s+/.test(line)) parseRequirements(line.trim(), dependencies, seen, file.path ?? name)
       }
+    } else if (name === 'package.json') {
+      try {
+        const manifest = JSON.parse(content)
+        for (const section of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
+          for (const [packageName, version] of Object.entries(manifest[section] ?? {})) add(dependencies, seen, packageName, String(version), 'javascript', file.path ?? name)
+        }
+      } catch { /* malformed package manifests are ignored */ }
+    } else if (name === 'go.mod') {
+      let inRequire = false
+      for (const line of content.split(/\r?\n/)) {
+        if (/^\s*require\s*\(/.test(line)) { inRequire = true; continue }
+        if (inRequire && /^\s*\)/.test(line)) { inRequire = false; continue }
+        const match = line.match(/^\s*(?:require\s+)?([^\s]+)\s+(v[0-9][^\s]*)/)
+        if (match && (inRequire || /^\s*require\s+/.test(line))) add(dependencies, seen, match[1], match[2], 'go', file.path ?? name)
+      }
+    } else if (name === 'cargo.toml') {
+      let section = ''
+      for (const line of content.split(/\r?\n/)) {
+        const header = line.match(/^\s*\[([^\]]+)\]/)
+        if (header) { section = header[1].toLowerCase(); continue }
+        if (/^(dependencies|dev-dependencies|build-dependencies)(\.|$)/.test(section)) {
+          const item = line.match(/^\s*([A-Za-z0-9_-]+)\s*=\s*(.+?)\s*$/)
+          if (item) {
+            const version = item[2].match(/version\s*=\s*["']([^"']+)/)?.[1] ?? item[2].replace(/^["']|["']$/g, '')
+            add(dependencies, seen, item[1], version, 'rust', file.path ?? name)
+          }
+        }
+      }
+    } else if (name === 'pom.xml') {
+      for (const block of content.matchAll(/<dependency\b[^>]*>([\s\S]*?)<\/dependency>/g)) {
+        const group = block[1].match(/<groupId>\s*([^<]+)\s*<\/groupId>/)?.[1]
+        const artifact = block[1].match(/<artifactId>\s*([^<]+)\s*<\/artifactId>/)?.[1]
+        const version = block[1].match(/<version>\s*([^<]+)\s*<\/version>/)?.[1]
+        if (artifact) add(dependencies, seen, group ? group + ':' + artifact : artifact, version, 'java', file.path ?? name)
+      }
+    } else if (name === 'build.gradle' || name === 'build.gradle.kts') {
+      for (const match of content.matchAll(/(?:implementation|api|compileOnly|runtimeOnly|testImplementation)\s*[( ]\s*["']([^:"']+):([^:"']+):([^"']+)["']/g)) add(dependencies, seen, match[1] + ':' + match[2], match[3], 'java', file.path ?? name)
     } else if (name === 'setup.py') {
       for (const match of content.matchAll(/['"]([A-Za-z0-9_.-]+)\s*(===|==|~=|>=|<=|>|<)?\s*([^'"]*)['"]/g)) {
         add(dependencies, seen, match[1], (match[2] ?? '') + (match[3] ?? ''), 'python', file.path ?? name)
@@ -57,7 +94,7 @@ export function parseExternalDependencies(manifests) {
     }
   }
   dependencies.sort((a, b) => a.ecosystem.localeCompare(b.ecosystem) || a.name.localeCompare(b.name))
-  return { dependencies, summary: { total: dependencies.length, dart: dependencies.filter((item) => item.ecosystem === 'dart').length, python: dependencies.filter((item) => item.ecosystem === 'python').length } }
+  return { dependencies, summary: Object.fromEntries(['total', 'dart', 'python', 'javascript', 'go', 'rust', 'java'].map((ecosystem) => [ecosystem, ecosystem === 'total' ? dependencies.length : dependencies.filter((item) => item.ecosystem === ecosystem).length])) }
 }
 
 
@@ -65,7 +102,7 @@ export const EXTERNAL_DEPENDENCIES_KEY = 'dev-atlas.external-dependencies.v1'
 function defaultStorage() { try { return globalThis.localStorage ?? null } catch { return null } }
 function validDependency(item) {
   return item && typeof item.id === 'string' && typeof item.name === 'string' &&
-    typeof item.version === 'string' && ['dart', 'python'].includes(item.ecosystem) &&
+    typeof item.version === 'string' && ['dart', 'python', 'javascript', 'go', 'rust', 'java'].includes(item.ecosystem) &&
     typeof item.source === 'string' && item.status === 'declared'
 }
 export function saveExternalDependencies(dependencies, storage = defaultStorage()) {

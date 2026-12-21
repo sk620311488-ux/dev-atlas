@@ -25,6 +25,8 @@ import {
 } from '../../lib/dependencyGraph.mjs'
 import type { DependencyGraph, DependencyImportFile } from '../../lib/dependencyGraph.mjs'
 import { importPublicGitHubRepository } from '../../lib/githubRepository.mjs'
+import { extractAdditionalSymbols, buildAdditionalDependencyGraph } from '../../lib/languages/adapters.mjs'
+import type { AdapterSourceFile } from '../../lib/languages/adapters.mjs'
 import { parseExternalDependencies, loadExternalDependencies, saveExternalDependencies, clearExternalDependencies } from '../../lib/externalDependencies.mjs'
 import type { ExternalDependency } from '../../lib/externalDependencies.mjs'
 import { buildHierarchicalGraph } from '../../lib/hierarchicalGraph.mjs'
@@ -193,7 +195,7 @@ export function CodeAtlas() {
     event.currentTarget.value = ''
 
     if (index.files.length === 0) {
-      setImportMessage('No supported Dart or Python source files or project manifests were found.')
+      setImportMessage('No supported source files or dependency manifests were found. Supported languages: Dart, Python, JavaScript, TypeScript, Java, Go, and Rust.')
       return
     }
 
@@ -210,7 +212,7 @@ export function CodeAtlas() {
         file,
       ]))
       const sourceDescriptors = index.files
-        .filter((file) => file.kind === 'source')
+        .filter((file) => file.kind === 'source' && ['dart', 'python'].includes(file.language))
         .map((file) => {
           const selected = selectedByPath.get(file.path)
           return selected ? {
@@ -249,28 +251,80 @@ export function CodeAtlas() {
         try {
           const content = await file.text()
           totalBytes += file.size
-          const sourceFile = { path: descriptor.path, language: descriptor.language, content }
+          const sourceFile = { path: descriptor.path, language: descriptor.language as 'dart' | 'python', content }
           const result = buildSymbolIndex([sourceFile])
           const dependencyImports = extractDependencyImports(sourceFile)
-          scannedFiles.push({ ...descriptor, symbols: result.symbols, imports: dependencyImports?.imports ?? [] })
+          scannedFiles.push({ ...descriptor, language: descriptor.language as 'dart' | 'python', symbols: result.symbols, imports: dependencyImports?.imports ?? [] })
         } catch {
           skippedSourceFiles += 1
           // Keep the file metadata, but do not retain stale symbols for an unreadable changed file.
         }
       }
 
-      const symbolResult = mergeIncrementalSymbolCache(previousCache, plan, scannedFiles)
+      const baseSymbolResult = mergeIncrementalSymbolCache(previousCache, plan, scannedFiles)
       const dependencyCache = mergeDependencyImportCache(previousDependencyCache, dependencyPlan, scannedFiles as DependencyImportFile[])
       const manifest = selectedFiles.find((file) => ((file as File & { relativePath?: string }).relativePath || file.webkitRelativePath || file.name).split('/').at(-1)?.toLowerCase() === 'pubspec.yaml')
       let packageName = ''
-      if (manifest && manifest.size <= 1024 * 1024) {
+      if (manifest && manifest.size <= MAX_SYMBOL_SOURCE_FILE_BYTES) {
         try { packageName = (await manifest.text()).match(/^name:\s*([A-Za-z0-9_]+)/m)?.[1] ?? '' } catch { /* optional manifest metadata */ }
       }
       dependencyCache.packageName = packageName
       const dependencyResult = buildDependencyGraphFromCache(dependencyCache, { packageName })
       const manifestContents = await Promise.all(selectedFiles
-        .filter((file) => ['pubspec.yaml', 'requirements.txt', 'pyproject.toml', 'pipfile', 'setup.py', 'setup.cfg'].includes(((file as File & { relativePath?: string }).relativePath || file.webkitRelativePath || file.name).split('/').at(-1)?.toLowerCase() ?? ''))
-        .map(async (file) => ({ name: ((file as File & { relativePath?: string }).relativePath || file.webkitRelativePath || file.name).split('/').at(-1), path: (file as File & { relativePath?: string }).relativePath || file.webkitRelativePath || file.name, content: file.size <= 1024 * 1024 ? await file.text() : '' })))
+        .filter((file) => ['pubspec.yaml', 'requirements.txt', 'pyproject.toml', 'pipfile', 'setup.py', 'setup.cfg', 'package.json', 'go.mod', 'cargo.toml', 'pom.xml', 'build.gradle', 'build.gradle.kts'].includes(((file as File & { relativePath?: string }).relativePath || file.webkitRelativePath || file.name).split('/').at(-1)?.toLowerCase() ?? ''))
+        .map(async (file) => ({ name: ((file as File & { relativePath?: string }).relativePath || file.webkitRelativePath || file.name).split('/').at(-1), path: (file as File & { relativePath?: string }).relativePath || file.webkitRelativePath || file.name, content: file.size <= MAX_SYMBOL_SOURCE_FILE_BYTES ? await file.text() : '' })))
+      const additionalSourceFiles: AdapterSourceFile[] = []
+      for (const descriptor of index.files.filter((file) => file.kind === 'source' && !['dart', 'python'].includes(file.language))) {
+        const file = selectedByPath.get(descriptor.path)
+        if (!file || file.size > MAX_SYMBOL_SOURCE_FILE_BYTES || totalBytes + file.size > MAX_SYMBOL_SOURCE_TOTAL_BYTES) { skippedSourceFiles += 1; continue }
+        try {
+          const content = await file.text()
+          const bytes = new TextEncoder().encode(content).byteLength
+          if (bytes > MAX_SYMBOL_SOURCE_FILE_BYTES || totalBytes + bytes > MAX_SYMBOL_SOURCE_TOTAL_BYTES) { skippedSourceFiles += 1; continue }
+          totalBytes += bytes
+          additionalSourceFiles.push({ path: descriptor.path, language: descriptor.language as AdapterSourceFile['language'], content })
+        } catch { skippedSourceFiles += 1 }
+      }
+      const additionalSymbols: ReturnType<typeof extractAdditionalSymbols> = []
+      for (const file of additionalSourceFiles) {
+        const remaining: number = 10000 - baseSymbolResult.symbols.length - additionalSymbols.length
+        if (remaining <= 0) break
+        additionalSymbols.push(...extractAdditionalSymbols(file, remaining))
+      }
+      const symbolResult = {
+        ...baseSymbolResult,
+        symbols: baseSymbolResult.symbols.concat(additionalSymbols).slice(0, 10000),
+        summary: {
+          ...baseSymbolResult.summary,
+          totalSymbols: Math.min(10000, baseSymbolResult.symbols.length + additionalSymbols.length),
+          classes: baseSymbolResult.symbols.concat(additionalSymbols).filter((item) => item.kind === 'class').length,
+          functions: baseSymbolResult.symbols.concat(additionalSymbols).filter((item) => item.kind === 'function').length,
+          methods: baseSymbolResult.symbols.concat(additionalSymbols).filter((item) => item.kind === 'method').length,
+          other: baseSymbolResult.symbols.concat(additionalSymbols).filter((item) => !['class', 'function', 'method'].includes(item.kind)).length,
+          scannedFiles: baseSymbolResult.summary.scannedFiles + additionalSourceFiles.length,
+          scannedBytes: totalBytes,
+          skippedFiles: skippedSourceFiles,
+          truncated: baseSymbolResult.summary.truncated || baseSymbolResult.symbols.length + additionalSymbols.length >= 10000,
+        },
+      }
+      const goModules = manifestContents.filter((item) => item.name?.toLowerCase() === 'go.mod').flatMap((item) => {
+        const module = item.content.match(/^module\s+([^\s]+)/m)?.[1]
+        if (!module) return []
+        const directory = item.path.includes('/') ? item.path.slice(0, item.path.lastIndexOf('/')) : ''
+        return [{ module, directory }]
+      })
+      const additionalGraph = buildAdditionalDependencyGraph(additionalSourceFiles, goModules)
+      const combinedDependencyResult = {
+        ...dependencyResult,
+        edges: dependencyResult.edges.concat(additionalGraph.edges),
+        unresolved: dependencyResult.unresolved.concat(additionalGraph.unresolved),
+        summary: {
+          ...dependencyResult.summary,
+          filesAnalysed: dependencyResult.summary.filesAnalysed + additionalSourceFiles.length,
+          verifiedEdges: dependencyResult.edges.length + additionalGraph.edges.length,
+          unresolvedImports: dependencyResult.unresolved.length + additionalGraph.unresolved.length,
+        },
+      }
       const externalResult = parseExternalDependencies(manifestContents)
       setExternalDependencies(externalResult.dependencies)
       saveExternalDependencies(externalResult.dependencies)
@@ -280,14 +334,14 @@ export function CodeAtlas() {
       symbolResult.summary.skippedFiles = skippedSourceFiles
       setSymbols(symbolResult)
       setSelectedSymbolId(symbolResult.symbols[0]?.id ?? null)
-      const cacheSaved = saveIncrementalScanCache(symbolResult)
+      const cacheSaved = saveIncrementalScanCache(baseSymbolResult)
       const dependencyCacheSaved = saveDependencyImportCache(dependencyCache)
       const symbolsSaved = saveSymbolIndex(symbolResult)
-      setDependencies(dependencyResult)
-      setSelectedDependencyId(dependencyResult.edges[0]?.id ?? null)
+      setDependencies(combinedDependencyResult)
+      setSelectedDependencyId(combinedDependencyResult.edges[0]?.id ?? null)
       const scanLabel = forceRescan ? 'Full rescan' : 'Incremental scan'
       setImportMessage(
-        `${scanLabel}: ${plan.newFiles.length} new, ${plan.changedFiles.length} changed, ${plan.unchangedFiles.length} unchanged, and ${plan.deletedFiles.length} deleted source files; dependency cache ${dependencyPlan.newFiles.length} new, ${dependencyPlan.changedFiles.length} changed, ${dependencyPlan.unchangedFiles.length} unchanged, ${dependencyPlan.deletedFiles.length} deleted. Analysed ${symbolResult.summary.scannedFiles} files (${(symbolResult.summary.scannedBytes / 1024).toFixed(1)} KB); ${symbolResult.summary.totalSymbols} symbols and ${dependencyResult.summary.verifiedEdges} verified dependency edges are now indexed. ${skippedSourceFiles ? `${skippedSourceFiles} files were skipped by the safety/read limits. ` : ''}${!indexSaved || !cacheSaved || !dependencyCacheSaved || !symbolsSaved ? 'Browser storage could not save all metadata.' : ''} Source contents remain local and are not stored.`,
+        `${scanLabel}: ${plan.newFiles.length} new, ${plan.changedFiles.length} changed, ${plan.unchangedFiles.length} unchanged, and ${plan.deletedFiles.length} deleted source files; dependency cache ${dependencyPlan.newFiles.length} new, ${dependencyPlan.changedFiles.length} changed, ${dependencyPlan.unchangedFiles.length} unchanged, ${dependencyPlan.deletedFiles.length} deleted. Analysed ${symbolResult.summary.scannedFiles} files (${(symbolResult.summary.scannedBytes / 1024).toFixed(1)} KB); ${symbolResult.summary.totalSymbols} symbols and ${combinedDependencyResult.summary.verifiedEdges} verified dependency edges are now indexed. ${skippedSourceFiles ? `${skippedSourceFiles} files were skipped by the safety/read limits. ` : ''}${!indexSaved || !cacheSaved || !dependencyCacheSaved || !symbolsSaved ? 'Browser storage could not save all metadata.' : ''} Source contents remain local and are not stored.`,
       )
     } finally {
       setIsIndexingSymbols(false)
@@ -333,7 +387,7 @@ export function CodeAtlas() {
         <div>
           <div className="code-atlas-kicker">CODE ATLAS / CANVAS PREVIEW</div>
           <h2>Explore how software fits together.</h2>
-          <p>Import a Dart or Python project to build a local file, symbol, and evidence-backed dependency index.</p>
+          <p>Import a Dart, Python, JavaScript, TypeScript, Java, Go, or Rust project to build a local file, symbol, and evidence-backed dependency index.</p>
         </div>
         <span className="demo-indicator"><i /> {repository ? 'LIVE REPOSITORY GRAPH' : 'CANVAS DEMO'}</span>
       </div>
@@ -351,7 +405,7 @@ export function CodeAtlas() {
         <div className="repository-import-heading">
           <div>
             <h3 id="repository-import-title">Repository import</h3>
-            <p>Choose a Dart/Python project folder on desktop, or select multiple supported source files. Source contents are analysed locally and are not uploaded or saved.</p>
+            <p>Choose a project folder on desktop, or select multiple supported source files. Supports Dart, Python, JavaScript, TypeScript, Java, Go, and Rust. Source contents are analysed locally and are not uploaded or saved.</p>
           </div>
           <div className="repository-import-actions">
             <button type="button" onClick={() => { setForceFullRescan(false); openFilePicker('folder') }}>Choose folder</button>
@@ -371,6 +425,7 @@ export function CodeAtlas() {
               <span><strong>{repository.summary.totalFiles}</strong> indexed files</span>
               <span><strong>{repository.summary.dartFiles}</strong> Dart</span>
               <span><strong>{repository.summary.pythonFiles}</strong> Python</span>
+              <span><strong>{repository.summary.otherSourceFiles}</strong> JS/TS/Java/Go/Rust</span>
               <span><strong>{repository.summary.manifestFiles}</strong> manifests</span>
             </div>
             <div className="repository-symbol-panel">
@@ -470,7 +525,7 @@ export function CodeAtlas() {
           <>
             <div className="atlas-real-graph-status">
               <strong>LIVE HIERARCHICAL GRAPH</strong>
-              <span>{hierarchy.modules.length} modules · {repository.summary.dartFiles + repository.summary.pythonFiles} source files · {dependencies.edges.length} verified file connections</span>
+              <span>{hierarchy.modules.length} modules · {repository.summary.totalFiles - repository.summary.manifestFiles} source files · {dependencies.edges.length} verified file connections</span>
               {graphView === 'files' && activeModule ? <span>MODULE / {activeModule.path}</span> : <span>PROJECT / MODULE OVERVIEW</span>}
             </div>
 
@@ -558,7 +613,7 @@ export function CodeAtlas() {
       ) : (
         <aside className="atlas-inspector"><div className="atlas-inspector-top"><div><span>INSPECTOR / SAMPLE CANVAS</span><h3>{selected.title}</h3></div></div><p>{selected.description}</p></aside>
       )}
-      <p className="atlas-footnote">{repository ? "The canvas starts with repository modules, opens files only inside a selected module, and exposes connected modules when a selected file crosses module boundaries. Verified import evidence remains separate from manifest-declared external packages. GitHub import currently supports public repositories; manifest parsing and source resolution are first-pass heuristics." : "Imported file and symbol indexes are real local analysis results. The canvas shows sample modules until a repository is imported."} Source text stays local and is not uploaded or persisted.</p>
+      <p className="atlas-footnote">{repository ? "The canvas starts with repository modules, opens files only inside a selected module, and exposes connected modules when a selected file crosses module boundaries. Browser analysis supports Dart, Python, JavaScript, TypeScript, Java, Go, and Rust through shared modular language adapters. Verified import evidence remains separate from manifest-declared external packages. GitHub import supports public repositories; manifest parsing and source resolution are first-pass heuristics." : "Imported file and symbol indexes are real local analysis results. The canvas shows sample modules until a repository is imported."} Source text stays local and is not uploaded or persisted.</p>
     </section>
   )
 }

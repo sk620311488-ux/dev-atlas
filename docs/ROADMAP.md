@@ -285,3 +285,17 @@ The current milestone exposes the detailed function graph through MCP. A dedicat
 - [x] Replace the existing v0.2.0 release/tag only after the Windows build and packaging passed (run #50799313259).
 - [x] Verify the mobile page at a 390px viewport with no page-level horizontal overflow.
 - [ ] Complete physical Android/iOS, keyboard, and screen-reader testing.
+
+
+## M26 — Shared multilingual browser and MCP adapters (first implementation)
+
+- [x] Move the five additional language adapters into a shared module at src/lib/languages/adapters.mjs.
+- [x] Keep mcp-server/languageSupport.mjs as a compatibility re-export so MCP and browser use one implementation.
+- [x] Expand browser repository indexing and GitHub import to Dart, Python, JavaScript, TypeScript, Java, Go, and Rust.
+- [x] Connect additional-language symbol extraction and conservative verified import edges to the browser graph.
+- [x] Parse first-pass dependency declarations from package.json, go.mod, Cargo.toml, Maven pom.xml, and Gradle files.
+- [x] Add tests for seven-language indexing, declaration extraction, JS/TS relative imports, dependency manifests, and GitHub default-branch handling.
+- [x] Pass CI: 113/113 tests, TypeScript check, and production build — run #50801791409.
+- [ ] Manually import DevAtlas, a Flutter app, a Python project, a TypeScript repository, and representative Java/Go/Rust repositories in the browser.
+- [ ] Review graph edge accuracy against real repositories; heuristic adapters are not compiler-grade.
+- [ ] Add incremental cache support for the five additional languages in a later hardening pass.
