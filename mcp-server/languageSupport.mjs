@@ -56,7 +56,15 @@ function candidates(file, item, goModule) {
   const dir=file.path.includes('/')?file.path.slice(0,file.path.lastIndexOf('/')+1):''
   if (file.language==='javascript'||file.language==='typescript') {
     if(!item.specifier.startsWith('.')) return []
-    const base=dir+item.specifier
+    const parts = []
+    for (const part of (dir + item.specifier).split('/')) {
+      if (!part || part === '.') continue
+      if (part === '..') {
+        if (!parts.length) return []
+        parts.pop()
+      } else parts.push(part)
+    }
+    const base = parts.join('/')
     return [base, ...['.ts','.tsx','.js','.jsx','.mjs','.cjs','.d.ts'].map(x=>base+x), ...['index.ts','index.tsx','index.js','index.jsx'].map(x=>base+'/'+x)]
   }
   if(file.language==='java') return [item.specifier.replace(/\./g,'/')+'.java']
