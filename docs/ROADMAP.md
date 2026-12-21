@@ -235,7 +235,9 @@ Do not start later modules simply to increase feature count. Complete browser ve
 - [x] Automated CI passed: unit tests, TypeScript check, and production build (run #50714864065).
 - [ ] End-to-end MCP host verification remains pending.
 - [ ] Compiler-grade parsing and complete package-manifest intelligence remain out of scope.
-\n\n## M25 — Function Intelligence & Call Graph MCP (implementation complete; review pending)
+
+
+## M25 — Function Intelligence & Call Graph MCP (implementation complete; review pending)
 - [x] Build a separate function/method call graph from indexed source files across Dart, Python, JavaScript, TypeScript, Java, Go, and Rust.
 - [x] Expose \`get_function_call_graph\` and \`analyze_function_impact\` over MCP.
 - [x] Include source-line evidence, member-call candidate labels, and unresolved results for ambiguous or unindexed calls.
