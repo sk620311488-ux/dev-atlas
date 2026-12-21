@@ -95,3 +95,8 @@ npm run mcp:inspect -- /absolute/path/to/repository
 ```
 
 The inspector is an optional development utility; it is not required for normal MCP client use.
+
+
+## Automated protocol smoke test
+
+The Node test suite starts the MCP server as a child process against a temporary repository, performs the MCP initialize handshake, checks the registered tools (including the function-graph tools), and calls `get_file` to confirm that an indexed source excerpt is returned. This verifies the stdio protocol path in CI; host-specific configuration still needs a manual check in the target MCP client.
