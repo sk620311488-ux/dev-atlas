@@ -88,7 +88,7 @@ test('does not attribute a later function body to an expression-bodied arrow fun
   const sourceFiles = [{
     path: 'src/app.js',
     language: 'javascript',
-    content: 'const handler = () => fetchData();\\nfunction later() {\\n  hiddenCall();\\n}\\n',
+    content: 'const handler = () => fetchData();\nfunction later() {\n  hiddenCall();\n}\n',
   }]
   const symbols = [
     { id: 'src/app.js:1:function:handler', name: 'handler', kind: 'function', language: 'javascript', path: 'src/app.js', line: 1, signature: 'const handler = () => fetchData()' },
