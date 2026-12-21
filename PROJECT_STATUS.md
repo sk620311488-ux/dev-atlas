@@ -40,7 +40,7 @@ DevAtlas is a local-first visual code-intelligence workspace. Its web app provid
 |---|---|
 | M24 multi-language hardening | 98/98 tests passed; TypeScript check and production build passed — [run #50716350259](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50716350259) |
 | M25 function-call MCP | 105/105 tests passed; TypeScript check and production build passed — [run #50716724303](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50716724303) |
-| MCP stdio startup | Automated child-process smoke test passed in M25 CI |
+| MCP stdio startup | Automated MCP stdio initialize/tools-list/get_file protocol smoke test passed in M25 CI |
 | Final mainline integration | Pending CI on `feat/mcp-m25-mainline-release` |
 | External MCP host configuration | Not manually exercised with a specific host yet |
 | Browser/mobile/keyboard/screen-reader workflows | Manual verification still required |
