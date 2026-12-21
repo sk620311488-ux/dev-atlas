@@ -405,7 +405,7 @@ export function CodeAtlas() {
         <div className="repository-import-heading">
           <div>
             <h3 id="repository-import-title">Repository import</h3>
-            <p>Choose a Dart/Python project folder on desktop, or select multiple supported source files. Source contents are analysed locally and are not uploaded or saved.</p>
+            <p>Choose a project folder on desktop, or select multiple supported source files. Supports Dart, Python, JavaScript, TypeScript, Java, Go, and Rust. Source contents are analysed locally and are not uploaded or saved.</p>
           </div>
           <div className="repository-import-actions">
             <button type="button" onClick={() => { setForceFullRescan(false); openFilePicker('folder') }}>Choose folder</button>
