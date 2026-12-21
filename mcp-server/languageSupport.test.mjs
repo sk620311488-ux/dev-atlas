@@ -118,7 +118,7 @@ test('normalizes parent-directory JavaScript and TypeScript imports before resol
 })
 
 test('uses precomputed line positions for declarations after multiple lines', () => {
-  const file = { language: 'go', path: 'src/service.go', content: 'package service\\n\\n// comment\\nfunc Start() {}' }
+  const file = { language: 'go', path: 'src/service.go', content: 'package service\n\n// comment\nfunc Start() {}' }
   const symbols = extractAdditionalSymbols(file)
   assert.equal(symbols.find(item => item.name === 'Start')?.line, 4)
 })
