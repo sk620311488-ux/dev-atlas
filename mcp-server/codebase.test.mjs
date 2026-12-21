@@ -40,3 +40,32 @@ test('rejects paths outside the indexed repository', async () => {
     await rm(root, { recursive: true, force: true })
   }
 })
+
+test('indexes additional language modules and raises source capacity', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'devatlas-multi-'))
+  try {
+    await mkdir(path.join(root, 'web'), { recursive: true })
+    await mkdir(path.join(root, 'java', 'demo'), { recursive: true })
+    await mkdir(path.join(root, 'go', 'internal'), { recursive: true })
+    await mkdir(path.join(root, 'rust'), { recursive: true })
+    await writeFile(path.join(root, 'package.json'), '{"name":"fixture"}')
+    await writeFile(path.join(root, 'go.mod'), 'module example.com/demo')
+    await writeFile(path.join(root, 'web', 'main.ts'), "import { run } from './service'\n")
+    await writeFile(path.join(root, 'web', 'service.ts'), 'export function run() {}\n')
+    await writeFile(path.join(root, 'java', 'demo', 'Main.java'), 'package demo; import demo.Helper; class Main {}')
+    await writeFile(path.join(root, 'java', 'demo', 'Helper.java'), 'package demo; class Helper {}')
+    await writeFile(path.join(root, 'go', 'main.go'), 'import "example.com/demo/go/internal"')
+    await writeFile(path.join(root, 'go', 'internal', 'service.go'), 'package internal')
+    await writeFile(path.join(root, 'rust', 'main.rs'), 'mod service;')
+    await writeFile(path.join(root, 'rust', 'service.rs'), 'pub fn run() {}')
+    const service = await createCodebaseService(root)
+    const summary = await service.refresh()
+    assert.equal(summary.counts.files, 8)
+    assert.ok(summary.counts.symbols >= 4)
+    assert.ok(summary.counts.verifiedDependencies >= 3)
+    assert.equal(service.getDependencies('web/main.ts').outgoing.length, 1)
+    assert.equal(service.getDependencies('rust/main.rs').outgoing.length, 1)
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
