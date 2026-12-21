@@ -213,3 +213,49 @@ Do not start later modules simply to increase feature count. Complete browser ve
 - [x] Make the full graph independently scrollable horizontally and vertically.
 - [x] Fix connected-module navigation to use the destination module's canonical path.
 - [ ] Verify dense graph readability and selection behaviour on desktop browsers.
+
+
+## M23 — Local MCP agent intelligence (first implementation)
+
+- [x] Add a local stdio MCP server using the official MCP TypeScript server SDK.
+- [x] Reuse the existing Dart/Python symbol, dependency, and module-analysis functions.
+- [x] Expose read-only tools for repository summary, search, symbol context, dependencies, impact, modules, and bounded file excerpts.
+- [x] Add explicit repository-root configuration and an in-memory refresh workflow.
+- [x] Document MCP client setup, tool semantics, evidence rules, and analysis limits.
+- [x] Pass GitHub Actions unit tests, TypeScript check, and production build (M23 CI run #50706816784).
+- [ ] Manually connect at least one MCP host and verify tool calls against a real repository.
+- [ ] Evaluate persistent local indexing in a later phase.
+
+
+## M24 — Multi-language MCP scanning and large repository capacity
+- [x] Add JavaScript, TypeScript, Java, Go, and Rust source adapters alongside Dart/Python.
+- [x] Extract first-pass declarations and import statements for the five additional languages.
+- [x] Resolve selected local imports where the path/module convention is supported; keep unresolved imports separate.
+- [x] Raise local MCP scan bounds to 20,000 files, 2 MiB per source file, 100 MiB total source text, and 50,000 symbols.
+- [x] Automated CI passed: unit tests, TypeScript check, and production build (run #50714864065).
+- [ ] End-to-end MCP host verification remains pending.
+- [ ] Compiler-grade parsing and complete package-manifest intelligence remain out of scope.
+
+
+## M25 — Function Intelligence & Call Graph MCP (implementation complete; review pending)
+- [x] Build a separate function/method call graph from indexed source files across Dart, Python, JavaScript, TypeScript, Java, Go, and Rust.
+- [x] Expose `get_function_call_graph` and `analyze_function_impact` over MCP.
+- [x] Include source-line evidence, member-call candidate labels, and unresolved results for ambiguous or unindexed calls.
+- [x] Preserve cross-file edge endpoints in bounded file/symbol-scoped graph results.
+- [x] Keep function-level results separate from the main architecture graph to protect its visibility.
+- [x] Add regression tests for direct/member calls, ambiguous and unindexed calls, Java method declarations, cross-file scope, and impact traversal.
+- [x] Pass CI on M25 commit `888a0d98f93f5b87a165c0d36ebade007e63761f`: 95/95 tests, TypeScript check, and production build.
+- [ ] Manually connect an MCP host and verify tools against a real repository.
+- [ ] Improve compiler-aware symbol resolution in later language-specific phases.
+
+The current milestone exposes the detailed function graph through MCP. A dedicated in-app function graph view is a follow-up UI milestone.
+
+
+## M24 review hardening (integrated into M25)
+- [x] Fix JS/TS commented-import false positives and parent-relative path resolution
+- [x] Support grouped Go imports, nested Go modules, and package-wide dependency edges
+- [x] Resolve Java imports beneath Maven/Gradle source roots
+- [x] Separate the 10,000-symbol browser persistence cap from the 50,000-symbol MCP cap
+- [x] Bound symbol extraction during processing and use precomputed source line positions
+- [x] M24 CI passed 98/98 tests, TypeScript check, and production build (run #50716350259)
+- [ ] Re-run full M25 CI after syncing the fixes
