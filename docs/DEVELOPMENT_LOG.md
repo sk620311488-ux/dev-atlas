@@ -283,3 +283,6 @@ The mobile preview exposed a hierarchy bug: GitHub imports prefixed every file p
 - Integrated MCP server, seven-language scanner, function-call graph, regression tests, and updated project documentation.
 - Preserved Electron desktop build scripts and added MCP dependencies and commands.
 - Set the next release version to 0.2.0. Final mainline integration CI and release publication remain pending.
+
+
+- Hardened function-call body boundaries so expression-bodied arrow functions do not absorb calls from the next declaration; added a regression test.
