@@ -244,7 +244,7 @@ Do not start later modules simply to increase feature count. Complete browser ve
 - [x] Preserve cross-file edge endpoints in bounded file/symbol-scoped graph results.
 - [x] Keep function-level results separate from the main architecture graph to protect its visibility.
 - [x] Add regression tests for direct/member calls, ambiguous and unindexed calls, Java method declarations, cross-file scope, and impact traversal.
-- [x] Pass M25 integration CI: 105/105 tests, TypeScript check, production build, and MCP stdio startup smoke test (run #50716724303).
+- [x] Pass M25 integration CI: 106/106 tests, TypeScript check, production build, and MCP stdio protocol smoke test (latest integration CI pending).
 - [ ] Manually connect an MCP host and verify tools against a real repository.
 - [ ] Improve compiler-aware symbol resolution in later language-specific phases.
 
