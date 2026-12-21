@@ -45,7 +45,7 @@ async function walk(root, relative = '', output = []) {
   return output
 }
 
-function packageNameFromManifests(manifests) {
+function goModuleFromManifests(manifests) {\n  const manifest = manifests.find((file) => file.name.toLowerCase() === 'go.mod')\n  return manifest?.content.match(/^module\\s+([^\\s]+)/m)?.[1] ?? ''\n}\n\nfunction packageNameFromManifests(manifests) {
   const pubspec = manifests.find((file) => file.name.toLowerCase() === 'pubspec.yaml')
   if (!pubspec) return ''
   return pubspec.content.match(/^name:\s*([A-Za-z0-9_]+)/m)?.[1] ?? ''
@@ -104,7 +104,7 @@ export async function createCodebaseService(repositoryPath) {
     const symbols = { ...baseSymbols, symbols: baseSymbols.symbols.concat(extraSymbols).slice(0, 50000), summary: { ...baseSymbols.summary, totalSymbols: Math.min(50000, baseSymbols.symbols.length + extraSymbols.length), truncated: baseSymbols.symbols.length + extraSymbols.length > 50000 } }
     const packageName = packageNameFromManifests(manifests)
     const baseDependencies = buildDependencyGraph(sourceFiles.filter((file) => ['dart','python'].includes(file.language)), { packageName })
-    const additionalDependencies = buildAdditionalDependencyGraph(sourceFiles)
+    const additionalDependencies = buildAdditionalDependencyGraph(sourceFiles, goModuleFromManifests(manifests))
     const dependencies = { ...baseDependencies, edges: baseDependencies.edges.concat(additionalDependencies.edges), unresolved: baseDependencies.unresolved.concat(additionalDependencies.unresolved) }
     const hierarchy = buildHierarchicalGraph(repositoryIndex.files, dependencies.edges)
     const external = parseExternalDependencies(manifests)
