@@ -240,3 +240,32 @@ The mobile preview exposed a hierarchy bug: GitHub imports prefixed every file p
 - Full graph groups source files into module lanes and draws directional SVG paths for verified imports. Added all-connections and selected-file-focus modes.
 - Corrected connected-module navigation to use the canonical module path instead of its identifier.
 - CI and desktop browser verification are pending.
+
+
+## 2026-12-21 — M23 local MCP agent intelligence
+
+- Added a standalone stdio MCP server for local repository analysis.
+- Reused the existing deterministic Dart/Python indexing, symbol, dependency, external manifest, and hierarchical graph functions rather than creating a second parser.
+- Added read-only agent tools for repository summary, refresh, search, symbol context, verified dependencies, potential impact, modules, and bounded source excerpts.
+- Rewrote README around current DevAtlas visual code intelligence and documented local MCP setup and evidence semantics.
+- Automated CI and manual MCP-host verification remain pending.
+
+
+## 2026-12-21 — M24 multi-language and large-repository scanner
+
+- Added first-pass JavaScript, TypeScript, Java, Go, and Rust source adapters to the local MCP scanner; Dart and Python remain supported.
+- Added declaration extraction and explicit import discovery, with conservative local resolution for supported path/module layouts. Unresolved imports remain separate from verified edges.
+- Increased MCP discovery cap to 20,000 files, source file cap to 2 MiB, total source text cap to 100 MiB, and symbol cap to 50,000.
+- Added language-adapter tests. Automated CI and manual MCP-client verification are pending.
+- These are heuristic adapters, not compiler-grade parsers; external package inventory for the new ecosystems is not yet complete.
+\n\n## 2026-12-21 — M25 Function Intelligence & Call Graph MCP (implementation in progress)\n\n- Created `feat/m25-function-call-graph-mcp` from the M24 multi-language MCP branch.\n- Added a separate function/method call graph builder with source-line evidence and ambiguity reporting.\n- Added reverse function-level impact analysis for direct and transitive callers.\n- Exposed `get_function_call_graph` and `analyze_function_impact` as read-only MCP tools.\n- Kept function-level graph data separate from the main architecture graph so its visual density and visibility are not affected.\n- Current call extraction is heuristic static-name matching, not compiler-grade resolution; manual MCP-host verification and CI are pending.\n
+
+## 2026-12-21 — M24 review fixes integrated into M25
+
+- Synced the hardened multi-language adapters and resolver regression tests into the M25 branch.
+- JS/TS commented imports are ignored and parent-relative import paths are normalized before lookup.
+- Grouped Go imports, nested go.mod roots, and package-wide Go dependency edges are covered by tests.
+- Java imports resolve beneath detected Maven/Gradle source roots.
+- Symbol line evidence uses a precomputed line index; extraction enforces the 50,000-symbol MCP budget before accumulating results.
+- Browser localStorage retains its independent 10,000-symbol validation and persistence cap.
+- M24 CI passed 98/98 tests, TypeScript check, and production build (run #50716350259). M25 integration CI pending.
