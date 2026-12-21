@@ -45,11 +45,14 @@ async function walk(root, relative = '', output = []) {
   return output
 }
 
-function goModuleFromManifests(manifests) {
-  const manifest = manifests.find((file) => file.name.toLowerCase() === 'go.mod')
-  return manifest?.content.match(/^module\s+([^\s]+)/m)?.[1] ?? ''
+function goModulesFromManifests(manifests) {
+  return manifests.filter((file) => file.name.toLowerCase() === 'go.mod').flatMap((manifest) => {
+    const module = manifest.content.match(/^module\\s+([^\\s]+)/m)?.[1]
+    if (!module) return []
+    const directory = path.posix.dirname(manifest.path)
+    return [{ module, directory: directory === '.' ? '' : directory }]
+  })
 }
-
 function packageNameFromManifests(manifests) {
   const pubspec = manifests.find((file) => file.name.toLowerCase() === 'pubspec.yaml')
   if (!pubspec) return ''
