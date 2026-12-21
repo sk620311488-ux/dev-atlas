@@ -1,7 +1,7 @@
-import { readdir, readFile, stat } from 'node:fs/promises'
+import { readdir, readFile, realpath, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { buildRepositoryIndex } from '../src/lib/repositoryIndex.mjs'
-import { buildSymbolIndex, MAX_INDEXED_SYMBOLS, MAX_SYMBOL_SOURCE_FILE_BYTES, MAX_SYMBOL_SOURCE_TOTAL_BYTES } from '../src/lib/symbolIndex.mjs'
+import { buildSymbolIndex, MAX_SYMBOL_SOURCE_FILE_BYTES, MAX_SYMBOL_SOURCE_TOTAL_BYTES } from '../src/lib/symbolIndex.mjs'
 import { buildDependencyGraph } from '../src/lib/dependencyGraph.mjs'
 import { buildHierarchicalGraph } from '../src/lib/hierarchicalGraph.mjs'
 import { parseExternalDependencies } from '../src/lib/externalDependencies.mjs'
@@ -236,7 +236,9 @@ export async function createCodebaseService(repositoryPath) {
     if (!descriptor) throw new Error('Source file was not found in the indexed repository.')
     const from = Math.max(1, Math.floor(startLine))
     const to = Math.min(Math.max(from, Math.floor(endLine)), from + 199)
-    const content = await readFile(path.join(root, normalized), 'utf8')
+    const absolute = await realpath(path.join(root, normalized))
+    if (!absolute.startsWith(root + path.sep)) throw new Error('Resolved file path is outside the configured repository.')
+    const content = await readFile(absolute, 'utf8')
     const lines = content.split(/\r?\n/)
     return { path: normalized, startLine: from, endLine: Math.min(to, lines.length), content: lines.slice(from - 1, to).map((line, index) => String(from + index).padStart(5, ' ') + '  ' + line).join('\n') }
   }
