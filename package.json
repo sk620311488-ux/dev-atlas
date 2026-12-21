@@ -60,5 +60,6 @@
       "createStartMenuShortcut": true,
       "shortcutName": "DevAtlas"
     }
-  }
+  },
+  "description": "DevAtlas — local-first visual codebase architecture explorer with multilingual analysis and MCP intelligence."
 }
