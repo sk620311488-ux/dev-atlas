@@ -249,3 +249,12 @@ The mobile preview exposed a hierarchy bug: GitHub imports prefixed every file p
 - Added read-only agent tools for repository summary, refresh, search, symbol context, verified dependencies, potential impact, modules, and bounded source excerpts.
 - Rewrote README around current DevAtlas visual code intelligence and documented local MCP setup and evidence semantics.
 - Automated CI and manual MCP-host verification remain pending.
+
+
+## 2026-12-21 — M24 multi-language and large-repository scanner
+
+- Added first-pass JavaScript, TypeScript, Java, Go, and Rust source adapters to the local MCP scanner; Dart and Python remain supported.
+- Added declaration extraction and explicit import discovery, with conservative local resolution for supported path/module layouts. Unresolved imports remain separate from verified edges.
+- Increased MCP discovery cap to 20,000 files, source file cap to 2 MiB, total source text cap to 100 MiB, and symbol cap to 50,000.
+- Added language-adapter tests. Automated CI and manual MCP-client verification are pending.
+- These are heuristic adapters, not compiler-grade parsers; external package inventory for the new ecosystems is not yet complete.
