@@ -29,6 +29,8 @@ DevAtlas includes a local, read-only Model Context Protocol (MCP) server. MCP-co
 | `refresh_repository_index` | Re-scan after local code changes |
 | `search_code` | Search indexed files and extracted symbols |
 | `get_symbol_context` | Find a symbol and inspect its file-level dependency context |
+| `get_function_call_graph` | Build a separate function/method call graph without crowding the architecture graph |
+| `analyze_function_impact` | Find direct and transitive callers of a selected function or method |
 | `get_dependencies` | Read incoming, outgoing, and unresolved imports for a file |
 | `analyze_impact` | Find potential dependants using reverse verified-import traversal |
 | `list_modules` | List modules and verified cross-module relationships |
@@ -95,7 +97,7 @@ See [MCP setup and tool reference](docs/MCP_AGENT_INTEGRATION.md) for details.
 | Visual architecture | Progressive module/folder/file exploration and a separate full-repository graph |
 | Dependency intelligence | Evidence-backed Dart/Python import relationships |
 | Impact exploration | Direct and transitive potential dependants from verified imports |
-| Symbol intelligence | First-pass classes, functions, methods, and selected Dart declarations |
+| Symbol intelligence | First-pass classes, functions, methods, and selected Dart declarations; separate function call graph via MCP |
 | External packages | Manifest-declared Dart/Python dependencies, clearly separated from internal imports |
 | GitHub import in web app | Public repositories; GitHub API rate limits apply |
 | Agent integration | Local read-only MCP server over stdio |
@@ -104,10 +106,11 @@ See [MCP setup and tool reference](docs/MCP_AGENT_INTEGRATION.md) for details.
 ## Analysis coverage and limitations
 
 - The MCP scanner recognises Dart, Python, JavaScript, TypeScript, Java, Go, and Rust source files. It extracts first-pass declarations and import relationships for all seven languages; resolution coverage varies by ecosystem.
-- The scanner indexes up to 5,000 supported files, reads source files up to 1 MiB each, and caps source text at 20 MiB per scan. Symbol extraction is capped at 10,000 declarations.
+- The MCP scanner indexes up to 20,000 supported files, reads source files up to 2 MiB each, and caps source text at 100 MiB per scan. Symbol extraction is capped at 50,000 declarations.
 - Symbol and import extraction are heuristic first-pass analysis, not compiler-grade parsing. Complex syntax, dynamic imports, generated code, and some package layouts may be missed.
 - A dependency is marked verified only when an explicit import/export/part directive resolves to another indexed source file. Unresolved imports are not promoted to verified edges.
 - Reverse dependency traversal reports potential impact, not guaranteed runtime breakage.
+- Function call relationships are a separate detailed graph. Unique-name matches are heuristic static candidates, not compiler- or runtime-proven calls; ambiguous names are kept unresolved. Main architecture graph visibility is unchanged.
 - External packages are inferred from supported manifests; a declaration does not prove a package is installed or used.
 - The MCP server reads only the repository path explicitly supplied at launch. It does not scan the whole computer, follow directory symlinks, modify source files, or execute project code.
 - The index is a point-in-time snapshot. Call `refresh_repository_index` after changing files.
