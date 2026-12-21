@@ -36,3 +36,89 @@ test('resolves explicit local imports for JS, TS, Java, Go and Rust only when ta
   assert.ok(graph.edges.some(edge => edge.from === 'rust/main.rs' && edge.to === 'rust/service.rs'))
   assert.ok(graph.unresolved.length >= 0)
 })
+
+
+test('ignores commented-out JavaScript and TypeScript imports', () => {
+  const file = { language: 'typescript', path: 'src/main.ts', content: [
+    "// import { fake } from './fake'",
+    "/* import { hidden } from './hidden' */",
+    "import { real } from './real'",
+  ].join('\n') }
+  const imports = extractAdditionalImports(file)
+  assert.deepEqual(imports.map(item => item.specifier), ['./real'])
+  const graph = buildAdditionalDependencyGraph([
+    file,
+    { language: 'typescript', path: 'src/fake.ts', content: '' },
+    { language: 'typescript', path: 'src/hidden.ts', content: '' },
+    { language: 'typescript', path: 'src/real.ts', content: '' },
+  ])
+  assert.deepEqual(graph.edges.map(edge => edge.to), ['src/real.ts'])
+})
+
+test('reads grouped Go imports and resolves every source file in the imported package', () => {
+  const importer = { language: 'go', path: 'cmd/main.go', content: [
+    'import (',
+    '  "example.com/app/internal/store"',
+    '  alias "example.com/app/internal/cache"',
+    ')',
+  ].join('\n') }
+  const imports = extractAdditionalImports(importer)
+  assert.deepEqual(imports.map(item => item.specifier), [
+    'example.com/app/internal/store',
+    'example.com/app/internal/cache',
+  ])
+  const files = [
+    importer,
+    { language: 'go', path: 'internal/store/store.go', content: 'package store' },
+    { language: 'go', path: 'internal/store/memory.go', content: 'package store' },
+    { language: 'go', path: 'internal/cache/cache.go', content: 'package cache' },
+  ]
+  const graph = buildAdditionalDependencyGraph(files, [{ module: 'example.com/app', directory: '' }])
+  assert.deepEqual(new Set(graph.edges.map(edge => edge.to)), new Set([
+    'internal/store/store.go', 'internal/store/memory.go', 'internal/cache/cache.go',
+  ]))
+})
+
+test('resolves Java imports beneath Maven and Gradle source roots', () => {
+  const files = [
+    { language: 'java', path: 'src/main/java/com/acme/App.java', content: 'import com.acme.util.Helper;' },
+    { language: 'java', path: 'src/main/java/com/acme/util/Helper.java', content: 'class Helper {}' },
+  ]
+  const graph = buildAdditionalDependencyGraph(files)
+  assert.equal(graph.edges.length, 1)
+  assert.equal(graph.edges[0].to, 'src/main/java/com/acme/util/Helper.java')
+})
+
+test('resolves nested Go modules relative to their own go.mod directory', () => {
+  const files = [
+    { language: 'go', path: 'services/catalog/cmd/main.go', content: 'import "example.com/catalog/internal/store"' },
+    { language: 'go', path: 'services/catalog/internal/store/store.go', content: 'package store' },
+  ]
+  const graph = buildAdditionalDependencyGraph(files, [
+    { module: 'example.com/catalog', directory: 'services/catalog' },
+  ])
+  assert.equal(graph.edges.length, 1)
+  assert.equal(graph.edges[0].to, 'services/catalog/internal/store/store.go')
+})
+
+test('caps additional-language symbol extraction at the remaining global budget', () => {
+  const file = { language: 'javascript', path: 'src/many.js', content: 'function alpha() {}\nfunction beta() {}\nfunction gamma() {}' }
+  assert.equal(extractAdditionalSymbols(file, 2).length, 2)
+})
+
+
+test('normalizes parent-directory JavaScript and TypeScript imports before resolution', () => {
+  const files = [
+    { language: 'typescript', path: 'src/pages/app.ts', content: "import { helper } from '../utils/helper'" },
+    { language: 'typescript', path: 'src/utils/helper.ts', content: 'export function helper() {}' },
+  ]
+  const graph = buildAdditionalDependencyGraph(files)
+  assert.equal(graph.edges.length, 1)
+  assert.equal(graph.edges[0].to, 'src/utils/helper.ts')
+})
+
+test('uses precomputed line positions for declarations after multiple lines', () => {
+  const file = { language: 'go', path: 'src/service.go', content: 'package service\n\n// comment\nfunc Start() {}' }
+  const symbols = extractAdditionalSymbols(file)
+  assert.equal(symbols.find(item => item.name === 'Start')?.line, 4)
+})
