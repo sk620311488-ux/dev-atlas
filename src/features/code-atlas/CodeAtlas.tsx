@@ -265,14 +265,14 @@ export function CodeAtlas() {
       const dependencyCache = mergeDependencyImportCache(previousDependencyCache, dependencyPlan, scannedFiles as DependencyImportFile[])
       const manifest = selectedFiles.find((file) => ((file as File & { relativePath?: string }).relativePath || file.webkitRelativePath || file.name).split('/').at(-1)?.toLowerCase() === 'pubspec.yaml')
       let packageName = ''
-      if (manifest && manifest.size <= 1024 * 1024) {
+      if (manifest && manifest.size <= MAX_SYMBOL_SOURCE_FILE_BYTES) {
         try { packageName = (await manifest.text()).match(/^name:\s*([A-Za-z0-9_]+)/m)?.[1] ?? '' } catch { /* optional manifest metadata */ }
       }
       dependencyCache.packageName = packageName
       const dependencyResult = buildDependencyGraphFromCache(dependencyCache, { packageName })
       const manifestContents = await Promise.all(selectedFiles
         .filter((file) => ['pubspec.yaml', 'requirements.txt', 'pyproject.toml', 'pipfile', 'setup.py', 'setup.cfg', 'package.json', 'go.mod', 'cargo.toml', 'pom.xml', 'build.gradle', 'build.gradle.kts'].includes(((file as File & { relativePath?: string }).relativePath || file.webkitRelativePath || file.name).split('/').at(-1)?.toLowerCase() ?? ''))
-        .map(async (file) => ({ name: ((file as File & { relativePath?: string }).relativePath || file.webkitRelativePath || file.name).split('/').at(-1), path: (file as File & { relativePath?: string }).relativePath || file.webkitRelativePath || file.name, content: file.size <= 1024 * 1024 ? await file.text() : '' })))
+        .map(async (file) => ({ name: ((file as File & { relativePath?: string }).relativePath || file.webkitRelativePath || file.name).split('/').at(-1), path: (file as File & { relativePath?: string }).relativePath || file.webkitRelativePath || file.name, content: file.size <= MAX_SYMBOL_SOURCE_FILE_BYTES ? await file.text() : '' })))
       const additionalSourceFiles: AdapterSourceFile[] = []
       for (const descriptor of index.files.filter((file) => file.kind === 'source' && !['dart', 'python'].includes(file.language))) {
         const file = selectedByPath.get(descriptor.path)
@@ -285,7 +285,12 @@ export function CodeAtlas() {
           additionalSourceFiles.push({ path: descriptor.path, language: descriptor.language as AdapterSourceFile['language'], content })
         } catch { skippedSourceFiles += 1 }
       }
-      const additionalSymbols = additionalSourceFiles.flatMap((file) => extractAdditionalSymbols(file, Math.max(0, 10000 - baseSymbolResult.symbols.length)))
+      const additionalSymbols = []
+      for (const file of additionalSourceFiles) {
+        const remaining = 10000 - baseSymbolResult.symbols.length - additionalSymbols.length
+        if (remaining <= 0) break
+        additionalSymbols.push(...extractAdditionalSymbols(file, remaining))
+      }
       const symbolResult = {
         ...baseSymbolResult,
         symbols: baseSymbolResult.symbols.concat(additionalSymbols).slice(0, 10000),
