@@ -319,4 +319,4 @@ The mobile preview exposed a hierarchy bug: GitHub imports prefixed every file p
 - Added first-pass external dependency extraction for npm, Go modules, Cargo, Maven, and Gradle manifests.
 - Improved default-branch and GitHub rate-limit messages and added tests for multilingual indexing, adapter declarations, dependency edges, manifests, and default-branch selection.
 - Source text remains transient and is not persisted or uploaded by DevAtlas. Browser and MCP analysis share adapters but retain separate index limits.
-- CI and manual browser verification are pending.
+- CI passed: 113/113 tests, TypeScript check, and production build (run #50801791409). Manual real-repository browser verification remains pending.
