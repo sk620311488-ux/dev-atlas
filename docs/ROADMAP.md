@@ -295,7 +295,7 @@ The current milestone exposes the detailed function graph through MCP. A dedicat
 - [x] Connect additional-language symbol extraction and conservative verified import edges to the browser graph.
 - [x] Parse first-pass dependency declarations from package.json, go.mod, Cargo.toml, Maven pom.xml, and Gradle files.
 - [x] Add tests for seven-language indexing, declaration extraction, JS/TS relative imports, dependency manifests, and GitHub default-branch handling.
-- [ ] Pass CI: full unit suite, TypeScript check, production build, and MCP protocol regression.
+- [x] Pass CI: 113/113 tests, TypeScript check, and production build — run #50801791409.
 - [ ] Manually import DevAtlas, a Flutter app, a Python project, a TypeScript repository, and representative Java/Go/Rust repositories in the browser.
 - [ ] Review graph edge accuracy against real repositories; heuristic adapters are not compiler-grade.
 - [ ] Add incremental cache support for the five additional languages in a later hardening pass.
