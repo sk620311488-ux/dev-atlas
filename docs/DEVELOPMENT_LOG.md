@@ -259,3 +259,13 @@ The mobile preview exposed a hierarchy bug: GitHub imports prefixed every file p
 - Added language-adapter tests. Automated CI and manual MCP-client verification are pending.
 - These are heuristic adapters, not compiler-grade parsers; external package inventory for the new ecosystems is not yet complete.
 \n\n## 2026-12-21 — M25 Function Intelligence & Call Graph MCP (implementation in progress)\n\n- Created `feat/m25-function-call-graph-mcp` from the M24 multi-language MCP branch.\n- Added a separate function/method call graph builder with source-line evidence and ambiguity reporting.\n- Added reverse function-level impact analysis for direct and transitive callers.\n- Exposed `get_function_call_graph` and `analyze_function_impact` as read-only MCP tools.\n- Kept function-level graph data separate from the main architecture graph so its visual density and visibility are not affected.\n- Current call extraction is heuristic static-name matching, not compiler-grade resolution; manual MCP-host verification and CI are pending.\n
+
+## 2026-12-21 — M24 review fixes integrated into M25
+
+- Synced the hardened multi-language adapters and resolver regression tests into the M25 branch.
+- JS/TS commented imports are ignored and parent-relative import paths are normalized before lookup.
+- Grouped Go imports, nested go.mod roots, and package-wide Go dependency edges are covered by tests.
+- Java imports resolve beneath detected Maven/Gradle source roots.
+- Symbol line evidence uses a precomputed line index; extraction enforces the 50,000-symbol MCP budget before accumulating results.
+- Browser localStorage retains its independent 10,000-symbol validation and persistence cap.
+- M24 CI passed 98/98 tests, TypeScript check, and production build (run #50716350259). M25 integration CI pending.
