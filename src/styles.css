@@ -501,3 +501,33 @@ button{cursor:pointer}
 .atlas-full-graph-node>b{color:#7b965a;font:7px 'DM Mono',monospace}
 .atlas-full-graph-note{margin:10px 0 0;color:#84919d;font-size:9px;line-height:1.5}
 @media(max-width:700px){.atlas-full-graph-panel{padding:9px}.atlas-full-graph-scroll{max-height:620px}.atlas-mode-switch{width:100%}.atlas-mode-switch button{flex:1}}
+
+
+/* Responsive recovery — prevent tablet/mobile Code Atlas controls from widening the page. */
+@media (max-width: 760px) {
+  html, body, #root, .app-shell, .main-panel, .content, .code-atlas { min-width: 0; max-width: 100%; }
+  .content { padding-left: 14px; padding-right: 14px; }
+  .welcome-row, .code-atlas-heading, .repository-import-heading, .repository-index-heading { align-items: stretch; flex-direction: column; }
+  .welcome-row h1 { overflow-wrap: anywhere; }
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .github-import-panel { min-width: 0; padding: 13px; }
+  .github-import-fields { grid-template-columns: minmax(0, 1fr); width: 100%; }
+  .github-import-fields input, .github-import-fields button { width: 100%; min-width: 0; max-width: 100%; }
+  .repository-import-heading { gap: 12px; padding: 14px 13px; }
+  .repository-import-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .repository-import-actions button { min-width: 0; white-space: normal; }
+  .repository-import-actions button:last-child:nth-child(3) { grid-column: 1 / -1; }
+  .repository-import-message, .github-import-note, .code-atlas-heading p { overflow-wrap: anywhere; }
+  .repository-index-heading > div { max-width: 100%; }
+  .repository-index-heading strong, .repository-index-heading span { overflow-wrap: anywhere; white-space: normal; }
+  .atlas-toolbar { height: auto; min-height: 52px; flex-wrap: wrap; padding: 9px; }
+  .atlas-search { width: 100%; }
+  .atlas-tools { max-width: 100%; flex-wrap: wrap; }
+  .atlas-progressive-detail, .atlas-module-detail-redesign { grid-template-columns: minmax(0, 1fr); }
+  .atlas-full-graph-panel, .atlas-progressive, .atlas-visual-graph { min-width: 0; max-width: 100%; }
+  .page-footer { flex-wrap: wrap; overflow-wrap: anywhere; }
+}
+@media (max-width: 420px) {
+  .stats-grid, .repository-import-actions { grid-template-columns: minmax(0, 1fr); }
+  .repository-import-actions button:last-child:nth-child(3) { grid-column: auto; }
+}
