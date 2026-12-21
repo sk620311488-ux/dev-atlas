@@ -1,7 +1,7 @@
 export const REPOSITORY_SYMBOLS_KEY = 'dev-atlas.repository-symbols.v1'
-export const MAX_SYMBOL_SOURCE_FILE_BYTES = 1024 * 1024
-export const MAX_SYMBOL_SOURCE_TOTAL_BYTES = 20 * 1024 * 1024
-export const MAX_INDEXED_SYMBOLS = 10000
+export const MAX_SYMBOL_SOURCE_FILE_BYTES = 2 * 1024 * 1024
+export const MAX_SYMBOL_SOURCE_TOTAL_BYTES = 100 * 1024 * 1024
+export const MAX_INDEXED_SYMBOLS = 50000
 
 const IDENTIFIER = '[A-Za-z_$][\\w$]*'
 
