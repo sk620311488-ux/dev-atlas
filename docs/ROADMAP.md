@@ -234,3 +234,13 @@ Do not start later modules simply to increase feature count. Complete browser ve
 - [x] Raise local MCP scan bounds to 20,000 files, 2 MiB per source file, 100 MiB total source text, and 50,000 symbols.
 - [ ] Automated CI and end-to-end MCP host verification pending.
 - [ ] Compiler-grade parsing and complete package-manifest intelligence remain out of scope.
+
+
+## M24 — Multi-language MCP scanning and larger repository capacity (review hardening)
+- [x] Add first-pass JavaScript, TypeScript, Java, Go, and Rust adapters alongside Dart/Python
+- [x] Normalize JS/TS relative paths and ignore commented-out imports
+- [x] Parse grouped Go imports, nested Go module roots, and all indexed files in imported Go packages
+- [x] Resolve Java package imports beneath detected Maven/Gradle source roots
+- [x] Keep the browser localStorage symbol cap separate from the 50,000-symbol MCP cap
+- [x] Enforce the global MCP symbol budget during extraction and precompute line lookup for declaration evidence
+- [ ] Verify automated CI and MCP-host connection after review fixes
