@@ -258,14 +258,28 @@ The mobile preview exposed a hierarchy bug: GitHub imports prefixed every file p
 - Increased MCP discovery cap to 20,000 files, source file cap to 2 MiB, total source text cap to 100 MiB, and symbol cap to 50,000.
 - Added language-adapter tests. Automated CI and manual MCP-client verification are pending.
 - These are heuristic adapters, not compiler-grade parsers; external package inventory for the new ecosystems is not yet complete.
-\n\n## 2026-12-21 — M25 Function Intelligence & Call Graph MCP (implementation in progress)\n\n- Created `feat/m25-function-call-graph-mcp` from the M24 multi-language MCP branch.\n- Added a separate function/method call graph builder with source-line evidence and ambiguity reporting.\n- Added reverse function-level impact analysis for direct and transitive callers.\n- Exposed `get_function_call_graph` and `analyze_function_impact` as read-only MCP tools.\n- Kept function-level graph data separate from the main architecture graph so its visual density and visibility are not affected.\n- Current call extraction is heuristic static-name matching, not compiler-grade resolution; manual MCP-host verification and CI are pending.\n
+\n\n## 2026-12-21 — M25 Function Intelligence & Call Graph MCP
 
-## 2026-12-21 — M24 review fixes integrated into M25
+- Added a separate function/method call graph for Dart, Python, JavaScript, TypeScript, Java, Go, and Rust.
+- Exposed `get_function_call_graph` and `analyze_function_impact` through the local read-only MCP server.
+- Added source-line evidence, member-call candidate labels, unresolved-call reporting, and bounded cross-file graph results.
+- Kept function-level intelligence separate from the main architecture graph.
+- Added regression coverage for direct and member calls, ambiguous and unindexed targets, Java declarations, cross-file scope, and impact traversal.
+- Added an automated child-process smoke test that starts the MCP server against a selected local fixture and confirms stdio readiness.
+- Final M25 CI passed 105/105 tests, TypeScript check, and production build (run #50716724303).
 
-- Synced the hardened multi-language adapters and resolver regression tests into the M25 branch.
-- JS/TS commented imports are ignored and parent-relative import paths are normalized before lookup.
-- Grouped Go imports, nested go.mod roots, and package-wide Go dependency edges are covered by tests.
-- Java imports resolve beneath detected Maven/Gradle source roots.
-- Symbol line evidence uses a precomputed line index; extraction enforces the 50,000-symbol MCP budget before accumulating results.
-- Browser localStorage retains its independent 10,000-symbol validation and persistence cap.
-- M24 CI passed 98/98 tests, TypeScript check, and production build (run #50716350259). M25 integration CI pending.
+## 2026-12-21 — M24 review hardening integrated into M25
+
+- Fixed JS/TS commented-import false positives and parent-relative path normalization.
+- Added grouped Go import parsing, nested go.mod root tracking, and dependency edges to every indexed file in an imported Go package.
+- Added Java import resolution beneath detected Maven/Gradle source roots.
+- Replaced repeated source-prefix scans for symbol line numbers with a precomputed line-start index.
+- Enforced the global MCP symbol budget during extraction; kept browser-persisted symbol metadata at its separate 10,000-symbol cap.
+- M24 CI passed 98/98 tests, TypeScript check, and production build (run #50716350259).
+
+## 2026-12-21 — Mainline release integration
+
+- Created a release integration branch from main rather than merging the older M22 feature branch wholesale; this preserves the existing Electron packaging and Pages workflows.
+- Integrated MCP server, seven-language scanner, function-call graph, regression tests, and updated project documentation.
+- Preserved Electron desktop build scripts and added MCP dependencies and commands.
+- Set the next release version to 0.2.0. Final mainline integration CI and release publication remain pending.
