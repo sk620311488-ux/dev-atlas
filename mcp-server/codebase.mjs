@@ -45,7 +45,11 @@ async function walk(root, relative = '', output = []) {
   return output
 }
 
-function goModuleFromManifests(manifests) {\n  const manifest = manifests.find((file) => file.name.toLowerCase() === 'go.mod')\n  return manifest?.content.match(/^module\\s+([^\\s]+)/m)?.[1] ?? ''\n}\n\nfunction packageNameFromManifests(manifests) {
+function goModuleFromManifests(manifests) {
+  const manifest = manifests.find((file) => file.name.toLowerCase() === 'go.mod')\n  return manifest?.content.match(/^module\s+([^\s]+)/m)?.[1] ?? ''
+}
+
+function packageNameFromManifests(manifests) {
   const pubspec = manifests.find((file) => file.name.toLowerCase() === 'pubspec.yaml')
   if (!pubspec) return ''
   return pubspec.content.match(/^name:\s*([A-Za-z0-9_]+)/m)?.[1] ?? ''
