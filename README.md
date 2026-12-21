@@ -95,17 +95,18 @@ See [MCP setup and tool reference](docs/MCP_AGENT_INTEGRATION.md) for details.
 | Area | Current implementation |
 |---|---|
 | Visual architecture | Progressive module/folder/file exploration and a separate full-repository graph |
-| Dependency intelligence | Evidence-backed Dart/Python import relationships |
+| Dependency intelligence | Evidence-backed import relationships across Dart, Python, JavaScript, TypeScript, Java, Go, and Rust |
 | Impact exploration | Direct and transitive potential dependants from verified imports |
-| Symbol intelligence | First-pass classes, functions, methods, and selected Dart declarations; separate function call graph via MCP |
-| External packages | Manifest-declared Dart/Python dependencies, clearly separated from internal imports |
-| GitHub import in web app | Public repositories; GitHub API rate limits apply |
+| Symbol intelligence | First-pass declarations across seven languages; separate function call graph via MCP |
+| External packages | Manifest-declared Dart, Python, JavaScript, Go, Rust, and Java dependencies, separate from internal imports |
+| GitHub import in web app | Public repositories with seven-language source detection and GitHub rate-limit guidance |
 | Agent integration | Local read-only MCP server over stdio |
 | Workspace features | Project Hub, Atlas Graph, Knowledge Library, Technology Tracker, Timeline, backup and Storage Health |
 
 ## Analysis coverage and limitations
 
-- The MCP scanner recognises Dart, Python, JavaScript, TypeScript, Java, Go, and Rust source files. It extracts first-pass declarations and import relationships for all seven languages; resolution coverage varies by ecosystem.
+- Both the browser Code Atlas and local MCP scanner recognise Dart, Python, JavaScript, TypeScript, Java, Go, and Rust source files. Shared modular adapters in `src/lib/languages/adapters.mjs` are used by the browser and MCP server, avoiding a separate browser-only language implementation.
+- Browser indexing supports up to 5,000 files, source files up to 2 MiB each, 100 MiB total source text per import, and 10,000 persisted symbols. The local MCP scanner retains its separate 20,000-file and 50,000-symbol limits.
 - The MCP scanner indexes up to 20,000 supported files, reads source files up to 2 MiB each, and caps source text at 100 MiB per scan. Symbol extraction is capped at 50,000 declarations.
 - Symbol and import extraction are heuristic first-pass analysis, not compiler-grade parsing. Complex syntax, dynamic imports, generated code, and some package layouts may be missed.
 - A dependency is marked verified only when an explicit import/export/part directive resolves to another indexed source file. Unresolved imports are not promoted to verified edges.
@@ -114,7 +115,8 @@ See [MCP setup and tool reference](docs/MCP_AGENT_INTEGRATION.md) for details.
 - External packages are inferred from supported manifests; a declaration does not prove a package is installed or used.
 - The MCP server reads only the repository path explicitly supplied at launch. It does not scan the whole computer, follow directory symlinks, modify source files, or execute project code.
 - The index is a point-in-time snapshot. Call `refresh_repository_index` after changing files.
-- The browser app's localStorage index and the MCP server's local index are separate. The MCP server scans the configured local checkout; it does not read browser storage.
+- The browser app's localStorage index and the MCP server's in-memory local index are separate. The MCP server scans the configured local checkout; it does not read browser storage.
+- Browser incremental caching currently reuses Dart/Python symbol and import metadata; the additional five language adapters are re-analysed locally on each browser import. Source text is not persisted.
 
 ## Web app development
 
@@ -167,4 +169,4 @@ DevAtlas is licensed under the [MIT License](LICENSE).
 
 The Code Atlas import controls, repository status, module explorer, and inspector adapt to narrow screens. The full repository graph remains an independently scrollable canvas so dense file relationships can be explored without shrinking every node. GitHub API rate-limit responses are shown with a retry/folder-import recovery message.
 
-The browser repository importer currently analyses Dart and Python source files. The local MCP server has additional first-pass adapters for JavaScript, TypeScript, Java, Go, and Rust; those MCP adapters do not imply that the browser graph currently supports those languages.
+The browser repository importer and local MCP scanner share modular adapters for Dart, Python, JavaScript, TypeScript, Java, Go, and Rust. The adapters are heuristic first-pass analysis, not compiler-grade parsers.
