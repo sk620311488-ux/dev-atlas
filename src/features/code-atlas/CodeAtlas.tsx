@@ -285,9 +285,9 @@ export function CodeAtlas() {
           additionalSourceFiles.push({ path: descriptor.path, language: descriptor.language as AdapterSourceFile['language'], content })
         } catch { skippedSourceFiles += 1 }
       }
-      const additionalSymbols = []
+      const additionalSymbols: ReturnType<typeof extractAdditionalSymbols> = []
       for (const file of additionalSourceFiles) {
-        const remaining = 10000 - baseSymbolResult.symbols.length - additionalSymbols.length
+        const remaining: number = 10000 - baseSymbolResult.symbols.length - additionalSymbols.length
         if (remaining <= 0) break
         additionalSymbols.push(...extractAdditionalSymbols(file, remaining))
       }
