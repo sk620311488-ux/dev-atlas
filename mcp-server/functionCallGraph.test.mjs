@@ -54,3 +54,13 @@ test('records member-call candidates once with absolute source-line evidence', (
   assert.equal(graph.edges[0].status, 'unique-name-candidate')
   assert.deepEqual(graph.edges[0].evidence, { path: 'src/app.ts', line: 2, expression: 'run' })
 })
+
+
+test('reports calls without an indexed target as unresolved', () => {
+  const sourceFiles = [{ path: 'app.py', language: 'python', content: 'def run():\n    fetch_data()\n' }]
+  const symbols = [
+    { id: 'app.py:1:function:run', name: 'run', kind: 'function', language: 'python', path: 'app.py', line: 1, signature: 'def run():' },
+  ]
+  const graph = buildFunctionCallGraph(sourceFiles, symbols)
+  assert.ok(graph.unresolved.some((item) => item.name === 'fetch_data' && item.reason === 'no-indexed-target'))
+})
