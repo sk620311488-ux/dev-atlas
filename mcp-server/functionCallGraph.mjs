@@ -68,7 +68,7 @@ function callsInBody(body, baseLine) {
   for (const match of body.matchAll(MEMBER_CALL)) {
     const name = match[1]
     if (CONTROL.has(name)) continue
-    calls.push({ name, line: lineNumber(body, match.index + offset), callKind: 'member' })
+    calls.push({ name, line: baseLine + lineNumber(body, match.index) - 1, callKind: 'member' })
   }
   const unique = new Map()
   for (const call of calls) unique.set([call.line, call.name, call.callKind].join(':'), call)
@@ -104,7 +104,7 @@ export function buildFunctionCallGraph(sourceFiles, symbols) {
           id: [caller.id, target.id, call.line].join('->'),
           from: caller.id, to: target.id,
           relation: call.callKind === 'member' ? 'method-call-candidate' : 'function-call',
-          status: 'verified-static-name',
+          status: 'unique-name-candidate',
           evidence: { path: caller.path, line: call.line, expression: call.name },
         })
       } else if (candidates.length > 1) {
