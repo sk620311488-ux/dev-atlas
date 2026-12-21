@@ -292,6 +292,10 @@ export function CodeAtlas() {
         summary: {
           ...baseSymbolResult.summary,
           totalSymbols: Math.min(10000, baseSymbolResult.symbols.length + additionalSymbols.length),
+          classes: baseSymbolResult.symbols.concat(additionalSymbols).filter((item) => item.kind === 'class').length,
+          functions: baseSymbolResult.symbols.concat(additionalSymbols).filter((item) => item.kind === 'function').length,
+          methods: baseSymbolResult.symbols.concat(additionalSymbols).filter((item) => item.kind === 'method').length,
+          other: baseSymbolResult.symbols.concat(additionalSymbols).filter((item) => !['class', 'function', 'method'].includes(item.kind)).length,
           scannedFiles: baseSymbolResult.summary.scannedFiles + additionalSourceFiles.length,
           scannedBytes: totalBytes,
           skippedFiles: skippedSourceFiles,
