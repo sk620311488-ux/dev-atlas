@@ -1,7 +1,7 @@
 export interface DependencyImportRecord { specifier: string; line: number; statement: string; kind: string; importedNames?: string[]; relative?: boolean }
 export interface DependencyImportFile { path: string; language: 'dart' | 'python'; size: number; lastModified: number; imports: DependencyImportRecord[] }
 export interface DependencyImportCache { schemaVersion: 1; packageName?: string; files: DependencyImportFile[] }
-export interface DependencyEdge { id: string; from: string; to: string; language: 'dart' | 'python'; line: number; statement: string; specifier: string; kind: string; evidence: { path: string; line: number }; status: 'verified' }
+export interface DependencyEdge { id: string; from: string; to: string; language: import('./symbolIndex.mjs').SymbolLanguage; line: number; statement: string; specifier: string; kind: string; evidence: { path: string; line: number }; status: 'verified' }
 export interface UnresolvedDependency { from: string; specifier: string; line: number; statement: string; kind: string; reason: 'external-or-unmatched-package' | 'not-found-in-selected-files' }
 export interface DependencyGraph { schemaVersion: 1; edges: DependencyEdge[]; unresolved: UnresolvedDependency[]; summary: { filesAnalysed: number; verifiedEdges: number; unresolvedImports: number; pythonEdges: number; dartEdges: number } }
 export function extractDependencyImports(file: {path:string;language:'dart'|'python';content:string}): {path:string;language:'dart'|'python';imports:DependencyImportRecord[]} | null
