@@ -239,12 +239,12 @@ Do not start later modules simply to increase feature count. Complete browser ve
 
 ## M25 — Function Intelligence & Call Graph MCP (implementation complete; review pending)
 - [x] Build a separate function/method call graph from indexed source files across Dart, Python, JavaScript, TypeScript, Java, Go, and Rust.
-- [x] Expose \`get_function_call_graph\` and \`analyze_function_impact\` over MCP.
+- [x] Expose `get_function_call_graph` and `analyze_function_impact` over MCP.
 - [x] Include source-line evidence, member-call candidate labels, and unresolved results for ambiguous or unindexed calls.
 - [x] Preserve cross-file edge endpoints in bounded file/symbol-scoped graph results.
 - [x] Keep function-level results separate from the main architecture graph to protect its visibility.
 - [x] Add regression tests for direct/member calls, ambiguous and unindexed calls, Java method declarations, cross-file scope, and impact traversal.
-- [x] Pass CI on M25 commit \`888a0d98f93f5b87a165c0d36ebade007e63761f\`: 95/95 tests, TypeScript check, and production build.
+- [x] Pass CI on M25 commit `888a0d98f93f5b87a165c0d36ebade007e63761f`: 95/95 tests, TypeScript check, and production build.
 - [ ] Manually connect an MCP host and verify tools against a real repository.
 - [ ] Improve compiler-aware symbol resolution in later language-specific phases.
 
