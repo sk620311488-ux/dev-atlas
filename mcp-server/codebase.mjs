@@ -51,9 +51,10 @@ function packageNameFromManifests(manifests) {
 
 export async function createCodebaseService(repositoryPath) {
   if (!repositoryPath || !path.isAbsolute(repositoryPath)) throw new Error('Provide an absolute repository path.')
-  const root = await path.resolve(repositoryPath)
+  const root = await realpath(path.resolve(repositoryPath))
   const rootInfo = await stat(root)
   if (!rootInfo.isDirectory()) throw new Error('Repository path must be a directory.')
+  if (root === path.parse(root).root) throw new Error('Choose a project directory, not a filesystem root.')
 
   let snapshot = null
 
@@ -70,7 +71,8 @@ export async function createCodebaseService(repositoryPath) {
       if (descriptor.kind === 'manifest') {
         if (descriptor.size > MAX_MANIFEST_BYTES) continue
         try {
-          manifests.push({ ...descriptor, content: await readFile(absolute, 'utf8') })
+          const content = await readFile(absolute, 'utf8')
+          if (Buffer.byteLength(content, 'utf8') <= MAX_MANIFEST_BYTES) manifests.push({ ...descriptor, content })
         } catch { /* unreadable manifests are omitted */ }
         continue
       }
@@ -80,8 +82,13 @@ export async function createCodebaseService(repositoryPath) {
       }
       try {
         const content = await readFile(absolute, 'utf8')
-        scannedBytes += descriptor.size
-        sourceFiles.push({ ...descriptor, content })
+        const actualBytes = Buffer.byteLength(content, 'utf8')
+        if (actualBytes > MAX_SYMBOL_SOURCE_FILE_BYTES || scannedBytes + actualBytes > MAX_SYMBOL_SOURCE_TOTAL_BYTES) {
+          skippedSourceFiles += 1
+          continue
+        }
+        scannedBytes += actualBytes
+        sourceFiles.push({ ...descriptor, size: actualBytes, content })
       } catch {
         skippedSourceFiles += 1
       }
