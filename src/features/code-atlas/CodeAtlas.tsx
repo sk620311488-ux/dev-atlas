@@ -26,6 +26,7 @@ import {
 import type { DependencyGraph, DependencyImportFile } from '../../lib/dependencyGraph.mjs'
 import { importPublicGitHubRepository } from '../../lib/githubRepository.mjs'
 import { extractAdditionalSymbols, buildAdditionalDependencyGraph } from '../../lib/languages/adapters.mjs'
+import type { AdapterSourceFile } from '../../lib/languages/adapters.mjs'
 import { parseExternalDependencies, loadExternalDependencies, saveExternalDependencies, clearExternalDependencies } from '../../lib/externalDependencies.mjs'
 import type { ExternalDependency } from '../../lib/externalDependencies.mjs'
 import { buildHierarchicalGraph } from '../../lib/hierarchicalGraph.mjs'
@@ -272,7 +273,7 @@ export function CodeAtlas() {
       const manifestContents = await Promise.all(selectedFiles
         .filter((file) => ['pubspec.yaml', 'requirements.txt', 'pyproject.toml', 'pipfile', 'setup.py', 'setup.cfg', 'package.json', 'go.mod', 'cargo.toml', 'pom.xml', 'build.gradle', 'build.gradle.kts'].includes(((file as File & { relativePath?: string }).relativePath || file.webkitRelativePath || file.name).split('/').at(-1)?.toLowerCase() ?? ''))
         .map(async (file) => ({ name: ((file as File & { relativePath?: string }).relativePath || file.webkitRelativePath || file.name).split('/').at(-1), path: (file as File & { relativePath?: string }).relativePath || file.webkitRelativePath || file.name, content: file.size <= 1024 * 1024 ? await file.text() : '' })))
-      const additionalSourceFiles: Array<{ path: string; language: string; content: string }> = []
+      const additionalSourceFiles: AdapterSourceFile[] = []
       for (const descriptor of index.files.filter((file) => file.kind === 'source' && !['dart', 'python'].includes(file.language))) {
         const file = selectedByPath.get(descriptor.path)
         if (!file || file.size > MAX_SYMBOL_SOURCE_FILE_BYTES || totalBytes + file.size > MAX_SYMBOL_SOURCE_TOTAL_BYTES) { skippedSourceFiles += 1; continue }
@@ -281,7 +282,7 @@ export function CodeAtlas() {
           const bytes = new TextEncoder().encode(content).byteLength
           if (bytes > MAX_SYMBOL_SOURCE_FILE_BYTES || totalBytes + bytes > MAX_SYMBOL_SOURCE_TOTAL_BYTES) { skippedSourceFiles += 1; continue }
           totalBytes += bytes
-          additionalSourceFiles.push({ path: descriptor.path, language: descriptor.language, content })
+          additionalSourceFiles.push({ path: descriptor.path, language: descriptor.language as AdapterSourceFile['language'], content })
         } catch { skippedSourceFiles += 1 }
       }
       const additionalSymbols = additionalSourceFiles.flatMap((file) => extractAdditionalSymbols(file, Math.max(0, 10000 - baseSymbolResult.symbols.length)))
@@ -415,6 +416,7 @@ export function CodeAtlas() {
               <span><strong>{repository.summary.totalFiles}</strong> indexed files</span>
               <span><strong>{repository.summary.dartFiles}</strong> Dart</span>
               <span><strong>{repository.summary.pythonFiles}</strong> Python</span>
+              <span><strong>{repository.summary.otherSourceFiles}</strong> JS/TS/Java/Go/Rust</span>
               <span><strong>{repository.summary.manifestFiles}</strong> manifests</span>
             </div>
             <div className="repository-symbol-panel">
@@ -514,7 +516,7 @@ export function CodeAtlas() {
           <>
             <div className="atlas-real-graph-status">
               <strong>LIVE HIERARCHICAL GRAPH</strong>
-              <span>{hierarchy.modules.length} modules · {repository.summary.dartFiles + repository.summary.pythonFiles} source files · {dependencies.edges.length} verified file connections</span>
+              <span>{hierarchy.modules.length} modules · {repository.summary.totalFiles - repository.summary.manifestFiles} source files · {dependencies.edges.length} verified file connections</span>
               {graphView === 'files' && activeModule ? <span>MODULE / {activeModule.path}</span> : <span>PROJECT / MODULE OVERVIEW</span>}
             </div>
 
