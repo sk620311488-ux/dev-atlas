@@ -94,7 +94,7 @@ export function parseExternalDependencies(manifests) {
     }
   }
   dependencies.sort((a, b) => a.ecosystem.localeCompare(b.ecosystem) || a.name.localeCompare(b.name))
-  return { dependencies, summary: { total: dependencies.length, dart: dependencies.filter((item) => item.ecosystem === 'dart').length, python: dependencies.filter((item) => item.ecosystem === 'python').length } }
+  return { dependencies, summary: Object.fromEntries(['total', 'dart', 'python', 'javascript', 'go', 'rust', 'java'].map((ecosystem) => [ecosystem, ecosystem === 'total' ? dependencies.length : dependencies.filter((item) => item.ecosystem === ecosystem).length])) }
 }
 
 
