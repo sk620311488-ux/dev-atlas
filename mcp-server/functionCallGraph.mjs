@@ -107,10 +107,10 @@ export function buildFunctionCallGraph(sourceFiles, symbols) {
           status: 'unique-name-candidate',
           evidence: { path: caller.path, line: call.line, expression: call.name },
         })
-      } else if (candidates.length > 1) {
+      } else {
         unresolved.push({
           from: caller.id, name: call.name, line: call.line,
-          reason: 'ambiguous-symbol-name',
+          reason: candidates.length > 1 ? 'ambiguous-symbol-name' : 'no-indexed-target',
           candidates: candidates.map((candidate) => candidate.id),
         })
       }
