@@ -124,7 +124,7 @@ export function buildFunctionCallGraph(sourceFiles, symbols) {
       'Call extraction is heuristic and does not use compiler ASTs or runtime tracing.',
       'A unique matching symbol name is a static candidate, not proof of runtime dispatch; member calls are explicitly labelled as candidates.',
       'Dynamic dispatch, reflection, callbacks, aliases, decorators, macros, function pointers, overloads, and generated code may be missed or ambiguous.',
-      'Only calls with one indexed target by name are emitted as edges; ambiguous and external calls remain unresolved or omitted.',
+      'Only calls with one indexed target by name are emitted as edges; ambiguous names and calls without an indexed target are returned as unresolved.',
     ],
   }
 }
