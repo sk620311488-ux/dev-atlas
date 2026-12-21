@@ -222,9 +222,9 @@ Do not start later modules simply to increase feature count. Complete browser ve
 - [x] Expose read-only tools for repository summary, search, symbol context, dependencies, impact, modules, and bounded file excerpts.
 - [x] Add explicit repository-root configuration and an in-memory refresh workflow.
 - [x] Document MCP client setup, tool semantics, evidence rules, and analysis limits.
-- [ ] Pass GitHub Actions unit tests, TypeScript check, and production build.
+- [x] Pass GitHub Actions unit tests, TypeScript check, and production build (M23 CI run #50706816784).
 - [ ] Manually connect at least one MCP host and verify tool calls against a real repository.
-- [ ] Evaluate persistent local indexing and broader language support in a later phase.
+- [ ] Evaluate persistent local indexing in a later phase.
 
 
 ## M24 — Multi-language MCP scanning and large repository capacity
@@ -232,6 +232,18 @@ Do not start later modules simply to increase feature count. Complete browser ve
 - [x] Extract first-pass declarations and import statements for the five additional languages.
 - [x] Resolve selected local imports where the path/module convention is supported; keep unresolved imports separate.
 - [x] Raise local MCP scan bounds to 20,000 files, 2 MiB per source file, 100 MiB total source text, and 50,000 symbols.
-- [ ] Automated CI and end-to-end MCP host verification pending.
+- [x] Automated CI passed: unit tests, TypeScript check, and production build (run #50714864065).
+- [ ] End-to-end MCP host verification remains pending.
 - [ ] Compiler-grade parsing and complete package-manifest intelligence remain out of scope.
-\n\n## M25 — Function Intelligence & Call Graph MCP (implementation in progress)\n- [x] Build a separate function/method call graph from indexed source files.\n- [x] Expose `get_function_call_graph` and `analyze_function_impact` over MCP.\n- [x] Include source-line evidence and keep ambiguous call targets unresolved.\n- [x] Keep function-level graph data separate from the main architecture graph to protect its visibility.\n- [ ] Add broader language-specific fixtures and improve call-scope extraction.\n- [ ] Pass CI and manually test with an MCP host on representative repositories.\n- [ ] Improve compiler-aware symbol resolution in later language-specific phases.\n
+\n\n## M25 — Function Intelligence & Call Graph MCP (implementation complete; review pending)
+- [x] Build a separate function/method call graph from indexed source files across Dart, Python, JavaScript, TypeScript, Java, Go, and Rust.
+- [x] Expose \`get_function_call_graph\` and \`analyze_function_impact\` over MCP.
+- [x] Include source-line evidence, member-call candidate labels, and unresolved results for ambiguous or unindexed calls.
+- [x] Preserve cross-file edge endpoints in bounded file/symbol-scoped graph results.
+- [x] Keep function-level results separate from the main architecture graph to protect its visibility.
+- [x] Add regression tests for direct/member calls, ambiguous and unindexed calls, Java method declarations, cross-file scope, and impact traversal.
+- [x] Pass CI on M25 commit \`888a0d98f93f5b87a165c0d36ebade007e63761f\`: 95/95 tests, TypeScript check, and production build.
+- [ ] Manually connect an MCP host and verify tools against a real repository.
+- [ ] Improve compiler-aware symbol resolution in later language-specific phases.
+
+The current milestone exposes the detailed function graph through MCP. A dedicated in-app function graph view is a follow-up UI milestone.
