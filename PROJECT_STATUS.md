@@ -2,10 +2,9 @@
 
 **Last updated:** 2026-12-21  
 **Current phase:** M25 — Function Intelligence & Call Graph MCP  
-**Published release:** v0.1.0 (prerelease; older feature baseline)  
-**Next release target:** v0.2.0  
+**Published release:** [v0.2.0 — Windows x64 installer](https://github.com/sk620311488-ux/dev-atlas/releases/tag/v0.2.0)  
 **Repository:** Public, MIT licensed  
-**Current integration branch:** `feat/mcp-m25-mainline-release` (created from main; final integration CI pending)
+**Default branch:** `main` (M25 integration merged)
 
 ## Product summary
 
@@ -41,17 +40,16 @@ DevAtlas is a local-first visual code-intelligence workspace. Its web app provid
 | M24 multi-language hardening | 98/98 tests passed; TypeScript check and production build passed — [run #50716350259](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50716350259) |
 | M25 function-call MCP | 106/106 tests passed; TypeScript check and production build passed (latest integration CI pending)(https://github.com/sk620311488-ux/dev-atlas/actions/runs/50716724303) |
 | MCP stdio startup | Automated MCP stdio initialize/tools-list/get_file protocol smoke test passed in M25 CI |
-| Final mainline integration | Pending CI on `feat/mcp-m25-mainline-release` |
+| Main branch integration | 106/106 tests, TypeScript check, and production build passed — [run #50717809369](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50717809369) |
 | External MCP host configuration | Not manually exercised with a specific host yet |
 | Browser/mobile/keyboard/screen-reader workflows | Manual verification still required |
 
 ## Release and deployment
 
-- Existing v0.1.0 prerelease contains an older baseline.
-- The integration branch preserves the existing Electron desktop packaging configuration and adds MCP dependencies/scripts.
-- v0.2.0 will be published only after the mainline integration CI passes.
-- GitHub Pages deploys automatically from a successful push to `main`; the live site must be checked after deployment.
-- Windows installer publication is a separate manual workflow dispatch and will use tag `v0.2.0`.
+- v0.2.0 is published as a full GitHub Release with the Windows x64 installer: [DevAtlas.Setup.0.2.0.exe](https://github.com/sk620311488-ux/dev-atlas/releases/download/v0.2.0/DevAtlas.Setup.0.2.0.exe).
+- The existing Electron desktop packaging configuration is preserved.
+- GitHub Pages deployment from `main` completed successfully — [run #50717809365](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50717809365).
+- The main-branch build completed successfully — [run #50717809369](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50717809369).
 
 ## Known limitations
 
