@@ -2,11 +2,11 @@
 
 This is the persistent handover note for future development sessions. Source code and actual check results take priority over plans.
 
-**Last updated:** 2026-12-17  
-**Current phase:** M15 — Verified Dependency Graph first implementation  
+**Last updated:** 2026-12-21  
+**Current phase:** M24 — Multi-language MCP scanning and larger repository capacity  
 **Current release:** Not released  
 **Repository visibility:** Public  
-**Active feature branch:** `feat/verified-dependency-graph`  
+**Active feature branch:** `feat/m24-multilanguage-large-repo`  
 **Open pull request:** [PR #4](https://github.com/sk620311488-ux/dev-atlas/pull/4) is a draft targeting `feat/combined-backup`; it contains the M09 recovery work and the M10 mobile-navigation merge. PR #5 was merged into this feature branch, not into `main`.
 
 ## Product summary
