@@ -142,8 +142,9 @@ export function analyzeFunctionImpact(graph, symbolId, maxDepth = 20) {
   const queue = (reverse.get(node.id) ?? []).map((edge) => ({ id: edge.from, depth: 1, edge }))
   const affected = []
   const cap = Math.min(Math.max(Number(maxDepth) || 20, 1), 50)
-  while (queue.length) {
-    const current = queue.shift()
+  let cursor = 0
+  while (cursor < queue.length) {
+    const current = queue[cursor++]
     if (visited.has(current.id) || current.depth > cap) continue
     visited.add(current.id)
     const caller = graph.nodes.find((item) => item.id === current.id)
