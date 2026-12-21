@@ -47,7 +47,7 @@ async function walk(root, relative = '', output = []) {
 
 function goModulesFromManifests(manifests) {
   return manifests.filter((file) => file.name.toLowerCase() === 'go.mod').flatMap((manifest) => {
-    const module = manifest.content.match(/^module\\s+([^\\s]+)/m)?.[1]
+    const module = manifest.content.match(/^module\s+([^\s]+)/m)?.[1]
     if (!module) return []
     const directory = path.posix.dirname(manifest.path)
     return [{ module, directory: directory === '.' ? '' : directory }]
