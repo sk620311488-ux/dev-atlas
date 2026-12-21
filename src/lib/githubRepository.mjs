@@ -52,7 +52,12 @@ export async function importPublicGitHubRepository(input, options = {}) {
   const treeUrl = 'https://api.github.com/repos/' + parsed.fullName + '/git/trees/' + encodeURIComponent(branch) + '?recursive=1'
   const treeResponse = await fetcher(treeUrl, { headers })
   if (!treeResponse.ok) {
-    if (treeResponse.status === 403 || treeResponse.status === 429) throw new Error('GitHub API rate limit reached while reading branch "' + branch + '". Wait before retrying, or use Choose folder.')
+    if (treeResponse.status === 403 || treeResponse.status === 429) {
+      const reset = Number(treeResponse.headers?.get?.('x-ratelimit-reset'))
+      const retryAt = Number.isFinite(reset) && reset > 0 ? ' Retry after ' + new Date(reset * 1000).toLocaleTimeString() + '.' : ' Wait before retrying.'
+      throw new Error('GitHub API rate limit reached while reading branch "' + branch + '" (HTTP ' + treeResponse.status + ').' + retryAt + ' You can also use Choose folder.')
+    }
+    if (treeResponse.status === 404) throw new Error('Branch "' + branch + '" was not found (HTTP 404). Leave the branch blank to use the detected default branch: ' + metadata.default_branch + '.')
     throw new Error('Could not read branch "' + branch + '" (HTTP ' + treeResponse.status + '). Leave the branch blank to use the repository default, or check the branch name and public access.')
   }
   const tree = await treeResponse.json()
