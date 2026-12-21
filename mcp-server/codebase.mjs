@@ -1,0 +1,255 @@
+import { readdir, readFile, stat } from 'node:fs/promises'
+import path from 'node:path'
+import { buildRepositoryIndex } from '../src/lib/repositoryIndex.mjs'
+import { buildSymbolIndex, MAX_INDEXED_SYMBOLS, MAX_SYMBOL_SOURCE_FILE_BYTES, MAX_SYMBOL_SOURCE_TOTAL_BYTES } from '../src/lib/symbolIndex.mjs'
+import { buildDependencyGraph } from '../src/lib/dependencyGraph.mjs'
+import { buildHierarchicalGraph } from '../src/lib/hierarchicalGraph.mjs'
+import { parseExternalDependencies } from '../src/lib/externalDependencies.mjs'
+
+const IGNORED = new Set(['.git', '.dart_tool', '.idea', '.pytest_cache', '.mypy_cache', '.tox', '.venv', '.next', '.gradle', '__pycache__', 'build', 'coverage', 'dist', 'node_modules', 'pods', 'target', 'venv', 'vendor'])
+const MAX_FILES = 5000
+const MAX_MANIFEST_BYTES = 1024 * 1024
+
+function jsonResult(value) {
+  return JSON.stringify(value, null, 2)
+}
+
+function safeRelativePath(value) {
+  const normalized = String(value ?? '').replace(/\\/g, '/')
+  if (!normalized || normalized.startsWith('/') || normalized.split('/').some((part) => part === '..')) return null
+  return normalized.replace(/^\.\//, '')
+}
+
+async function walk(root, relative = '', output = []) {
+  const directory = path.join(root, relative)
+  const entries = await readdir(directory, { withFileTypes: true })
+  entries.sort((a, b) => a.name.localeCompare(b.name))
+  for (const entry of entries) {
+    if (output.length >= MAX_FILES) break
+    if (entry.name.startsWith('.') && entry.name !== '.github') continue
+    if (IGNORED.has(entry.name.toLowerCase())) continue
+    const child = relative ? relative + '/' + entry.name : entry.name
+    if (entry.isDirectory()) {
+      await walk(root, child, output)
+      continue
+    }
+    if (!entry.isFile()) continue
+    const extension = path.extname(entry.name).toLowerCase()
+    const lower = entry.name.toLowerCase()
+    if (extension !== '.dart' && extension !== '.py' && !['pubspec.yaml', 'requirements.txt', 'pyproject.toml', 'pipfile', 'setup.py', 'setup.cfg'].includes(lower)) continue
+    const info = await stat(path.join(root, child))
+    output.push({ path: child, name: entry.name, size: info.size, lastModified: info.mtimeMs, language: extension === '.dart' ? 'dart' : extension === '.py' ? 'python' : 'config', kind: extension ? 'source' : 'manifest' })
+  }
+  return output
+}
+
+function packageNameFromManifests(manifests) {
+  const pubspec = manifests.find((file) => file.name.toLowerCase() === 'pubspec.yaml')
+  if (!pubspec) return ''
+  return pubspec.content.match(/^name:\s*([A-Za-z0-9_]+)/m)?.[1] ?? ''
+}
+
+export async function createCodebaseService(repositoryPath) {
+  if (!repositoryPath || !path.isAbsolute(repositoryPath)) throw new Error('Provide an absolute repository path.')
+  const root = await path.resolve(repositoryPath)
+  const rootInfo = await stat(root)
+  if (!rootInfo.isDirectory()) throw new Error('Repository path must be a directory.')
+
+  let snapshot = null
+
+  async function refresh() {
+    const descriptors = await walk(root)
+    const sourceFiles = []
+    const manifests = []
+    let scannedBytes = 0
+    let skippedSourceFiles = 0
+
+    for (const descriptor of descriptors) {
+      const absolute = path.resolve(root, descriptor.path)
+      if (!absolute.startsWith(root + path.sep)) continue
+      if (descriptor.kind === 'manifest') {
+        if (descriptor.size > MAX_MANIFEST_BYTES) continue
+        try {
+          manifests.push({ ...descriptor, content: await readFile(absolute, 'utf8') })
+        } catch { /* unreadable manifests are omitted */ }
+        continue
+      }
+      if (descriptor.size > MAX_SYMBOL_SOURCE_FILE_BYTES || scannedBytes + descriptor.size > MAX_SYMBOL_SOURCE_TOTAL_BYTES) {
+        skippedSourceFiles += 1
+        continue
+      }
+      try {
+        const content = await readFile(absolute, 'utf8')
+        scannedBytes += descriptor.size
+        sourceFiles.push({ ...descriptor, content })
+      } catch {
+        skippedSourceFiles += 1
+      }
+    }
+
+    const repositoryIndex = buildRepositoryIndex(descriptors.map((file) => ({
+      name: file.name,
+      relativePath: file.path,
+      size: file.size,
+    })))
+    repositoryIndex.repositoryName = path.basename(root)
+    const symbols = buildSymbolIndex(sourceFiles)
+    const packageName = packageNameFromManifests(manifests)
+    const dependencies = buildDependencyGraph(sourceFiles, { packageName })
+    const hierarchy = buildHierarchicalGraph(repositoryIndex.files, dependencies.edges)
+    const external = parseExternalDependencies(manifests)
+
+    snapshot = {
+      repository: { name: path.basename(root), path: root, indexedAt: new Date().toISOString(), projectType: repositoryIndex.projectType },
+      files: repositoryIndex.files,
+      sourceFiles,
+      symbols: symbols.symbols,
+      dependencies,
+      modules: hierarchy.modules,
+      moduleEdges: hierarchy.edges,
+      externalDependencies: external.dependencies,
+      coverage: {
+        discoveredFiles: descriptors.length,
+        indexedFiles: repositoryIndex.files.length,
+        scannedSourceFiles: sourceFiles.length,
+        skippedSourceFiles,
+        scannedBytes,
+        symbolCount: symbols.summary.totalSymbols,
+        symbolsTruncated: symbols.summary.truncated,
+        fileLimitReached: descriptors.length >= MAX_FILES,
+        sourceByteLimit: skippedSourceFiles > 0,
+      },
+    }
+    return getSummary()
+  }
+
+  function requireSnapshot() {
+    if (!snapshot) throw new Error('Repository index is not ready. Call refresh_repository_index first.')
+    return snapshot
+  }
+
+  function getSummary() {
+    const data = requireSnapshot()
+    return {
+      repository: data.repository,
+      coverage: data.coverage,
+      counts: {
+        files: data.files.length,
+        modules: data.modules.length,
+        symbols: data.symbols.length,
+        verifiedDependencies: data.dependencies.edges.length,
+        unresolvedImports: data.dependencies.unresolved.length,
+        declaredExternalPackages: data.externalDependencies.length,
+      },
+      limitations: [
+        'The first implementation analyses Dart and Python source files only.',
+        'Symbol and import extraction are heuristic first-pass analysis, not compiler-grade parsing.',
+        'Only explicit imports resolved to another indexed file become verified dependency edges.',
+        'Manifest entries are declared packages, not proof that a package is installed or used.',
+        'Results are a point-in-time local scan; refresh after changing the repository.',
+      ],
+    }
+  }
+
+  function searchCode(query, limit = 25) {
+    const data = requireSnapshot()
+    const term = query.trim().toLowerCase()
+    if (!term) return { results: [], message: 'Enter a non-empty search query.' }
+    const cap = Math.min(Math.max(Number(limit) || 25, 1), 100)
+    const files = data.files.filter((file) => file.path.toLowerCase().includes(term)).slice(0, cap).map((file) => ({ type: 'file', ...file }))
+    const symbols = data.symbols.filter((symbol) => [symbol.name, symbol.kind, symbol.path, symbol.signature].join(' ').toLowerCase().includes(term)).slice(0, cap).map((symbol) => ({ type: 'symbol', ...symbol }))
+    return { query, files, symbols, truncated: files.length + symbols.length >= cap }
+  }
+
+  function getSymbolContext(symbolName, filePath) {
+    const data = requireSnapshot()
+    const matches = data.symbols.filter((symbol) => (symbol.id === symbolName || symbol.name.toLowerCase() === symbolName.toLowerCase()) && (!filePath || symbol.path === filePath))
+    return matches.map((symbol) => ({
+      symbol,
+      incoming: data.dependencies.edges.filter((edge) => edge.to === symbol.path),
+      outgoing: data.dependencies.edges.filter((edge) => edge.from === symbol.path),
+    }))
+  }
+
+  function getDependencies(filePath) {
+    const data = requireSnapshot()
+    const normalized = safeRelativePath(filePath)
+    if (!normalized || !data.files.some((file) => file.path === normalized)) throw new Error('File is not part of the indexed repository.')
+    return {
+      file: normalized,
+      incoming: data.dependencies.edges.filter((edge) => edge.to === normalized),
+      outgoing: data.dependencies.edges.filter((edge) => edge.from === normalized),
+      unresolved: data.dependencies.unresolved.filter((edge) => edge.from === normalized),
+    }
+  }
+
+  function analyzeImpact(filePath, maxDepth = 20) {
+    const data = requireSnapshot()
+    const normalized = safeRelativePath(filePath)
+    if (!normalized || !data.files.some((file) => file.path === normalized)) throw new Error('File is not part of the indexed repository.')
+    const reverse = new Map()
+    for (const edge of data.dependencies.edges) {
+      if (!reverse.has(edge.to)) reverse.set(edge.to, new Set())
+      reverse.get(edge.to).add(edge.from)
+    }
+    const direct = [...(reverse.get(normalized) ?? [])].sort()
+    const visited = new Set([normalized])
+    const queue = direct.map((file) => ({ file, depth: 1 }))
+    const transitive = []
+    while (queue.length) {
+      const current = queue.shift()
+      if (visited.has(current.file) || current.depth > Math.min(Math.max(maxDepth, 1), 50)) continue
+      visited.add(current.file)
+      if (!direct.includes(current.file)) transitive.push({ path: current.file, depth: current.depth })
+      for (const parent of reverse.get(current.file) ?? []) queue.push({ file: parent, depth: current.depth + 1 })
+    }
+    return {
+      file: normalized,
+      direct: direct.map((file) => ({ path: file, evidence: data.dependencies.edges.filter((edge) => edge.from === file && edge.to === normalized) })),
+      transitive,
+      note: 'Potential impact based only on reverse traversal of verified imports; this does not guarantee a runtime breakage.',
+    }
+  }
+
+  function listModules() {
+    const data = requireSnapshot()
+    return { modules: data.modules.map((module) => ({ id: module.id, name: module.name, path: module.path, fileCount: module.files.length })), relationships: data.moduleEdges }
+  }
+
+  function getModule(moduleId) {
+    const data = requireSnapshot()
+    const module = data.modules.find((item) => item.id === moduleId || item.path === moduleId)
+    if (!module) throw new Error('Module was not found in the indexed repository.')
+    return {
+      id: module.id,
+      name: module.name,
+      path: module.path,
+      files: module.files.map((file) => ({ path: file.path, language: file.language, size: file.size })),
+      relationships: data.moduleEdges.filter((edge) => edge.from === module.id || edge.to === module.id),
+    }
+  }
+
+  async function getFile(filePath, startLine = 1, endLine = 120) {
+    const data = requireSnapshot()
+    const normalized = safeRelativePath(filePath)
+    const descriptor = data.files.find((file) => file.path === normalized && file.kind === 'source')
+    if (!descriptor) throw new Error('Source file was not found in the indexed repository.')
+    const from = Math.max(1, Math.floor(startLine))
+    const to = Math.min(Math.max(from, Math.floor(endLine)), from + 199)
+    const content = await readFile(path.join(root, normalized), 'utf8')
+    const lines = content.split(/\r?\n/)
+    return { path: normalized, startLine: from, endLine: Math.min(to, lines.length), content: lines.slice(from - 1, to).map((line, index) => String(from + index).padStart(5, ' ') + '  ' + line).join('\n') }
+  }
+
+  return {
+    refresh,
+    getSummary,
+    searchCode,
+    getSymbolContext,
+    getDependencies,
+    analyzeImpact,
+    listModules,
+    getModule,
+    getFile,
+  }
+}
