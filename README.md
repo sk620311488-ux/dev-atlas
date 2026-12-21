@@ -110,7 +110,7 @@ See [MCP setup and tool reference](docs/MCP_AGENT_INTEGRATION.md) for details.
 - Symbol and import extraction are heuristic first-pass analysis, not compiler-grade parsing. Complex syntax, dynamic imports, generated code, and some package layouts may be missed.
 - A dependency is marked verified only when an explicit import/export/part directive resolves to another indexed source file. Unresolved imports are not promoted to verified edges.
 - Reverse dependency traversal reports potential impact, not guaranteed runtime breakage.
-- Function call relationships are a separate detailed graph. Unique-name matches are heuristic static candidates, not compiler- or runtime-proven calls; ambiguous names are kept unresolved. Main architecture graph visibility is unchanged.
+- Function call relationships are a separate detailed graph. Unique-name matches are heuristic static candidates, not compiler- or runtime-proven calls; ambiguous and unindexed calls are surfaced as unresolved. Main architecture graph visibility is unchanged.
 - External packages are inferred from supported manifests; a declaration does not prove a package is installed or used.
 - The MCP server reads only the repository path explicitly supplied at launch. It does not scan the whole computer, follow directory symlinks, modify source files, or execute project code.
 - The index is a point-in-time snapshot. Call `refresh_repository_index` after changing files.
