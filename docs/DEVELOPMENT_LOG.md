@@ -265,7 +265,7 @@ The mobile preview exposed a hierarchy bug: GitHub imports prefixed every file p
 - Added source-line evidence, member-call candidate labels, unresolved-call reporting, and bounded cross-file graph results.
 - Kept function-level intelligence separate from the main architecture graph.
 - Added regression coverage for direct and member calls, ambiguous and unindexed targets, Java declarations, cross-file scope, and impact traversal.
-- Added an automated child-process smoke test that starts the MCP server against a selected local fixture and confirms stdio readiness.
+- Added an automated MCP stdio protocol test that starts the server, performs initialize, checks tools/list, and invokes get_file against a selected local fixture.
 - Final M25 CI passed 105/105 tests, TypeScript check, and production build (run #50716724303).
 
 ## 2026-12-21 — M24 review hardening integrated into M25
