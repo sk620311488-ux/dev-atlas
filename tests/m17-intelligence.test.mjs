@@ -77,8 +77,8 @@ test('persists declared external dependency metadata and clears it with reposito
 test('extracts dependencies from JavaScript, Go, Rust, and Java manifests', () => {
   const result = parseExternalDependencies([
     { name: 'package.json', path: 'package.json', content: '{"dependencies":{"react":"^19.0.0"},"devDependencies":{"vite":"^8.0.0"}}' },
-    { name: 'go.mod', path: 'go.mod', content: 'module example.com/app\\n\\nrequire (\\n github.com/stretchr/testify v1.9.0\\n)' },
-    { name: 'Cargo.toml', path: 'Cargo.toml', content: '[dependencies]\\nserde = "1.0"\\n' },
+    { name: 'go.mod', path: 'go.mod', content: 'module example.com/app\n\nrequire (\n github.com/stretchr/testify v1.9.0\n)' },
+    { name: 'Cargo.toml', path: 'Cargo.toml', content: '[dependencies]\nserde = "1.0"\n' },
     { name: 'pom.xml', path: 'pom.xml', content: '<dependencies><dependency><groupId>org.example</groupId><artifactId>core</artifactId><version>2.0</version></dependency></dependencies>' },
   ])
   assert.ok(result.dependencies.some((item) => item.name === 'react' && item.ecosystem === 'javascript'))
