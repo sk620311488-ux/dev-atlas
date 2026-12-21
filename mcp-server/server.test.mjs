@@ -7,7 +7,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-test('starts the local MCP stdio server against an explicitly selected repository', async () => {
+test('MCP stdio server initializes and exposes repository and function-graph tools', async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), 'devatlas-mcp-server-'))
   const serverPath = fileURLToPath(new URL('./server.mjs', import.meta.url))
   let child
@@ -15,23 +15,51 @@ test('starts the local MCP stdio server against an explicitly selected repositor
     await writeFile(path.join(root, 'main.py'), 'def main():\\n    return True\\n')
     child = spawn(process.execPath, [serverPath, root], { stdio: ['pipe', 'pipe', 'pipe'] })
     let stderr = ''
-    await new Promise((resolve, reject) => {
-      const timeout = setTimeout(() => reject(new Error('MCP server did not report stdio readiness within 10 seconds.')), 10000)
-      child.stderr.on('data', (chunk) => {
-        stderr += chunk.toString()
-        if (stderr.includes('DevAtlas MCP server connected over stdio.')) {
-          clearTimeout(timeout)
-          resolve()
+    let buffer = ''
+    const waiters = new Map()
+    child.stdout.on('data', (chunk) => {
+      buffer += chunk.toString()
+      let newline
+      while ((newline = buffer.indexOf('\\n')) >= 0) {
+        const line = buffer.slice(0, newline).trim()
+        buffer = buffer.slice(newline + 1)
+        if (!line) continue
+        let message
+        try { message = JSON.parse(line) } catch { continue }
+        if (waiters.has(message.id)) {
+          const resolve = waiters.get(message.id)
+          waiters.delete(message.id)
+          resolve(message)
         }
-      })
-      child.once('error', (error) => { clearTimeout(timeout); reject(error) })
-      child.once('exit', (code) => {
-        if (!stderr.includes('DevAtlas MCP server connected over stdio.')) {
-          clearTimeout(timeout)
-          reject(new Error('MCP server exited before becoming ready (code ' + code + '): ' + stderr))
-        }
-      })
+      }
     })
+    child.stderr.on('data', (chunk) => { stderr += chunk.toString() })
+    const request = (id, method, params = {}) => new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => {
+        waiters.delete(id)
+        reject(new Error('Timed out waiting for MCP response to ' + method + '. stderr: ' + stderr))
+      }, 10000)
+      waiters.set(id, (message) => { clearTimeout(timeout); resolve(message) })
+      child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\\n')
+    })
+
+    const initialized = await request(1, 'initialize', {
+      protocolVersion: '2025-06-18',
+      capabilities: {},
+      clientInfo: { name: 'devatlas-smoke-test', version: '1.0.0' },
+    })
+    assert.equal(initialized.error, undefined)
+    child.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\\n')
+
+    const listed = await request(2, 'tools/list')
+    const names = listed.result.tools.map((tool) => tool.name)
+    assert.ok(names.includes('get_repository_summary'))
+    assert.ok(names.includes('get_function_call_graph'))
+    assert.ok(names.includes('analyze_function_impact'))
+
+    const called = await request(3, 'tools/call', { name: 'get_repository_summary', arguments: {} })
+    assert.equal(called.error, undefined)
+    assert.match(called.result.content[0].text, /main\.py/)
     assert.match(stderr, /DevAtlas MCP server connected over stdio\./)
   } finally {
     if (child && child.exitCode === null) {
