@@ -1,0 +1,97 @@
+# DevAtlas MCP agent integration
+
+DevAtlas exposes a local, read-only MCP server so compatible AI coding clients can query a repository index without scraping the browser UI.
+
+## How it works
+
+1. An MCP host launches `mcp-server/server.mjs` as a local child process.
+2. The process scans only the repository directory passed as its argument.
+3. DevAtlas reuses its Dart/Python analysis and adds lightweight adapters for JavaScript, TypeScript, Java, Go, and Rust.
+4. A separate function-call analysis builds function/method relationships from indexed source text without adding function nodes to the main architecture graph.
+5. The MCP server exposes structured tools over standard input/output (stdio).
+6. The agent can search the index, inspect evidence, and request bounded source excerpts.
+
+The web app's browser `localStorage` index is not shared with this process. The MCP server creates its own in-memory index from the configured local checkout.
+
+## Start the server
+
+Requirements: Node.js 20+ and npm.
+
+```bash
+npm install
+npm run mcp:start -- /absolute/path/to/repository
+```
+
+The repository path must be absolute. The server performs an initial scan before connecting to the MCP host. It writes its startup message to stderr so stdout remains reserved for MCP protocol messages.
+
+After source files change, call `refresh_repository_index` to rebuild the in-memory snapshot.
+
+## Client configuration
+
+A generic MCP configuration uses a command and argument list:
+
+```json
+{
+  "mcpServers": {
+    "devatlas": {
+      "command": "node",
+      "args": [
+        "C:/work/dev-atlas/mcp-server/server.mjs",
+        "C:/work/my-repository"
+      ]
+    }
+  }
+}
+```
+
+Replace the example paths with the actual DevAtlas checkout and repository paths on the same computer. Restart the MCP client after changing its configuration. Configuration-file locations differ between MCP clients; follow the host application's current instructions.
+
+## Tool reference
+
+| Tool | Input | Result |
+|---|---|---|
+| `get_repository_summary` | none | Repository identity, index coverage, counts, limitations |
+| `refresh_repository_index` | none | Rebuild the local in-memory index |
+| `search_code` | `query`, optional `limit` | Matching indexed paths and symbols |
+| `get_symbol_context` | `symbol_name`, optional `file_path` | Symbol declaration and file-level incoming/outgoing dependencies |
+| `get_function_call_graph` | optional `file_path`, `symbol_id`, `limit` | Separate function/method call graph with source-line evidence |
+| `analyze_function_impact` | `symbol_id`, optional `max_depth` | Direct and transitive potential callers of a function/method |
+| `get_dependencies` | `file_path` | Verified incoming/outgoing and unresolved imports |
+| `analyze_impact` | `file_path`, optional `max_depth` | Direct and transitive potential dependants |
+| `list_modules` | none | Module list and cross-module relationships |
+| `get_module` | `module_id` | Module files and relationships |
+| `get_file` | `file_path`, optional line range | A source excerpt of at most 200 lines |
+
+## Evidence semantics
+
+- A verified edge comes from an explicit import/export/part directive that resolves to another indexed source file.
+- Unresolved imports are returned separately and must not be described as verified internal dependencies.
+- `analyze_impact` traverses reverse verified imports. It reports potential dependants, not guaranteed runtime breakage.
+- Function call edges are emitted only when a call name has one indexed function/method candidate. They are labelled `unique-name-candidate`, meaning a unique static-name match, not proof of runtime dispatch.
+- Member calls are labelled `method-call-candidate`. Ambiguous same-name calls and calls without an indexed target are returned as unresolved rather than drawn as verified edges.
+- When a graph is scoped to a file or symbol, connected nodes from other files are retained so cross-file calls remain visible.
+- `analyze_function_impact` traverses incoming function-call candidates and reports potential callers, not guaranteed runtime breakage.
+- Function-level results are exposed through separate MCP tools and do not alter the main architecture graph's visibility.
+- `get_symbol_context` continues to provide file-level dependency context.
+- External package declarations come from supported manifests and do not prove installation or runtime use.
+
+## Scope and limits
+
+- Dart, Python, JavaScript, TypeScript, Java, Go, and Rust source files. JS/TS relative paths are normalized and commented-out imports are ignored. Java resolution includes detected Maven/Gradle `src/main/java` and `src/test/java` roots. Go grouped imports and nested `go.mod` roots are supported; imports resolve to all indexed Go files in the target package. Rust support remains first-pass and module-layout dependent.
+- JS/TS multiline import declarations, Java wildcard imports, complex Go build constraints, and Rust `use` trees are not fully parsed; unresolved cases remain separate rather than being promoted to verified edges.
+- Up to 20,000 supported source/manifest files per scan.
+- Source read limits: 2 MiB per file and 100 MiB total per scan.
+- Up to 50,000 extracted symbols in the MCP process. The browser-persisted symbol index keeps a separate 10,000-symbol limit to avoid localStorage quota failures.
+- Manifest files larger than 2 MiB are skipped. JavaScript/TypeScript, Go, Java, and Rust manifest discovery is supported, but package inventory parsing for those ecosystems is not yet complete.
+- Parsing and resolution are first-pass heuristics, not compiler-grade analysis.
+- The scan is a snapshot; refresh it after edits.
+- The server does not follow directory symlinks, execute project code, modify repository files, or scan outside the configured root.
+- Source text is read locally and is not uploaded by DevAtlas.
+
+## Inspect with MCP Inspector
+
+```bash
+npm run mcp:inspect -- /absolute/path/to/repository
+```
+
+The inspector is an optional development utility; it is not required for normal MCP client use.
