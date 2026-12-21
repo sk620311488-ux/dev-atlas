@@ -7,7 +7,8 @@ DevAtlas exposes a local, read-only MCP server so compatible AI coding clients c
 1. An MCP host launches `mcp-server/server.mjs` as a local child process.
 2. The process scans only the repository directory passed as its argument.
 3. DevAtlas reuses its Dart/Python analysis and adds lightweight adapters for JavaScript, TypeScript, Java, Go, and Rust.
-4. The MCP server exposes structured tools over standard input/output (stdio).
+4. A separate function-call analysis builds function/method relationships from indexed source text without adding function nodes to the main architecture graph.
+5. The MCP server exposes structured tools over standard input/output (stdio).
 5. The agent can search the index, inspect evidence, and request bounded source excerpts.
 
 The web app's browser `localStorage` index is not shared with this process. The MCP server creates its own in-memory index from the configured local checkout.
@@ -53,6 +54,8 @@ Replace the example paths with the actual DevAtlas checkout and repository paths
 | `refresh_repository_index` | none | Rebuild the local in-memory index |
 | `search_code` | `query`, optional `limit` | Matching indexed paths and symbols |
 | `get_symbol_context` | `symbol_name`, optional `file_path` | Symbol declaration and file-level incoming/outgoing dependencies |
+| `get_function_call_graph` | optional `file_path`, `symbol_id`, `limit` | Separate function/method call graph with source-line evidence |
+| `analyze_function_impact` | `symbol_id`, optional `max_depth` | Direct and transitive potential callers of a function/method |
 | `get_dependencies` | `file_path` | Verified incoming/outgoing and unresolved imports |
 | `analyze_impact` | `file_path`, optional `max_depth` | Direct and transitive potential dependants |
 | `list_modules` | none | Module list and cross-module relationships |
@@ -64,7 +67,11 @@ Replace the example paths with the actual DevAtlas checkout and repository paths
 - A verified edge comes from an explicit import/export/part directive that resolves to another indexed source file.
 - Unresolved imports are returned separately and must not be described as verified internal dependencies.
 - `analyze_impact` traverses reverse verified imports. It reports potential dependants, not guaranteed runtime breakage.
-- `get_symbol_context` currently provides file-level dependency context; it does not claim compiler-resolved symbol-call relationships.
+- Function call edges are emitted only when a call name has one indexed function/method candidate. They are labelled `verified-static-name`, meaning a unique static-name match, not proof of runtime dispatch.
+- Member calls are labelled `method-call-candidate`. Ambiguous same-name calls are returned as unresolved rather than drawn as verified edges.
+- `analyze_function_impact` traverses incoming function-call candidates and reports potential callers, not guaranteed runtime breakage.
+- Function-level results are exposed through separate MCP tools and do not alter the main architecture graph's visibility.
+- `get_symbol_context` continues to provide file-level dependency context.
 - External package declarations come from supported manifests and do not prove installation or runtime use.
 
 ## Scope and limits
