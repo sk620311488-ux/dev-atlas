@@ -140,6 +140,14 @@ npm run build
 - File reads are restricted to indexed source files inside the configured repository and are limited to a 200-line excerpt per request.
 - Do not connect untrusted MCP clients to repositories containing secrets or sensitive data. Your MCP host may independently retain prompts and tool results.
 
+## Windows desktop app
+
+DevAtlas also ships as a Windows x64 desktop installer. The desktop build keeps the existing Electron packaging configuration and includes the updated MCP-enabled application source.
+
+- [Download the latest Windows installer from GitHub Releases](https://github.com/sk620311488-ux/dev-atlas/releases/latest)
+- Build locally with `npm run desktop:build` after installing dependencies.
+- Maintainers can publish a tagged installer through **Actions → Windows Desktop Release**.
+
 ## Documentation
 
 - [MCP setup and tool reference](docs/MCP_AGENT_INTEGRATION.md)
