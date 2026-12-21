@@ -142,11 +142,11 @@ npm run build
 
 ## Windows desktop app
 
-DevAtlas also ships as a Windows x64 desktop installer. The desktop build keeps the existing Electron packaging configuration and includes the updated MCP-enabled application source.
+DevAtlas also ships as a Windows x64 desktop installer. The desktop build preserves the existing Electron packaging configuration. The local MCP server is currently run from a DevAtlas checkout with Node.js.
 
 - [Download the latest Windows installer from GitHub Releases](https://github.com/sk620311488-ux/dev-atlas/releases/latest)
 - Build locally with `npm run desktop:build` after installing dependencies.
-- Maintainers can publish a tagged installer through **Actions → Windows Desktop Release**.
+- The versioned main-branch update publishes a matching GitHub Release automatically after the Windows build and tests pass. Maintainers can also run **Actions → Windows Desktop Release** manually.
 
 ## Documentation
 
