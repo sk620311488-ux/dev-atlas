@@ -104,12 +104,19 @@ export async function createCodebaseService(repositoryPath) {
     const repositoryIndex = buildRepositoryIndex(descriptors.filter((file) => ['dart','python','config'].includes(file.language)).map((file) => ({ name: file.name, relativePath: file.path, size: file.size })))
     repositoryIndex.files = descriptors.map((file) => ({ path:file.path, name:file.name, extension:path.extname(file.name).toLowerCase(), language:file.language, kind:file.kind, size:file.size })).sort((a,b)=>a.path.localeCompare(b.path))
     repositoryIndex.repositoryName = path.basename(root)
-    const baseSymbols = buildSymbolIndex(sourceFiles.filter((file) => ['dart','python'].includes(file.language)))
-    const extraSymbols = sourceFiles.filter((file) => !['dart','python'].includes(file.language)).flatMap(extractAdditionalSymbols)
-    const symbols = { ...baseSymbols, symbols: baseSymbols.symbols.concat(extraSymbols).slice(0, 50000), summary: { ...baseSymbols.summary, totalSymbols: Math.min(50000, baseSymbols.symbols.length + extraSymbols.length), truncated: baseSymbols.symbols.length + extraSymbols.length > 50000 } }
+    const maxSymbols = 50000
+    const baseSymbols = buildSymbolIndex(sourceFiles.filter((file) => ['dart','python'].includes(file.language)), undefined, maxSymbols)
+    const extraSymbols = []
+    const remainingSymbols = Math.max(0, maxSymbols - baseSymbols.symbols.length)
+    for (const file of sourceFiles) {
+      if (remainingSymbols <= extraSymbols.length) break
+      if (!['dart','python'].includes(file.language)) extraSymbols.push(...extractAdditionalSymbols(file, remainingSymbols - extraSymbols.length))
+    }
+    const combinedSymbols = baseSymbols.symbols.concat(extraSymbols)
+    const symbols = { ...baseSymbols, symbols: combinedSymbols, summary: { ...baseSymbols.summary, totalSymbols: combinedSymbols.length, truncated: baseSymbols.summary.truncated || combinedSymbols.length >= maxSymbols } }
     const packageName = packageNameFromManifests(manifests)
     const baseDependencies = buildDependencyGraph(sourceFiles.filter((file) => ['dart','python'].includes(file.language)), { packageName })
-    const additionalDependencies = buildAdditionalDependencyGraph(sourceFiles, goModuleFromManifests(manifests))
+    const additionalDependencies = buildAdditionalDependencyGraph(sourceFiles, goModulesFromManifests(manifests))
     const dependencies = { ...baseDependencies, edges: baseDependencies.edges.concat(additionalDependencies.edges), unresolved: baseDependencies.unresolved.concat(additionalDependencies.unresolved) }
     const hierarchy = buildHierarchicalGraph(repositoryIndex.files, dependencies.edges)
     const external = parseExternalDependencies(manifests)
