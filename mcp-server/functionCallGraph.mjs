@@ -62,7 +62,7 @@ function callsInBody(body, baseLine) {
     const name = match[1]
     if (CONTROL.has(name)) continue
     const before = body.slice(Math.max(0, match.index - 24), match.index)
-    if (/\b(?:function|def|fn|func|class|interface|struct|enum|trait)\s+$/.test(before)) continue
+    if (/\b(?:function|def|fn|func|class|interface|struct|enum|trait)\s+$/.test(before) || /(?:\.|->|::)\s*$/.test(before)) continue
     calls.push({ name, line: baseLine + lineNumber(body, match.index) - 1, callKind: 'direct' })
   }
   for (const match of body.matchAll(MEMBER_CALL)) {
