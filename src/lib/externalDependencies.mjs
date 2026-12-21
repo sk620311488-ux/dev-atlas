@@ -60,33 +60,33 @@ export function parseExternalDependencies(manifests) {
     } else if (name === 'go.mod') {
       let inRequire = false
       for (const line of content.split(/\r?\n/)) {
-        if (/^\\s*require\\s*\\(/.test(line)) { inRequire = true; continue }
-        if (inRequire && /^\\s*\\)/.test(line)) { inRequire = false; continue }
-        const match = line.match(/^\\s*(?:require\\s+)?([^\\s]+)\\s+(v[0-9][^\\s]*)/)
-        if (match && (inRequire || /^\\s*require\\s+/.test(line))) add(dependencies, seen, match[1], match[2], 'go', file.path ?? name)
+        if (/^\s*require\s*\(/.test(line)) { inRequire = true; continue }
+        if (inRequire && /^\s*\)/.test(line)) { inRequire = false; continue }
+        const match = line.match(/^\s*(?:require\s+)?([^\s]+)\s+(v[0-9][^\s]*)/)
+        if (match && (inRequire || /^\s*require\s+/.test(line))) add(dependencies, seen, match[1], match[2], 'go', file.path ?? name)
       }
     } else if (name === 'cargo.toml') {
       let section = ''
       for (const line of content.split(/\r?\n/)) {
-        const header = line.match(/^\\s*\\[([^\\]]+)\\]/)
+        const header = line.match(/^\s*\[([^\]]+)\]/)
         if (header) { section = header[1].toLowerCase(); continue }
-        if (/^(dependencies|dev-dependencies|build-dependencies)(\\.|$)/.test(section)) {
-          const item = line.match(/^\\s*([A-Za-z0-9_-]+)\\s*=\\s*(.+?)\\s*$/)
+        if (/^(dependencies|dev-dependencies|build-dependencies)(\.|$)/.test(section)) {
+          const item = line.match(/^\s*([A-Za-z0-9_-]+)\s*=\s*(.+?)\s*$/)
           if (item) {
-            const version = item[2].match(/version\\s*=\\s*[\"']([^\"']+)/)?.[1] ?? item[2].replace(/^[\"']|[\"']$/g, '')
+            const version = item[2].match(/version\s*=\s*["']([^"']+)/)?.[1] ?? item[2].replace(/^["']|["']$/g, '')
             add(dependencies, seen, item[1], version, 'rust', file.path ?? name)
           }
         }
       }
     } else if (name === 'pom.xml') {
-      for (const block of content.matchAll(/<dependency\\b[^>]*>([\\s\\S]*?)<\\/dependency>/g)) {
-        const group = block[1].match(/<groupId>\\s*([^<]+)\\s*<\\/groupId>/)?.[1]
-        const artifact = block[1].match(/<artifactId>\\s*([^<]+)\\s*<\\/artifactId>/)?.[1]
-        const version = block[1].match(/<version>\\s*([^<]+)\\s*<\\/version>/)?.[1]
+      for (const block of content.matchAll(/<dependency\b[^>]*>([\s\S]*?)<\/dependency>/g)) {
+        const group = block[1].match(/<groupId>\s*([^<]+)\s*<\/groupId>/)?.[1]
+        const artifact = block[1].match(/<artifactId>\s*([^<]+)\s*<\/artifactId>/)?.[1]
+        const version = block[1].match(/<version>\s*([^<]+)\s*<\/version>/)?.[1]
         if (artifact) add(dependencies, seen, group ? group + ':' + artifact : artifact, version, 'java', file.path ?? name)
       }
     } else if (name === 'build.gradle' || name === 'build.gradle.kts') {
-      for (const match of content.matchAll(/(?:implementation|api|compileOnly|runtimeOnly|testImplementation)\\s*[( ]\\s*[\"']([^:\"']+):([^:\"']+):([^\"']+)[\"']/g)) add(dependencies, seen, match[1] + ':' + match[2], match[3], 'java', file.path ?? name)
+      for (const match of content.matchAll(/(?:implementation|api|compileOnly|runtimeOnly|testImplementation)\s*[( ]\s*["']([^:"']+):([^:"']+):([^"']+)["']/g)) add(dependencies, seen, match[1] + ':' + match[2], match[3], 'java', file.path ?? name)
     } else if (name === 'setup.py') {
       for (const match of content.matchAll(/['"]([A-Za-z0-9_.-]+)\s*(===|==|~=|>=|<=|>|<)?\s*([^'"]*)['"]/g)) {
         add(dependencies, seen, match[1], (match[2] ?? '') + (match[3] ?? ''), 'python', file.path ?? name)
