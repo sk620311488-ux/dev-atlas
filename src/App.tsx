@@ -170,7 +170,7 @@ function App() {
             <span className="local-dot" />
             <div><strong>Local workspace</strong><small>Your projects stay in this browser</small></div>
           </div>
-          <div className="sidebar-version">DEVATLAS <span>v0.1.0</span></div>
+          <div className="sidebar-version">DEVATLAS <span>v0.2.0</span></div>
         </div>
       </aside>
 

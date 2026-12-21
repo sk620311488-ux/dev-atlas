@@ -333,7 +333,7 @@ export function CodeAtlas() {
         <div>
           <div className="code-atlas-kicker">CODE ATLAS / CANVAS PREVIEW</div>
           <h2>Explore how software fits together.</h2>
-          <p>Import a Flutter/Dart or Python project to build a local file, symbol, and evidence-backed dependency index.</p>
+          <p>Import a Dart or Python project to build a local file, symbol, and evidence-backed dependency index.</p>
         </div>
         <span className="demo-indicator"><i /> {repository ? 'LIVE REPOSITORY GRAPH' : 'CANVAS DEMO'}</span>
       </div>
@@ -351,7 +351,7 @@ export function CodeAtlas() {
         <div className="repository-import-heading">
           <div>
             <h3 id="repository-import-title">Repository import</h3>
-            <p>Choose a project folder on desktop, or select multiple source files. Selected source files are analysed locally; their contents are not uploaded or saved.</p>
+            <p>Choose a Dart/Python project folder on desktop, or select multiple supported source files. Source contents are analysed locally and are not uploaded or saved.</p>
           </div>
           <div className="repository-import-actions">
             <button type="button" onClick={() => { setForceFullRescan(false); openFilePicker('folder') }}>Choose folder</button>

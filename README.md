@@ -161,3 +161,10 @@ DevAtlas also ships as a Windows x64 desktop installer. The desktop build preser
 ## License
 
 DevAtlas is licensed under the [MIT License](LICENSE).
+
+
+## Mobile and tablet layout
+
+The Code Atlas import controls, repository status, module explorer, and inspector adapt to narrow screens. The full repository graph remains an independently scrollable canvas so dense file relationships can be explored without shrinking every node. GitHub API rate-limit responses are shown with a retry/folder-import recovery message.
+
+The browser repository importer currently analyses Dart and Python source files. The local MCP server has additional first-pass adapters for JavaScript, TypeScript, Java, Go, and Rust; those MCP adapters do not imply that the browser graph currently supports those languages.
