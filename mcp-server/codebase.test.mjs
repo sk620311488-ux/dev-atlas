@@ -92,3 +92,26 @@ test('returns cross-file function relationships in a scoped detailed graph', asy
     await rm(root, { recursive: true, force: true })
   }
 })
+
+
+test('indexes nested Go modules and all files in imported packages', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'devatlas-go-nested-'))
+  try {
+    await mkdir(path.join(root, 'services', 'catalog', 'cmd'), { recursive: true })
+    await mkdir(path.join(root, 'services', 'catalog', 'internal', 'store'), { recursive: true })
+    await writeFile(path.join(root, 'services', 'catalog', 'go.mod'), 'module example.com/catalog')
+    await writeFile(path.join(root, 'services', 'catalog', 'cmd', 'main.go'), 'package main\nimport "example.com/catalog/internal/store"')
+    await writeFile(path.join(root, 'services', 'catalog', 'internal', 'store', 'store.go'), 'package store\nfunc Open() {}')
+    await writeFile(path.join(root, 'services', 'catalog', 'internal', 'store', 'memory.go'), 'package store\nfunc Memory() {}')
+    const service = await createCodebaseService(root)
+    const summary = await service.refresh()
+    assert.equal(summary.counts.verifiedDependencies, 2)
+    const deps = service.getDependencies('services/catalog/cmd/main.go')
+    assert.deepEqual(new Set(deps.outgoing.map(edge => edge.to)), new Set([
+      'services/catalog/internal/store/store.go',
+      'services/catalog/internal/store/memory.go',
+    ]))
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
