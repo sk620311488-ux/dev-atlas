@@ -105,3 +105,20 @@ test('caps additional-language symbol extraction at the remaining global budget'
   const file = { language: 'javascript', path: 'src/many.js', content: 'function alpha() {}\nfunction beta() {}\nfunction gamma() {}' }
   assert.equal(extractAdditionalSymbols(file, 2).length, 2)
 })
+
+
+test('normalizes parent-directory JavaScript and TypeScript imports before resolution', () => {
+  const files = [
+    { language: 'typescript', path: 'src/pages/app.ts', content: "import { helper } from '../utils/helper'" },
+    { language: 'typescript', path: 'src/utils/helper.ts', content: 'export function helper() {}' },
+  ]
+  const graph = buildAdditionalDependencyGraph(files)
+  assert.equal(graph.edges.length, 1)
+  assert.equal(graph.edges[0].to, 'src/utils/helper.ts')
+})
+
+test('uses precomputed line positions for declarations after multiple lines', () => {
+  const file = { language: 'go', path: 'src/service.go', content: 'package service\\n\\n// comment\\nfunc Start() {}' }
+  const symbols = extractAdditionalSymbols(file)
+  assert.equal(symbols.find(item => item.name === 'Start')?.line, 4)
+})
