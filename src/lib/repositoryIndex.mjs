@@ -2,8 +2,9 @@ export const REPOSITORY_INDEX_KEY = 'dev-atlas.repository-index.v1'
 export const MAX_INDEXED_FILES = 5000
 
 const SOURCE_EXTENSIONS = new Map([
-  ['.dart', 'dart'],
-  ['.py', 'python'],
+  ['.dart', 'dart'], ['.py', 'python'],
+  ['.js', 'javascript'], ['.jsx', 'javascript'], ['.mjs', 'javascript'], ['.cjs', 'javascript'],
+  ['.ts', 'typescript'], ['.tsx', 'typescript'], ['.java', 'java'], ['.go', 'go'], ['.rs', 'rust'],
 ])
 const MANIFEST_NAMES = new Set([
   'pubspec.yaml',
@@ -11,7 +12,7 @@ const MANIFEST_NAMES = new Set([
   'pyproject.toml',
   'pipfile',
   'setup.py',
-  'setup.cfg',
+  'setup.cfg', 'package.json', 'go.mod', 'cargo.toml', 'pom.xml', 'build.gradle', 'build.gradle.kts',
 ])
 const IGNORED_DIRECTORIES = new Set([
   '.git', '.dart_tool', '.idea', '.pytest_cache', '.mypy_cache', '.tox',
@@ -50,18 +51,18 @@ function isValidIndex(value) {
     value.schemaVersion === 1 &&
     typeof value.repositoryName === 'string' && value.repositoryName.trim().length > 0 &&
     typeof value.indexedAt === 'string' && Number.isFinite(Date.parse(value.indexedAt)) &&
-    ['flutter', 'dart', 'python', 'mixed', 'unknown'].includes(value.projectType) &&
+    ['flutter', 'dart', 'python', 'javascript', 'typescript', 'java', 'go', 'rust', 'mixed', 'unknown'].includes(value.projectType) &&
     Array.isArray(value.files) &&
     value.files.length <= MAX_INDEXED_FILES &&
     value.files.every((file) =>
       file && typeof file.path === 'string' && file.path.length > 0 &&
       typeof file.name === 'string' && typeof file.extension === 'string' &&
-      (file.language === 'dart' || file.language === 'python' || file.language === 'config') &&
+      (['dart', 'python', 'javascript', 'typescript', 'java', 'go', 'rust', 'config'].includes(file.language)) &&
       (file.kind === 'source' || file.kind === 'manifest') &&
       Number.isFinite(file.size) && file.size >= 0
     ) &&
     value.summary && typeof value.summary === 'object' &&
-    ['totalFiles', 'dartFiles', 'pythonFiles', 'manifestFiles', 'ignoredCount'].every((key) =>
+    ['totalFiles', 'dartFiles', 'pythonFiles', 'manifestFiles', 'ignoredCount', 'otherSourceFiles'].every((key) =>
       Number.isInteger(value.summary[key]) && value.summary[key] >= 0
     ) && typeof value.summary.truncated === 'boolean'
   )
@@ -119,6 +120,7 @@ export function buildRepositoryIndex(inputFiles, indexedAt = new Date().toISOStr
   files.sort((a, b) => a.path.localeCompare(b.path))
   const dartFiles = files.filter((file) => file.language === 'dart').length
   const pythonFiles = files.filter((file) => file.language === 'python').length
+  const otherSourceFiles = files.filter((file) => file.kind === 'source' && !['dart', 'python'].includes(file.language)).length
   const manifestFiles = files.filter((file) => file.kind === 'manifest').length
   const hasFlutterManifest = files.some((file) => file.name.toLowerCase() === 'pubspec.yaml')
   const hasPythonManifest = files.some((file) =>
@@ -126,7 +128,8 @@ export function buildRepositoryIndex(inputFiles, indexedAt = new Date().toISOStr
   )
   const hasDart = dartFiles > 0
   const hasPython = pythonFiles > 0 || hasPythonManifest
-  const projectType = hasDart && hasPython ? 'mixed' : hasDart ? (hasFlutterManifest ? 'flutter' : 'dart') : hasPython ? 'python' : 'unknown'
+  const languages = [...new Set(files.filter((file) => file.kind === 'source').map((file) => file.language))]
+  const projectType = languages.length > 1 ? 'mixed' : hasDart ? (hasFlutterManifest ? 'flutter' : 'dart') : hasPython ? 'python' : languages[0] ?? (files.some((file) => file.name.toLowerCase() === 'package.json') ? 'javascript' : files.some((file) => file.name.toLowerCase() === 'go.mod') ? 'go' : files.some((file) => file.name.toLowerCase() === 'cargo.toml') ? 'rust' : 'unknown')
 
   return {
     schemaVersion: 1,
@@ -134,7 +137,7 @@ export function buildRepositoryIndex(inputFiles, indexedAt = new Date().toISOStr
     indexedAt,
     projectType,
     files,
-    summary: { totalFiles: files.length, dartFiles, pythonFiles, manifestFiles, ignoredCount, truncated },
+    summary: { totalFiles: files.length, dartFiles, pythonFiles, otherSourceFiles, manifestFiles, ignoredCount, truncated },
   }
 }
 
