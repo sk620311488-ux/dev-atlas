@@ -1,0 +1,39 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { buildFunctionCallGraph, analyzeFunctionImpact } from './functionCallGraph.mjs'
+
+test('builds function-level calls and traces direct/transitive impact', () => {
+  const sourceFiles = [{
+    path: 'src/app.py',
+    language: 'python',
+    content: 'def alpha():\n    beta()\n\ndef beta():\n    gamma()\n\ndef gamma():\n    return 1\n',
+  }]
+  const symbols = [
+    { id: 'src/app.py:1:function:alpha', name: 'alpha', kind: 'function', language: 'python', path: 'src/app.py', line: 1, signature: 'def alpha():' },
+    { id: 'src/app.py:4:function:beta', name: 'beta', kind: 'function', language: 'python', path: 'src/app.py', line: 4, signature: 'def beta():' },
+    { id: 'src/app.py:7:function:gamma', name: 'gamma', kind: 'function', language: 'python', path: 'src/app.py', line: 7, signature: 'def gamma():' },
+  ]
+  const graph = buildFunctionCallGraph(sourceFiles, symbols)
+  assert.equal(graph.edges.length, 2)
+  assert.ok(graph.edges.some((edge) => edge.from === symbols[0].id && edge.to === symbols[1].id))
+  const impact = analyzeFunctionImpact(graph, symbols[2].id)
+  assert.equal(impact.directCallers.length, 1)
+  assert.equal(impact.directCallers[0].name, 'beta')
+  assert.equal(impact.transitiveCallers[0].name, 'alpha')
+})
+
+test('keeps ambiguous same-name calls out of verified call edges', () => {
+  const sourceFiles = [
+    { path: 'a.py', language: 'python', content: 'def run():\n    shared()\n' },
+    { path: 'b.py', language: 'python', content: 'def shared():\n    pass\n' },
+    { path: 'c.py', language: 'python', content: 'def shared():\n    pass\n' },
+  ]
+  const symbols = [
+    { id: 'a.py:1:function:run', name: 'run', kind: 'function', language: 'python', path: 'a.py', line: 1, signature: 'def run():' },
+    { id: 'b.py:1:function:shared', name: 'shared', kind: 'function', language: 'python', path: 'b.py', line: 1, signature: 'def shared():' },
+    { id: 'c.py:1:function:shared', name: 'shared', kind: 'function', language: 'python', path: 'c.py', line: 1, signature: 'def shared():' },
+  ]
+  const graph = buildFunctionCallGraph(sourceFiles, symbols)
+  assert.equal(graph.edges.length, 0)
+  assert.ok(graph.unresolved.some((item) => item.name === 'shared' && item.reason === 'ambiguous-symbol-name'))
+})
