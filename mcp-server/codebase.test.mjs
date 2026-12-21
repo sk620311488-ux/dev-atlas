@@ -81,7 +81,7 @@ test('returns cross-file function relationships in a scoped detailed graph', asy
     const service = await createCodebaseService(root)
     const summary = await service.refresh()
     assert.equal(summary.counts.functionCallRelationships, 1)
-    const graph = service.getFunctionCallGraph({ filePath: 'src/app.py' })
+    const graph = service.getFunctionCallGraph({ filePath: 'src/app.py', limit: 1 })
     assert.equal(graph.edges.length, 1)
     assert.deepEqual(new Set(graph.nodes.map((node) => node.path)), new Set(['src/app.py', 'src/service.py']))
     const target = graph.nodes.find((node) => node.name === 'helper')
