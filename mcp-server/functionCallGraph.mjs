@@ -97,7 +97,9 @@ export function buildFunctionCallGraph(sourceFiles, symbols) {
     if (!file) continue
     const body = bodyFor(file.content, caller, caller.language)
     for (const call of callsInBody(body.source, caller.line)) {
-      const candidates = (byName.get(call.name) ?? []).filter((candidate) => candidate.id !== caller.id)
+      // Java/Dart-style method declarations can look like calls on their declaration line.
+      if (call.name === caller.name && call.line === caller.line) continue
+      const candidates = byName.get(call.name) ?? []
       if (candidates.length === 1) {
         const target = candidates[0]
         edges.push({
