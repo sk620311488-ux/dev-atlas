@@ -57,9 +57,9 @@ test('MCP stdio server initializes and exposes repository and function-graph too
     assert.ok(names.includes('get_function_call_graph'))
     assert.ok(names.includes('analyze_function_impact'))
 
-    const called = await request(3, 'tools/call', { name: 'get_repository_summary', arguments: {} })
+    const called = await request(3, 'tools/call', { name: 'get_file', arguments: { file_path: 'main.py' } })
     assert.equal(called.error, undefined)
-    assert.match(called.result.content[0].text, /main\.py/)
+    assert.match(called.result.content[0].text, /def main/)
     assert.match(stderr, /DevAtlas MCP server connected over stdio\./)
   } finally {
     if (child && child.exitCode === null) {
