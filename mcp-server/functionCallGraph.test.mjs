@@ -82,3 +82,20 @@ test('does not report method declarations as unresolved calls', () => {
   assert.equal(graph.edges[0].to, symbols[1].id)
   assert.equal(graph.unresolved.length, 0)
 })
+
+
+test('does not attribute a later function body to an expression-bodied arrow function', () => {
+  const sourceFiles = [{
+    path: 'src/app.js',
+    language: 'javascript',
+    content: 'const handler = () => fetchData();\\nfunction later() {\\n  hiddenCall();\\n}\\n',
+  }]
+  const symbols = [
+    { id: 'src/app.js:1:function:handler', name: 'handler', kind: 'function', language: 'javascript', path: 'src/app.js', line: 1, signature: 'const handler = () => fetchData()' },
+    { id: 'src/app.js:2:function:later', name: 'later', kind: 'function', language: 'javascript', path: 'src/app.js', line: 2, signature: 'function later()' },
+  ]
+  const graph = buildFunctionCallGraph(sourceFiles, symbols)
+  assert.ok(graph.unresolved.some(item => item.from === symbols[0].id && item.name === 'fetchData'))
+  assert.ok(graph.unresolved.some(item => item.from === symbols[1].id && item.name === 'hiddenCall'))
+  assert.ok(!graph.unresolved.some(item => item.from === symbols[0].id && item.name === 'hiddenCall'))
+})
