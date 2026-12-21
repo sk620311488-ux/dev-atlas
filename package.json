@@ -8,11 +8,15 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",
-    "test": "node --test"
+    "test": "node --test",
+    "mcp:start": "node mcp-server/server.mjs",
+    "mcp:inspect": "npx @modelcontextprotocol/inspector node mcp-server/server.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "@modelcontextprotocol/server": "^2.0.0",
+    "zod": "^4.1.12"
   },
   "devDependencies": {
     "@types/react": "^19.3.3",

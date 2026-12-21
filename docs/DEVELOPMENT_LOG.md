@@ -240,3 +240,12 @@ The mobile preview exposed a hierarchy bug: GitHub imports prefixed every file p
 - Full graph groups source files into module lanes and draws directional SVG paths for verified imports. Added all-connections and selected-file-focus modes.
 - Corrected connected-module navigation to use the canonical module path instead of its identifier.
 - CI and desktop browser verification are pending.
+
+
+## 2026-12-21 — M23 local MCP agent intelligence
+
+- Added a standalone stdio MCP server for local repository analysis.
+- Reused the existing deterministic Dart/Python indexing, symbol, dependency, external manifest, and hierarchical graph functions rather than creating a second parser.
+- Added read-only agent tools for repository summary, refresh, search, symbol context, verified dependencies, potential impact, modules, and bounded source excerpts.
+- Rewrote README around current DevAtlas visual code intelligence and documented local MCP setup and evidence semantics.
+- Automated CI and manual MCP-host verification remain pending.

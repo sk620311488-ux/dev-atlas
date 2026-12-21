@@ -2,54 +2,127 @@
 
 **Your entire development world, mapped.**
 
-DevAtlas is a local-first developer workspace for organising projects and knowledge, with a Blueprint-inspired Code Atlas direction for visually exploring software architecture.
+DevAtlas is a visual code-intelligence workspace for exploring repository architecture and understanding how files and modules connect. It combines a Blueprint-inspired graph explorer with a local MCP server that gives AI coding agents structured, evidence-backed access to a repository.
 
-> **Current state:** M15 adds a first implementation of a verified file-dependency index on a dedicated feature branch. It extracts explicit Dart/Python import directives, resolves them against selected local files, displays directional connections with source-line evidence, and keeps unresolved imports separate. Per-file import metadata is cached for incremental rescans. GitHub Actions run [#329](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50299934332) passed all 76 tests, TypeScript checking, and the production build; manual browser verification against real repositories is still required. The Blueprint canvas still contains sample nodes; the verified file-dependency explorer is a separate real-data panel. DevAtlas is not yet released.
-> **Repository:** Public GitHub repository. Feature work is developed on dedicated branches; review pull requests before merging.
+[Live demo](https://sk620311488-ux.github.io/dev-atlas/) · [GitHub repository](https://github.com/sk620311488-ux/dev-atlas) · [Issues](https://github.com/sk620311488-ux/dev-atlas/issues)
+
+## Why DevAtlas?
+
+Large codebases are difficult to understand through folders and text search alone. DevAtlas turns supported repository structure into an explorable model:
+
+- Start with repository modules, then drill into nested folders and files.
+- Explore a full-repository file graph as a separate view.
+- Inspect incoming and outgoing verified dependencies.
+- Follow cross-module connections with source-file and line evidence.
+- Review potentially affected files using reverse traversal of verified imports.
+- Keep unresolved imports and manifest-declared external packages separate from verified internal edges.
+
+## AI agent integration: DevAtlas MCP
+
+DevAtlas includes a local, read-only Model Context Protocol (MCP) server. MCP-compatible coding assistants can call DevAtlas tools against a repository on the developer's own machine.
+
+### Available tools
+
+| Tool | What the agent can do |
+|---|---|
+| `get_repository_summary` | Read repository identity, index coverage, and graph counts |
+| `refresh_repository_index` | Re-scan after local code changes |
+| `search_code` | Search indexed files and extracted symbols |
+| `get_symbol_context` | Find a symbol and inspect its file-level dependency context |
+| `get_dependencies` | Read incoming, outgoing, and unresolved imports for a file |
+| `analyze_impact` | Find potential dependants using reverse verified-import traversal |
+| `list_modules` | List modules and verified cross-module relationships |
+| `get_module` | Inspect a module and its files |
+| `get_file` | Read a bounded source excerpt with line numbers |
+
+The server uses the official MCP TypeScript server SDK and communicates over stdio. It does not require an API key or send repository source to a hosted AI service. The connected AI application still controls its own model and privacy settings.
+
+### Requirements
+
+- Node.js 20 or newer (Node.js 22 recommended)
+- npm
+- A local checkout of DevAtlas and the repository you want to inspect
+
+### Install and run
+
+From a DevAtlas checkout:
+
+```bash
+npm install
+npm run mcp:start -- /absolute/path/to/your/repository
+```
+
+On Windows, use full paths with forward slashes or quote a normal Windows path:
+
+```powershell
+npm run mcp:start -- "D:\\Projects\\my-app"
+```
+
+The MCP process indexes the configured repository when it starts. After editing code, call `refresh_repository_index` to update the in-memory index.
+
+### Connect an MCP client
+
+Add a server entry to your MCP client's configuration. The exact configuration-file location depends on the client.
+
+```json
+{
+  "mcpServers": {
+    "devatlas": {
+      "command": "node",
+      "args": [
+        "C:/path/to/dev-atlas/mcp-server/server.mjs",
+        "C:/path/to/your/repository"
+      ]
+    }
+  }
+}
+```
+
+Replace both paths with paths on your own computer. Restart or reload the MCP client after saving the configuration.
+
+To inspect the tools interactively:
+
+```bash
+npm run mcp:inspect -- /absolute/path/to/your/repository
+```
+
+See [MCP setup and tool reference](docs/MCP_AGENT_INTEGRATION.md) for details.
 
 ## What is implemented
 
-| Module | Current capabilities |
+| Area | Current implementation |
 |---|---|
-| Project Hub | Create, edit, delete, search, and view projects |
-| Workspace backup | Export and restore projects, Knowledge Library notes, and Timeline milestones in one versioned JSON file |
-| Atlas Graph | Visualise project-to-technology links and highlight selected connections |
-| Knowledge Library | Create, edit, delete, and search project-linked technical notes |
-| Technology Tracker | Derive a searchable, categorised technology inventory |
-| Timeline | Create, edit, delete, search, and view dated project milestones chronologically |
-| Storage Health | Read-only diagnostics for project, note, and milestone storage, with backup-first recovery guidance |
-| Mobile navigation | Open all workspace destinations from an accessible menu on small screens |
-| Code Atlas (prototype) | Blueprint-style sample canvas, local Dart/Python file index, and first-pass symbol list for classes/functions/methods, with incremental rescanning, full-rescan support, and an evidence-backed Dart/Python file-dependency explorer |
+| Visual architecture | Progressive module/folder/file exploration and a separate full-repository graph |
+| Dependency intelligence | Evidence-backed Dart/Python import relationships |
+| Impact exploration | Direct and transitive potential dependants from verified imports |
+| Symbol intelligence | First-pass classes, functions, methods, and selected Dart declarations |
+| External packages | Manifest-declared Dart/Python dependencies, clearly separated from internal imports |
+| GitHub import in web app | Public repositories; GitHub API rate limits apply |
+| Agent integration | Local read-only MCP server over stdio |
+| Workspace features | Project Hub, Atlas Graph, Knowledge Library, Technology Tracker, Timeline, backup and Storage Health |
 
-Atlas Graph is a read-only relationship view generated from project technology lists; it is not a free-form architecture editor. Code Atlas is a separate Blueprint-inspired prototype. Its current graph is demonstration data, not a repository scan.
+## Analysis coverage and limitations
 
-## Technology stack
+- The first MCP implementation analyses Dart and Python source files. Other languages are not yet supported by this local scanner.
+- The scanner indexes up to 5,000 supported files, reads source files up to 1 MiB each, and caps source text at 20 MiB per scan. Symbol extraction is capped at 10,000 declarations.
+- Symbol and import extraction are heuristic first-pass analysis, not compiler-grade parsing. Complex syntax, dynamic imports, generated code, and some package layouts may be missed.
+- A dependency is marked verified only when an explicit import/export/part directive resolves to another indexed source file. Unresolved imports are not promoted to verified edges.
+- Reverse dependency traversal reports potential impact, not guaranteed runtime breakage.
+- External packages are inferred from supported manifests; a declaration does not prove a package is installed or used.
+- The MCP server reads only the repository path explicitly supplied at launch. It does not scan the whole computer, follow directory symlinks, modify source files, or execute project code.
+- The index is a point-in-time snapshot. Call `refresh_repository_index` after changing files.
+- The browser app's localStorage index and the MCP server's local index are separate. The MCP server scans the configured local checkout; it does not read browser storage.
 
-| Area | Implementation |
-|---|---|
-| UI | React 19 |
-| Language | TypeScript |
-| Build tool | Vite |
-| Styling | Handwritten CSS |
-| Persistence | Browser `localStorage` |
-| Graph rendering | React-rendered SVG |
-| Automated tests | Node.js built-in test runner |
-| CI | GitHub Actions |
+## Web app development
 
-No AI service, cloud backend, parser dependency, or graph runtime dependency is required. After the user explicitly selects local files, Code Atlas reads supported source text in the browser to identify declaration candidates. It stores only symbol metadata, not source contents; extraction is heuristic rather than a complete compiler parser.
-
-## Run locally
-
-Requirements: Node.js 22 (or a compatible current release) and npm.
+Requirements: Node.js 22 and npm.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Vite prints the local development URL. Open it in a browser.
-
-## Checks
+Run checks:
 
 ```bash
 npm test
@@ -57,44 +130,22 @@ npm run typecheck
 npm run build
 ```
 
-GitHub Actions runs automated tests, TypeScript checking, and the production build. See the [latest M13 workflow run](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50092427876).
+## Privacy and safety
 
-## Data and privacy
-
-- Project, note, and milestone records are stored in the current browser's local storage.
-- Data is not automatically synced between browsers or devices.
-- The Code Atlas file, symbol, incremental-scan, and dependency-import indexes store metadata only in this browser. They are not included in the workspace backup yet; re-import and re-index the project if that browser data is cleared.
-- Symbol extraction reads explicitly selected Dart/Python source files locally (1 MiB per file, 20 MiB per scan, 10,000 symbols). Incremental detection compares path, language, file size, and last-modified time; a full rescan is available. Dependency edges are created only from explicit import/export/part directives that resolve to another selected file. Unresolved/external imports are kept separate. The resolver is a first-pass heuristic, not a complete Python/Dart compiler or package resolver. Source contents are not uploaded or persisted.
-- Version 2 workspace backups include projects, notes, and milestones. Older version 1 project-only backups remain importable and leave current notes and milestones unchanged.
-- Clearing browser data can remove locally stored records. Export workspace backups regularly.
-- If storage is unavailable or saved data is malformed at startup, the relevant module avoids automatic replacement writes and displays a warning.
-- The Storage Health screen inspects all three collections without modifying them and recommends exporting readable data before restoring a backup.
-- The stylesheet imports fonts from Google Fonts, so the interface may make a network request to load those fonts.
-
-## Current limitations
-
-- Manual browser, responsive-layout, keyboard, and screen-reader verification is still required.
-- Atlas Graph is derived and read-only. Code Atlas supports local folder/file indexing, first-pass Dart/Python symbol extraction, explicit verified import edges, public GitHub repository import, manifest-based external dependency inventory, and a hierarchical module-first graph. GitHub import is public-repository only in this first pass; private-repository OAuth is not included.
-- Backup restore uses browser localStorage; rollback is best-effort if the browser rejects a storage write.
-- Local data is not cloud-synced and is not shared between devices.
-- Desktop packaging, SQLite persistence, cloud sync, accounts, collaboration, full canvas integration of dependency nodes, advanced package resolution, change-impact analysis, and AI features are not implemented. Symbol extraction is a first-pass line-based heuristic and may miss multiline or complex declarations.
+- MCP uses a local stdio process; source code is not uploaded by DevAtlas.
+- All MCP tools are read-only with respect to the repository. The refresh tool only updates the in-memory analysis snapshot.
+- File reads are restricted to indexed source files inside the configured repository and are limited to a 200-line excerpt per request.
+- Do not connect untrusted MCP clients to repositories containing secrets or sensitive data. Your MCP host may independently retain prompts and tool results.
 
 ## Documentation
 
+- [MCP setup and tool reference](docs/MCP_AGENT_INTEGRATION.md)
 - [Product scope](docs/PRODUCT_SCOPE.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Architecture decisions](docs/architecture/DECISIONS.md)
 - [Contribution guide](CONTRIBUTING.md)
 - [Project status](PROJECT_STATUS.md)
 - [Development log](docs/DEVELOPMENT_LOG.md)
-
-## Project principles
-
-1. Build small, understandable modules.
-2. Keep core features useful without AI or paid APIs.
-3. Prefer local data ownership and transparent export.
-4. Avoid dependencies unless they solve a real problem.
-5. Do not call a feature fully verified until automated and relevant manual checks are complete.
 
 ## License
 

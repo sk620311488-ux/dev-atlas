@@ -1,0 +1,88 @@
+# DevAtlas MCP agent integration
+
+DevAtlas exposes a local, read-only MCP server so compatible AI coding clients can query a repository index without scraping the browser UI.
+
+## How it works
+
+1. An MCP host launches `mcp-server/server.mjs` as a local child process.
+2. The process scans only the repository directory passed as its argument.
+3. DevAtlas reuses its existing Dart/Python symbol, dependency, and module-analysis functions.
+4. The MCP server exposes structured tools over standard input/output (stdio).
+5. The agent can search the index, inspect evidence, and request bounded source excerpts.
+
+The web app's browser `localStorage` index is not shared with this process. The MCP server creates its own in-memory index from the configured local checkout.
+
+## Start the server
+
+Requirements: Node.js 20+ and npm.
+
+```bash
+npm install
+npm run mcp:start -- /absolute/path/to/repository
+```
+
+The repository path must be absolute. The server performs an initial scan before connecting to the MCP host. It writes its startup message to stderr so stdout remains reserved for MCP protocol messages.
+
+After source files change, call `refresh_repository_index` to rebuild the in-memory snapshot.
+
+## Client configuration
+
+A generic MCP configuration uses a command and argument list:
+
+```json
+{
+  "mcpServers": {
+    "devatlas": {
+      "command": "node",
+      "args": [
+        "C:/work/dev-atlas/mcp-server/server.mjs",
+        "C:/work/my-repository"
+      ]
+    }
+  }
+}
+```
+
+Replace the example paths with the actual DevAtlas checkout and repository paths on the same computer. Restart the MCP client after changing its configuration. Configuration-file locations differ between MCP clients; follow the host application's current instructions.
+
+## Tool reference
+
+| Tool | Input | Result |
+|---|---|---|
+| `get_repository_summary` | none | Repository identity, index coverage, counts, limitations |
+| `refresh_repository_index` | none | Rebuild the local in-memory index |
+| `search_code` | `query`, optional `limit` | Matching indexed paths and symbols |
+| `get_symbol_context` | `symbol_name`, optional `file_path` | Symbol declaration and file-level incoming/outgoing dependencies |
+| `get_dependencies` | `file_path` | Verified incoming/outgoing and unresolved imports |
+| `analyze_impact` | `file_path`, optional `max_depth` | Direct and transitive potential dependants |
+| `list_modules` | none | Module list and cross-module relationships |
+| `get_module` | `module_id` | Module files and relationships |
+| `get_file` | `file_path`, optional line range | A source excerpt of at most 200 lines |
+
+## Evidence semantics
+
+- A verified edge comes from an explicit import/export/part directive that resolves to another indexed source file.
+- Unresolved imports are returned separately and must not be described as verified internal dependencies.
+- `analyze_impact` traverses reverse verified imports. It reports potential dependants, not guaranteed runtime breakage.
+- `get_symbol_context` currently provides file-level dependency context; it does not claim compiler-resolved symbol-call relationships.
+- External package declarations come from supported manifests and do not prove installation or runtime use.
+
+## Scope and limits
+
+- Dart and Python source files only in this first MCP scanner.
+- Up to 5,000 supported files per scan.
+- Source read limits: 1 MiB per file and 20 MiB total per scan.
+- Up to 10,000 extracted symbols.
+- Manifest files larger than 1 MiB are skipped.
+- Parsing and resolution are first-pass heuristics, not compiler-grade analysis.
+- The scan is a snapshot; refresh it after edits.
+- The server does not follow directory symlinks, execute project code, modify repository files, or scan outside the configured root.
+- Source text is read locally and is not uploaded by DevAtlas.
+
+## Inspect with MCP Inspector
+
+```bash
+npm run mcp:inspect -- /absolute/path/to/repository
+```
+
+The inspector is an optional development utility; it is not required for normal MCP client use.
