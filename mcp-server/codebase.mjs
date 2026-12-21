@@ -249,10 +249,8 @@ export async function createCodebaseService(repositoryPath) {
     const absolute = await realpath(path.join(root, normalized))
     if (!absolute.startsWith(root + path.sep)) throw new Error('Resolved file path is outside the configured repository.')
     const content = await readFile(absolute, 'utf8')
-    const lines = content.split(/\r?
-/)
-    return { path: normalized, startLine: from, endLine: Math.min(to, lines.length), content: lines.slice(from - 1, to).map((line, index) => String(from + index).padStart(5, ' ') + '  ' + line).join('
-') }
+    const lines = content.split(/\r?\n/)
+    return { path: normalized, startLine: from, endLine: Math.min(to, lines.length), content: lines.slice(from - 1, to).map((line, index) => String(from + index).padStart(5, ' ') + '  ' + line).join('\n') }
   }
 
   return {
