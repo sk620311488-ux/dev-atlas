@@ -6,7 +6,7 @@ DevAtlas exposes a local, read-only MCP server so compatible AI coding clients c
 
 1. An MCP host launches `mcp-server/server.mjs` as a local child process.
 2. The process scans only the repository directory passed as its argument.
-3. DevAtlas reuses its existing Dart/Python symbol, dependency, and module-analysis functions.
+3. DevAtlas reuses its Dart/Python analysis and adds lightweight adapters for JavaScript, TypeScript, Java, Go, and Rust.
 4. The MCP server exposes structured tools over standard input/output (stdio).
 5. The agent can search the index, inspect evidence, and request bounded source excerpts.
 
@@ -69,11 +69,11 @@ Replace the example paths with the actual DevAtlas checkout and repository paths
 
 ## Scope and limits
 
-- Dart and Python source files only in this first MCP scanner.
-- Up to 5,000 supported files per scan.
-- Source read limits: 1 MiB per file and 20 MiB total per scan.
-- Up to 10,000 extracted symbols.
-- Manifest files larger than 1 MiB are skipped.
+- Dart, Python, JavaScript, TypeScript, Java, Go, and Rust source files. Import resolution is strongest for local relative JS/TS imports, Java package paths, Go module-local packages, and basic Rust module declarations; external and complex cases remain unresolved.
+- Up to 20,000 supported source/manifest files per scan.
+- Source read limits: 2 MiB per file and 100 MiB total per scan.
+- Up to 50,000 extracted symbols.
+- Manifest files larger than 2 MiB are skipped. JavaScript/TypeScript, Go, Java, and Rust manifest discovery is supported, but package inventory parsing for those ecosystems is not yet complete.
 - Parsing and resolution are first-pass heuristics, not compiler-grade analysis.
 - The scan is a snapshot; refresh it after edits.
 - The server does not follow directory symlinks, execute project code, modify repository files, or scan outside the configured root.
