@@ -225,3 +225,12 @@ Do not start later modules simply to increase feature count. Complete browser ve
 - [ ] Pass GitHub Actions unit tests, TypeScript check, and production build.
 - [ ] Manually connect at least one MCP host and verify tool calls against a real repository.
 - [ ] Evaluate persistent local indexing and broader language support in a later phase.
+
+
+## M24 — Multi-language MCP scanning and large repository capacity
+- [x] Add JavaScript, TypeScript, Java, Go, and Rust source adapters alongside Dart/Python.
+- [x] Extract first-pass declarations and import statements for the five additional languages.
+- [x] Resolve selected local imports where the path/module convention is supported; keep unresolved imports separate.
+- [x] Raise local MCP scan bounds to 20,000 files, 2 MiB per source file, 100 MiB total source text, and 50,000 symbols.
+- [ ] Automated CI and end-to-end MCP host verification pending.
+- [ ] Compiler-grade parsing and complete package-manifest intelligence remain out of scope.
