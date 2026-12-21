@@ -56,14 +56,14 @@ function bodyFor(source, symbol, language) {
   return { source: lines.slice(start, Math.min(lines.length, start + 40)).join('\n'), offset: startOffset }
 }
 
-function callsInBody(body, offset) {
+function callsInBody(body, baseLine) {
   const calls = []
   for (const match of body.matchAll(CALL)) {
     const name = match[1]
     if (CONTROL.has(name)) continue
     const before = body.slice(Math.max(0, match.index - 24), match.index)
     if (/\b(?:function|def|fn|func|class|interface|struct|enum|trait)\s+$/.test(before)) continue
-    calls.push({ name, line: lineNumber(body, match.index + offset), callKind: 'direct' })
+    calls.push({ name, line: baseLine + lineNumber(body, match.index) - 1, callKind: 'direct' })
   }
   for (const match of body.matchAll(MEMBER_CALL)) {
     const name = match[1]
@@ -96,7 +96,7 @@ export function buildFunctionCallGraph(sourceFiles, symbols) {
     const file = filesByPath.get(caller.path)
     if (!file) continue
     const body = bodyFor(file.content, caller, caller.language)
-    for (const call of callsInBody(body.source, body.offset)) {
+    for (const call of callsInBody(body.source, caller.line)) {
       const candidates = (byName.get(call.name) ?? []).filter((candidate) => candidate.id !== caller.id)
       if (candidates.length === 1) {
         const target = candidates[0]
