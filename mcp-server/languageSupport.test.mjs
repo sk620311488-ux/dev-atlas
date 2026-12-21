@@ -43,7 +43,7 @@ test('ignores commented-out JavaScript and TypeScript imports', () => {
     "// import { fake } from './fake'",
     "/* import { hidden } from './hidden' */",
     "import { real } from './real'",
-  ].join('\\n') }
+  ].join('\n') }
   const imports = extractAdditionalImports(file)
   assert.deepEqual(imports.map(item => item.specifier), ['./real'])
   const graph = buildAdditionalDependencyGraph([
@@ -61,7 +61,7 @@ test('reads grouped Go imports and resolves every source file in the imported pa
     '  "example.com/app/internal/store"',
     '  alias "example.com/app/internal/cache"',
     ')',
-  ].join('\\n') }
+  ].join('\n') }
   const imports = extractAdditionalImports(importer)
   assert.deepEqual(imports.map(item => item.specifier), [
     'example.com/app/internal/store',
@@ -102,6 +102,6 @@ test('resolves nested Go modules relative to their own go.mod directory', () => 
 })
 
 test('caps additional-language symbol extraction at the remaining global budget', () => {
-  const file = { language: 'javascript', path: 'src/many.js', content: 'function alpha() {}\\nfunction beta() {}\\nfunction gamma() {}' }
+  const file = { language: 'javascript', path: 'src/many.js', content: 'function alpha() {}\nfunction beta() {}\nfunction gamma() {}' }
   assert.equal(extractAdditionalSymbols(file, 2).length, 2)
 })
