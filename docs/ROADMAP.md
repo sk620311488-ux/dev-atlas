@@ -259,3 +259,10 @@ The current milestone exposes the detailed function graph through MCP. A dedicat
 - [x] Bound symbol extraction during processing and use precomputed source line positions
 - [x] M24 CI passed 98/98 tests, TypeScript check, and production build (run #50716350259)
 - [x] Re-run full M25 CI after syncing the fixes (105/105 tests, TypeScript check, production build, and stdio startup smoke test; run #50716724303)
+
+
+## v0.2.0 release and deployment
+- [x] Merge M25 multi-language MCP and function-call intelligence into main (PR #18)
+- [x] Pass main-branch CI: 106/106 tests, TypeScript check, and production build (run #50717809369)
+- [x] Deploy updated GitHub Pages site (run #50717809365)
+- [x] Publish Windows x64 installer in GitHub Release v0.2.0 (run #50717809379)
