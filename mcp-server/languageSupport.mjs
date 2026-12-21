@@ -3,7 +3,7 @@ const EXTENSIONS = new Map([
   ['.mjs', 'javascript'], ['.cjs', 'javascript'], ['.ts', 'typescript'], ['.tsx', 'typescript'],
   ['.java', 'java'], ['.go', 'go'], ['.rs', 'rust'],
 ])
-const IDENT = '[A-Za-z_$][\w$]*'
+const IDENT = '[A-Za-z_$][\\w$]*'
 export function languageForPath(filePath) {
   return EXTENSIONS.get(filePath.slice(filePath.lastIndexOf('.')).toLowerCase()) ?? null
 }
@@ -74,7 +74,7 @@ export function buildAdditionalDependencyGraph(files, goModule='') {
   const supported=files.filter(f=>['javascript','typescript','java','go','rust'].includes(f.language))
   const paths=new Set(files.map(f=>f.path)), edges=[], unresolved=[]
   for(const file of supported) for(const item of extractAdditionalImports(file)) {
-    const target=candidates(file,item,goModule).find(p=>paths.has(p) && p!==file.path)
+    const target = file.language === 'go' && goModule && item.specifier.startsWith(goModule)\n      ? files.find(candidate => candidate.language === 'go' && candidate.path.startsWith(item.specifier.slice(goModule.length).replace(/^\\//,'') + '/') && candidate.path.endsWith('.go') && candidate.path !== file.path)?.path\n      : candidates(file,item,goModule).find(p=>paths.has(p) && p!==file.path)
     if(target) edges.push({id:[file.path,target,item.line].join('->'),from:file.path,to:target,language:file.language,line:item.line,statement:item.statement,specifier:item.specifier,kind:item.kind,evidence:{path:file.path,line:item.line},status:'verified'})
     else unresolved.push({from:file.path,specifier:item.specifier,line:item.line,statement:item.statement,kind:item.kind,reason:'not-found-in-selected-files-or-external'})
   }
