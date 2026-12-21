@@ -249,3 +249,13 @@ Do not start later modules simply to increase feature count. Complete browser ve
 - [ ] Improve compiler-aware symbol resolution in later language-specific phases.
 
 The current milestone exposes the detailed function graph through MCP. A dedicated in-app function graph view is a follow-up UI milestone.
+
+
+## M24 review hardening (integrated into M25)
+- [x] Fix JS/TS commented-import false positives and parent-relative path resolution
+- [x] Support grouped Go imports, nested Go modules, and package-wide dependency edges
+- [x] Resolve Java imports beneath Maven/Gradle source roots
+- [x] Separate the 10,000-symbol browser persistence cap from the 50,000-symbol MCP cap
+- [x] Bound symbol extraction during processing and use precomputed source line positions
+- [x] M24 CI passed 98/98 tests, TypeScript check, and production build (run #50716350259)
+- [ ] Re-run full M25 CI after syncing the fixes
