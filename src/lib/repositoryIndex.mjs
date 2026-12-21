@@ -129,7 +129,7 @@ export function buildRepositoryIndex(inputFiles, indexedAt = new Date().toISOStr
   const hasDart = dartFiles > 0
   const hasPython = pythonFiles > 0 || hasPythonManifest
   const languages = [...new Set(files.filter((file) => file.kind === 'source').map((file) => file.language))]
-  const projectType = languages.length > 1 ? 'mixed' : hasDart ? (hasFlutterManifest ? 'flutter' : 'dart') : hasPython ? 'python' : languages[0] ?? (files.some((file) => file.name.toLowerCase() === 'package.json') ? 'javascript' : files.some((file) => file.name.toLowerCase() === 'go.mod') ? 'go' : files.some((file) => file.name.toLowerCase() === 'cargo.toml') ? 'rust' : 'unknown')
+  const projectType = (hasDart && hasPython) || languages.length > 1 ? 'mixed' : hasDart ? (hasFlutterManifest ? 'flutter' : 'dart') : hasPython ? 'python' : languages[0] ?? (files.some((file) => file.name.toLowerCase() === 'package.json') ? 'javascript' : files.some((file) => file.name.toLowerCase() === 'go.mod') ? 'go' : files.some((file) => file.name.toLowerCase() === 'cargo.toml') ? 'rust' : files.some((file) => ['pom.xml', 'build.gradle', 'build.gradle.kts'].includes(file.name.toLowerCase())) ? 'java' : 'unknown')
 
   return {
     schemaVersion: 1,
