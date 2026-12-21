@@ -62,9 +62,9 @@ function isValidIndex(value) {
       Number.isFinite(file.size) && file.size >= 0
     ) &&
     value.summary && typeof value.summary === 'object' &&
-    ['totalFiles', 'dartFiles', 'pythonFiles', 'manifestFiles', 'ignoredCount', 'otherSourceFiles'].every((key) =>
+    ['totalFiles', 'dartFiles', 'pythonFiles', 'manifestFiles', 'ignoredCount'].every((key) =>
       Number.isInteger(value.summary[key]) && value.summary[key] >= 0
-    ) && typeof value.summary.truncated === 'boolean'
+    ) && (value.summary.otherSourceFiles === undefined || (Number.isInteger(value.summary.otherSourceFiles) && value.summary.otherSourceFiles >= 0)) && typeof value.summary.truncated === 'boolean'
   )
 }
 
