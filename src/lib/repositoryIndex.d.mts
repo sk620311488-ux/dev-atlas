@@ -1,4 +1,4 @@
-export type IndexedLanguage = 'dart' | 'python' | 'config'
+export type IndexedLanguage = 'dart' | 'python' | 'javascript' | 'typescript' | 'java' | 'go' | 'rust' | 'config'
 export type IndexedFileKind = 'source' | 'manifest'
 export interface IndexedRepositoryFile {
   path: string
@@ -12,12 +12,13 @@ export interface RepositoryIndex {
   schemaVersion: 1
   repositoryName: string
   indexedAt: string
-  projectType: 'flutter' | 'dart' | 'python' | 'mixed' | 'unknown'
+  projectType: 'flutter' | 'dart' | 'python' | 'javascript' | 'typescript' | 'java' | 'go' | 'rust' | 'mixed' | 'unknown'
   files: IndexedRepositoryFile[]
   summary: {
     totalFiles: number
     dartFiles: number
     pythonFiles: number
+    otherSourceFiles: number
     manifestFiles: number
     ignoredCount: number
     truncated: boolean
