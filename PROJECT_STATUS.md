@@ -3,13 +3,13 @@
 This is the persistent handover note for future development sessions. Source code and actual check results take priority over plans.
 
 **Last updated:** 2026-12-21  
-**Current phase:** M24 — Multi-language MCP scanning and larger repository capacity  
+**Current phase:** M25 — Function Intelligence & Call Graph MCP (implementation in progress)  
 **Current release:** Not released  
 **Repository visibility:** Public  
-**Active feature branch:** `feat/m24-multilanguage-large-repo`  
+**Active feature branch:** `feat/m25-function-call-graph-mcp` (based on M24; PR not yet created)  
 **Open pull request:** [PR #4](https://github.com/sk620311488-ux/dev-atlas/pull/4) is a draft targeting `feat/combined-backup`; it contains the M09 recovery work and the M10 mobile-navigation merge. PR #5 was merged into this feature branch, not into `main`.
 
-## Product summary
+## M25 — Function Intelligence & Call Graph MCP (in progress)\n\n- Added a separate function-call graph builder for indexed functions and methods across the supported language set.\n- Added source-line evidence, ambiguity reporting, and reverse caller-impact traversal.\n- Added MCP tools `get_function_call_graph` and `analyze_function_impact`.\n- Function-level graph data is separate from the main architecture graph so the existing graph visibility remains unchanged.\n- Current implementation is heuristic static-name matching, not compiler-grade call resolution. Member calls are marked as candidates; dynamic dispatch, overloads, reflection, callbacks, and aliases may be unresolved.\n- Automated verification and manual MCP-host testing are pending.\n\n## Product summary
 
 DevAtlas is a local-first developer workspace. Existing tools organise projects and knowledge; Code Atlas adds a Blueprint-inspired visual canvas for exploring software architecture.
 
