@@ -69,10 +69,11 @@ Replace the example paths with the actual DevAtlas checkout and repository paths
 
 ## Scope and limits
 
-- Dart, Python, JavaScript, TypeScript, Java, Go, and Rust source files. Import resolution is strongest for local relative JS/TS imports, Java package paths, Go module-local packages, and basic Rust module declarations; external and complex cases remain unresolved.
+- Dart, Python, JavaScript, TypeScript, Java, Go, and Rust source files. JS/TS relative paths are normalized and commented-out imports are ignored. Java resolution includes detected Maven/Gradle `src/main/java` and `src/test/java` roots. Go grouped imports and nested `go.mod` roots are supported; imports resolve to all indexed Go files in the target package. Rust support remains first-pass and module-layout dependent.
+- JS/TS multiline import declarations, Java wildcard imports, complex Go build constraints, and Rust `use` trees are not fully parsed; unresolved cases remain separate rather than being promoted to verified edges.
 - Up to 20,000 supported source/manifest files per scan.
 - Source read limits: 2 MiB per file and 100 MiB total per scan.
-- Up to 50,000 extracted symbols.
+- Up to 50,000 extracted symbols in the MCP process. The browser-persisted symbol index keeps a separate 10,000-symbol limit to avoid localStorage quota failures.
 - Manifest files larger than 2 MiB are skipped. JavaScript/TypeScript, Go, Java, and Rust manifest discovery is supported, but package inventory parsing for those ecosystems is not yet complete.
 - Parsing and resolution are first-pass heuristics, not compiler-grade analysis.
 - The scan is a snapshot; refresh it after edits.
