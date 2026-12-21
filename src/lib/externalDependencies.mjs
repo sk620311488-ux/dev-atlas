@@ -59,7 +59,7 @@ export function parseExternalDependencies(manifests) {
       } catch { /* malformed package manifests are ignored */ }
     } else if (name === 'go.mod') {
       let inRequire = false
-      for (const line of content.split(/\\r?\\n/)) {
+      for (const line of content.split(/\r?\n/)) {
         if (/^\\s*require\\s*\\(/.test(line)) { inRequire = true; continue }
         if (inRequire && /^\\s*\\)/.test(line)) { inRequire = false; continue }
         const match = line.match(/^\\s*(?:require\\s+)?([^\\s]+)\\s+(v[0-9][^\\s]*)/)
@@ -67,7 +67,7 @@ export function parseExternalDependencies(manifests) {
       }
     } else if (name === 'cargo.toml') {
       let section = ''
-      for (const line of content.split(/\\r?\\n/)) {
+      for (const line of content.split(/\r?\n/)) {
         const header = line.match(/^\\s*\\[([^\\]]+)\\]/)
         if (header) { section = header[1].toLowerCase(); continue }
         if (/^(dependencies|dev-dependencies|build-dependencies)(\\.|$)/.test(section)) {
