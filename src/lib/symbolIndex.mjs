@@ -1,7 +1,7 @@
 export const REPOSITORY_SYMBOLS_KEY = 'dev-atlas.repository-symbols.v1'
 export const MAX_SYMBOL_SOURCE_FILE_BYTES = 2 * 1024 * 1024
 export const MAX_SYMBOL_SOURCE_TOTAL_BYTES = 100 * 1024 * 1024
-export const MAX_INDEXED_SYMBOLS = 50000
+export const MAX_INDEXED_SYMBOLS = 10000
 
 const IDENTIFIER = '[A-Za-z_$][\\w$]*'
 
@@ -9,8 +9,8 @@ function indentation(line) {
   return line.match(/^\s*/)?.[0].replace(/\t/g, '  ').length ?? 0
 }
 
-function addSymbol(output, file, kind, name, line, signature) {
-  if (output.length >= MAX_INDEXED_SYMBOLS) return
+function addSymbol(output, file, kind, name, line, signature, limit = MAX_INDEXED_SYMBOLS) {
+  if (output.length >= limit) return
   output.push({
     id: `${file.path}:${line}:${kind}:${name}`,
     name,
@@ -22,11 +22,11 @@ function addSymbol(output, file, kind, name, line, signature) {
   })
 }
 
-function extractPython(source, file, output) {
+function extractPython(source, file, output, limit = MAX_INDEXED_SYMBOLS) {
   const classStack = []
   const functionStack = []
   const lines = source.split(/\r?\n/)
-  for (let index = 0; index < lines.length && output.length < MAX_INDEXED_SYMBOLS; index += 1) {
+  for (let index = 0; index < lines.length && output.length < limit; index += 1) {
     const text = lines[index]
     if (!text.trim() || text.trimStart().startsWith('#')) continue
     const indent = indentation(text)
@@ -35,7 +35,7 @@ function extractPython(source, file, output) {
 
     const classMatch = text.match(new RegExp(`^\\s*class\\s+(${IDENTIFIER})\\b`))
     if (classMatch) {
-      addSymbol(output, file, 'class', classMatch[1], index + 1, text)
+      addSymbol(output, file, 'class', classMatch[1], index + 1, text, limit)
       classStack.push({ name: classMatch[1], indent })
       continue
     }
@@ -48,7 +48,7 @@ function extractPython(source, file, output) {
   }
 }
 
-function extractDart(source, file, output) {
+function extractDart(source, file, output, limit = MAX_INDEXED_SYMBOLS) {
   const lines = source.split(/\r?\n/)
   let braceDepth = 0
   for (let index = 0; index < lines.length && output.length < MAX_INDEXED_SYMBOLS; index += 1) {
@@ -80,16 +80,16 @@ function extractDart(source, file, output) {
  * Extracts declaration candidates from explicitly selected local source text.
  * This is a lightweight line-based recogniser, not a complete language parser.
  */
-export function extractSymbolsFromSource(source, file) {
+export function extractSymbolsFromSource(source, file, limit = MAX_INDEXED_SYMBOLS) {
   if (!file || !['dart', 'python'].includes(file.language) || typeof source !== 'string') return []
   if (new TextEncoder().encode(source).byteLength > MAX_SYMBOL_SOURCE_FILE_BYTES) return []
   const symbols = []
-  if (file.language === 'python') extractPython(source, file, symbols)
-  else extractDart(source, file, symbols)
+  if (file.language === 'python') extractPython(source, file, symbols, limit)
+  else extractDart(source, file, symbols, limit)
   return symbols
 }
 
-export function buildSymbolIndex(sourceFiles, indexedAt = new Date().toISOString()) {
+export function buildSymbolIndex(sourceFiles, indexedAt = new Date().toISOString(), maxSymbols = MAX_INDEXED_SYMBOLS) {
   const symbols = []
   let skippedFiles = 0
   let scannedFiles = 0
@@ -107,16 +107,16 @@ export function buildSymbolIndex(sourceFiles, indexedAt = new Date().toISOString
     }
     scannedBytes += bytes
     scannedFiles += 1
-    symbols.push(...extractSymbolsFromSource(file.content, file))
-    if (symbols.length >= MAX_INDEXED_SYMBOLS) break
+    symbols.push(...extractSymbolsFromSource(file.content, file, Math.max(0, maxSymbols - symbols.length)))
+    if (symbols.length >= maxSymbols) break
   }
 
   return {
     schemaVersion: 1,
     indexedAt,
-    symbols: symbols.slice(0, MAX_INDEXED_SYMBOLS),
+    symbols: symbols.slice(0, maxSymbols),
     summary: {
-      totalSymbols: Math.min(symbols.length, MAX_INDEXED_SYMBOLS),
+      totalSymbols: Math.min(symbols.length, maxSymbols),
       classes: symbols.filter((item) => item.kind === 'class').length,
       functions: symbols.filter((item) => item.kind === 'function').length,
       methods: symbols.filter((item) => item.kind === 'method').length,
@@ -124,7 +124,7 @@ export function buildSymbolIndex(sourceFiles, indexedAt = new Date().toISOString
       scannedFiles,
       skippedFiles,
       scannedBytes,
-      truncated: symbols.length >= MAX_INDEXED_SYMBOLS,
+      truncated: symbols.length >= maxSymbols,
     },
   }
 }
