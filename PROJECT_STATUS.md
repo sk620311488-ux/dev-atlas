@@ -2,12 +2,24 @@
 
 This is the persistent handover note for future development sessions. Source code and actual check results take priority over plans.
 
-**Last updated:** 2026-12-17  
-**Current phase:** M15 — Verified Dependency Graph first implementation  
+**Last updated:** 2026-12-21  
+**Current phase:** M25 — Function Intelligence & Call Graph MCP (implementation complete; review pending)  
 **Current release:** Not released  
 **Repository visibility:** Public  
-**Active feature branch:** `feat/verified-dependency-graph`  
-**Open pull request:** [PR #4](https://github.com/sk620311488-ux/dev-atlas/pull/4) is a draft targeting `feat/combined-backup`; it contains the M09 recovery work and the M10 mobile-navigation merge. PR #5 was merged into this feature branch, not into `main`.
+**Active feature branch:** `feat/m25-function-call-graph-mcp` (based on M24)  
+**Open pull requests:** [PR #15 — M24 multi-language and large-repository support](https://github.com/sk620311488-ux/dev-atlas/pull/15) targets `feat/m22-full-repository-graph`. [PR #16 — M25 function intelligence and MCP](https://github.com/sk620311488-ux/dev-atlas/pull/16) targets `feat/m24-multilanguage-large-repo`. Neither PR is merged into `main`.
+
+## M25 — Function Intelligence & Call Graph MCP (implementation complete; review pending)
+
+- Added a separate function/method call graph for indexed source files across Dart, Python, JavaScript, TypeScript, Java, Go, and Rust.
+- Added source-line evidence, member-call candidate labels, and unresolved-call reporting for ambiguous names and calls without an indexed target.
+- Added MCP tools `get_function_call_graph` and `analyze_function_impact`.
+- Scoped graph queries retain connected nodes from other files, preserving cross-file call edges while keeping results bounded.
+- Reverse impact traversal reports direct and transitive potential callers; it does not guarantee runtime breakage.
+- Function-level results remain separate from the main architecture graph, so its visibility is unchanged.
+- Call resolution remains heuristic static-name matching, not compiler-grade analysis. Dynamic dispatch, overloads, reflection, callbacks, aliases, and generated code may remain unresolved.
+- Automated verification passed on M25 head commit `888a0d98f93f5b87a165c0d36ebade007e63761f`: 95/95 tests, TypeScript check, and production build. Manual MCP-host connection testing is still pending.
+- The dedicated in-app function graph UI has not yet been implemented; this milestone exposes the detailed graph through MCP.
 
 ## Product summary
 
@@ -49,7 +61,7 @@ DevAtlas is a local-first developer workspace. Existing tools organise projects 
 - React 19, TypeScript, Vite, handwritten CSS.
 - Browser localStorage for projects, notes, and milestones.
 - React-rendered SVG for Atlas Graph and a separate Blueprint-style Code Atlas canvas.
-- Code Atlas imports selected folders/files and indexes Dart/Python source metadata locally. It ignores common generated/dependency folders, limits the file index to 5,000 files, and persists metadata in browser localStorage. M13 adds heuristic declaration extraction with a 1 MiB per-file and 20 MiB per-scan source-read limit, and a 10,000-symbol cap. M14 stores per-file symbol metadata locally and compares path, language, size, and last-modified time to decide what to rescan. M15 extracts Python import/from-import and Dart import/export/part directives from the same explicitly selected files, resolves local targets, and stores only import metadata and evidence. Identical metadata is treated as unchanged; a full rescan is available. Source text is transient and not persisted or uploaded.
+- Code Atlas imports selected folders/files and indexes Dart/Python source metadata locally. It ignores common generated/dependency folders, limits the file index to 5,000 files, and persists metadata in browser localStorage. M13 adds heuristic declaration extraction. Browser persistence keeps a 10,000-symbol cap; the local MCP scanner has a separate 50,000-symbol cap and 2 MiB per-file / 100 MiB per-scan source-read limits. M14 stores per-file symbol metadata locally and compares path, language, size, and last-modified time to decide what to rescan. M15 extracts Python import/from-import and Dart import/export/part directives from the same explicitly selected files, resolves local targets, and stores only import metadata and evidence. Identical metadata is treated as unchanged; a full rescan is available. Source text is transient and not persisted or uploaded.
 - Node.js built-in test runner and GitHub Actions.
 
 No AI service, cloud backend, graph library, or additional runtime dependency is required.
@@ -177,3 +189,14 @@ M10 workflow run [#219](https://github.com/sk620311488-ux/dev-atlas/actions/runs
 - Fixed progressive connected-module navigation to open the actual module path rather than the module ID, preventing an empty folder view.
 - External/unresolved imports are not drawn as verified connections. Automated CI and desktop browser testing pending.
 - Branch: `feat/m22-full-repository-graph`.
+
+
+## M23 — Local MCP agent intelligence
+
+- Added a standalone local MCP server under `mcp-server/`, using stdio transport and the official MCP TypeScript server SDK.
+- The server scans only the absolute repository directory supplied at launch, then reuses existing Dart/Python symbol extraction, verified import analysis, external manifest parsing, and module grouping.
+- Read-only tools: `get_repository_summary`, `refresh_repository_index`, `search_code`, `get_symbol_context`, `get_dependencies`, `analyze_impact`, `list_modules`, `get_module`, and bounded `get_file`.
+- Source code remains local. The server does not execute project code, modify repository files, follow directory symlinks, or read outside the configured repository root.
+- The MCP index is separate from browser localStorage and is an in-memory snapshot. Call refresh after edits.
+- Coverage remains first-pass Dart/Python only with 5,000-file, 1 MiB/file, 20 MiB/scan, and 10,000-symbol limits. Verified dependency edges require explicit imports that resolve to indexed files.
+- Automated CI and live MCP-host verification are pending; do not describe the MCP integration as fully verified until both are completed.
