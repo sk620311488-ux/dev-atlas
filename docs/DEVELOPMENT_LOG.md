@@ -296,3 +296,15 @@ The mobile preview exposed a hierarchy bug: GitHub imports prefixed every file p
 - Clarified that browser import currently supports Dart/Python while the wider language adapters are MCP-only.
 - Updated the app's displayed version label to v0.2.0.
 - Automated and manual device verification is pending.
+
+
+## 2026-12-21 — v0.2.0 responsive refresh completed
+
+- PR #19 merged to main; responsive import controls, repository actions, stats cards, and graph panels were updated for tablet/mobile widths.
+- PR CI passed: unit tests, TypeScript check, and production build (run #50798979558).
+- Main CI passed (run #50799313357).
+- GitHub Pages deployment passed (run #50799313355).
+- Windows x64 installer rebuilt; the old v0.2.0 release and tag were replaced after successful test/build/package steps (run #50799313259).
+- Confirmed v0.2.0 release now contains `DevAtlas.Setup.0.2.0.exe`.
+- Mobile browser smoke test at 390px reported document/body width 375px and no horizontal page overflow; import controls stack and version label reads v0.2.0.
+- Physical-device and accessibility testing remain pending.
