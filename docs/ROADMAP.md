@@ -213,3 +213,15 @@ Do not start later modules simply to increase feature count. Complete browser ve
 - [x] Make the full graph independently scrollable horizontally and vertically.
 - [x] Fix connected-module navigation to use the destination module's canonical path.
 - [ ] Verify dense graph readability and selection behaviour on desktop browsers.
+
+
+## M23 — Local MCP agent intelligence (first implementation)
+
+- [x] Add a local stdio MCP server using the official MCP TypeScript server SDK.
+- [x] Reuse the existing Dart/Python symbol, dependency, and module-analysis functions.
+- [x] Expose read-only tools for repository summary, search, symbol context, dependencies, impact, modules, and bounded file excerpts.
+- [x] Add explicit repository-root configuration and an in-memory refresh workflow.
+- [x] Document MCP client setup, tool semantics, evidence rules, and analysis limits.
+- [ ] Pass GitHub Actions unit tests, TypeScript check, and production build.
+- [ ] Manually connect at least one MCP host and verify tool calls against a real repository.
+- [ ] Evaluate persistent local indexing and broader language support in a later phase.
