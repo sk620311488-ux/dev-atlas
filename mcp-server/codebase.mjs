@@ -37,7 +37,8 @@ async function walk(root, relative = '', output = []) {
     if (!entry.isFile()) continue
     const extension = path.extname(entry.name).toLowerCase()
     const lower = entry.name.toLowerCase()
-    const language = languageForPath(child)\n    if (!language && !['pubspec.yaml', 'requirements.txt', 'pyproject.toml', 'pipfile', 'setup.py', 'setup.cfg', 'package.json', 'go.mod', 'Cargo.toml', 'pom.xml', 'build.gradle', 'build.gradle.kts'].includes(lower)) continue
+    const language = languageForPath(child)
+    if (!language && !['pubspec.yaml', 'requirements.txt', 'pyproject.toml', 'pipfile', 'setup.py', 'setup.cfg', 'package.json', 'go.mod', 'Cargo.toml', 'pom.xml', 'build.gradle', 'build.gradle.kts'].includes(lower)) continue
     const info = await stat(path.join(root, child))
     output.push({ path: child, name: entry.name, size: info.size, lastModified: info.mtimeMs, language: language ?? 'config', kind: language ? 'source' : 'manifest' })
   }
@@ -98,9 +99,13 @@ export async function createCodebaseService(repositoryPath) {
     const repositoryIndex = buildRepositoryIndex(descriptors.filter((file) => ['dart','python','config'].includes(file.language)).map((file) => ({ name: file.name, relativePath: file.path, size: file.size })))
     repositoryIndex.files = descriptors.map((file) => ({ path:file.path, name:file.name, extension:path.extname(file.name).toLowerCase(), language:file.language, kind:file.kind, size:file.size })).sort((a,b)=>a.path.localeCompare(b.path))
     repositoryIndex.repositoryName = path.basename(root)
-    const baseSymbols = buildSymbolIndex(sourceFiles.filter((file) => ['dart','python'].includes(file.language)))\n    const extraSymbols = sourceFiles.filter((file) => !['dart','python'].includes(file.language)).flatMap(extractAdditionalSymbols)\n    const symbols = { ...baseSymbols, symbols: baseSymbols.symbols.concat(extraSymbols).slice(0, 50000), summary: { ...baseSymbols.summary, totalSymbols: Math.min(50000, baseSymbols.symbols.length + extraSymbols.length), truncated: baseSymbols.symbols.length + extraSymbols.length > 50000 } }
+    const baseSymbols = buildSymbolIndex(sourceFiles.filter((file) => ['dart','python'].includes(file.language)))
+    const extraSymbols = sourceFiles.filter((file) => !['dart','python'].includes(file.language)).flatMap(extractAdditionalSymbols)
+    const symbols = { ...baseSymbols, symbols: baseSymbols.symbols.concat(extraSymbols).slice(0, 50000), summary: { ...baseSymbols.summary, totalSymbols: Math.min(50000, baseSymbols.symbols.length + extraSymbols.length), truncated: baseSymbols.symbols.length + extraSymbols.length > 50000 } }
     const packageName = packageNameFromManifests(manifests)
-    const baseDependencies = buildDependencyGraph(sourceFiles.filter((file) => ['dart','python'].includes(file.language)), { packageName })\n    const additionalDependencies = buildAdditionalDependencyGraph(sourceFiles)\n    const dependencies = { ...baseDependencies, edges: baseDependencies.edges.concat(additionalDependencies.edges), unresolved: baseDependencies.unresolved.concat(additionalDependencies.unresolved) }
+    const baseDependencies = buildDependencyGraph(sourceFiles.filter((file) => ['dart','python'].includes(file.language)), { packageName })
+    const additionalDependencies = buildAdditionalDependencyGraph(sourceFiles)
+    const dependencies = { ...baseDependencies, edges: baseDependencies.edges.concat(additionalDependencies.edges), unresolved: baseDependencies.unresolved.concat(additionalDependencies.unresolved) }
     const hierarchy = buildHierarchicalGraph(repositoryIndex.files, dependencies.edges)
     const external = parseExternalDependencies(manifests)
 
@@ -244,8 +249,10 @@ export async function createCodebaseService(repositoryPath) {
     const absolute = await realpath(path.join(root, normalized))
     if (!absolute.startsWith(root + path.sep)) throw new Error('Resolved file path is outside the configured repository.')
     const content = await readFile(absolute, 'utf8')
-    const lines = content.split(/\r?\n/)
-    return { path: normalized, startLine: from, endLine: Math.min(to, lines.length), content: lines.slice(from - 1, to).map((line, index) => String(from + index).padStart(5, ' ') + '  ' + line).join('\n') }
+    const lines = content.split(/\r?
+/)
+    return { path: normalized, startLine: from, endLine: Math.min(to, lines.length), content: lines.slice(from - 1, to).map((line, index) => String(from + index).padStart(5, ' ') + '  ' + line).join('
+') }
   }
 
   return {
