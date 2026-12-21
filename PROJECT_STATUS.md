@@ -65,3 +65,13 @@ DevAtlas is a local-first visual code-intelligence workspace. Its web app provid
 2. Check the installed Windows app on a desktop environment.
 3. Connect one supported MCP host manually and verify the tools in that host.
 4. Complete keyboard, screen-reader, and responsive-layout review.
+
+
+## Responsive layout follow-up
+
+- Added a 760px tablet/mobile breakpoint for Code Atlas and the workspace overview.
+- GitHub import inputs and folder/file actions now stack and wrap instead of forcing a wide three-column row.
+- Stats cards collapse at narrow widths; graph canvases retain intentional internal scrolling while the page itself stays within the viewport.
+- Updated the sidebar version label to match the published v0.2.0 package.
+- GitHub HTTP 403/429 responses now explain rate limiting and provide a folder-import fallback.
+- Browser GitHub import remains Dart/Python only; additional language adapters are currently MCP-only.
