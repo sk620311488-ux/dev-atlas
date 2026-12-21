@@ -39,12 +39,19 @@ export async function importPublicGitHubRepository(input, options = {}) {
   if (typeof fetcher !== 'function') throw new Error('Fetch is unavailable in this browser.')
   const headers = { Accept: 'application/vnd.github+json' }
   const metaResponse = await fetcher('https://api.github.com/repos/' + parsed.fullName, { headers })
-  if (!metaResponse.ok) throw new Error(metaResponse.status === 404 ? 'Repository not found or not public.' : 'GitHub repository lookup failed (' + metaResponse.status + ').')
+  if (!metaResponse.ok) {
+    if (metaResponse.status === 404) throw new Error('Repository not found or not public. Check the owner/repository URL.')
+    if (metaResponse.status === 403 || metaResponse.status === 429) throw new Error('GitHub API rate limit reached (HTTP ' + metaResponse.status + '). Wait before retrying, or import the repository using Choose folder. No files were changed.')
+    throw new Error('GitHub repository lookup failed (HTTP ' + metaResponse.status + '). Please retry.')
+  }
   const metadata = await metaResponse.json()
   const branch = options.branch?.trim() || parsed.branch || metadata.default_branch
   const treeUrl = 'https://api.github.com/repos/' + parsed.fullName + '/git/trees/' + encodeURIComponent(branch) + '?recursive=1'
   const treeResponse = await fetcher(treeUrl, { headers })
-  if (!treeResponse.ok) throw new Error('Could not read branch "' + branch + '" (' + treeResponse.status + '). Check the branch name and public access.')
+  if (!treeResponse.ok) {
+    if (treeResponse.status === 403 || treeResponse.status === 429) throw new Error('GitHub API rate limit reached while reading branch "' + branch + '". Wait before retrying, or use Choose folder.')
+    throw new Error('Could not read branch "' + branch + '" (HTTP ' + treeResponse.status + '). Leave the branch blank to use the repository default, or check the branch name and public access.')
+  }
   const tree = await treeResponse.json()
   if (tree.truncated) throw new Error('GitHub truncated this repository tree. Import a smaller repository or use the local folder picker.')
   const candidates = (tree.tree ?? []).filter((entry) => entry.type === 'blob' && isSupported(entry.path) && !isIgnored(entry.path)).slice(0, GITHUB_IMPORT_MAX_FILES)
