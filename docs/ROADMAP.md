@@ -244,7 +244,7 @@ Do not start later modules simply to increase feature count. Complete browser ve
 - [x] Preserve cross-file edge endpoints in bounded file/symbol-scoped graph results.
 - [x] Keep function-level results separate from the main architecture graph to protect its visibility.
 - [x] Add regression tests for direct/member calls, ambiguous and unindexed calls, Java method declarations, cross-file scope, and impact traversal.
-- [x] Pass CI on M25 commit `888a0d98f93f5b87a165c0d36ebade007e63761f`: 95/95 tests, TypeScript check, and production build.
+- [x] Pass M25 integration CI: 105/105 tests, TypeScript check, production build, and MCP stdio startup smoke test (run #50716724303).
 - [ ] Manually connect an MCP host and verify tools against a real repository.
 - [ ] Improve compiler-aware symbol resolution in later language-specific phases.
 
@@ -258,4 +258,4 @@ The current milestone exposes the detailed function graph through MCP. A dedicat
 - [x] Separate the 10,000-symbol browser persistence cap from the 50,000-symbol MCP cap
 - [x] Bound symbol extraction during processing and use precomputed source line positions
 - [x] M24 CI passed 98/98 tests, TypeScript check, and production build (run #50716350259)
-- [ ] Re-run full M25 CI after syncing the fixes
+- [x] Re-run full M25 CI after syncing the fixes (105/105 tests, TypeScript check, production build, and stdio startup smoke test; run #50716724303)
