@@ -99,7 +99,7 @@ test('handles blocked and malformed symbol storage', () => {
 })
 
 test('skips source files over the per-file size limit and caps total source bytes', () => {
-  const large = 'x'.repeat(1024 * 1024 + 1)
+  const large = 'x'.repeat(2 * 1024 * 1024 + 1)
   const index = buildSymbolIndex([
     { path: 'large.py', language: 'python', content: large },
     { path: 'small.py', language: 'python', content: 'def small(): pass' },
