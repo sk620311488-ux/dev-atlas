@@ -38,8 +38,8 @@ DevAtlas is a local-first visual code-intelligence workspace. Its web app provid
 | Scope | Result |
 |---|---|
 | M24 multi-language hardening | 98/98 tests passed; TypeScript check and production build passed — [run #50716350259](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50716350259) |
-| M25 function-call MCP | 106/106 tests passed; TypeScript check and production build passed (latest integration CI pending)(https://github.com/sk620311488-ux/dev-atlas/actions/runs/50716724303) |
-| MCP stdio startup | Automated MCP stdio initialize/tools-list/get_file protocol smoke test passed in M25 CI |
+| M25 function-call MCP | 106/106 tests passed; TypeScript check and production build passed — [run #50717584037](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50717584037) |
+| MCP stdio protocol | Automated initialize, tools/list, and get_file smoke test passed in CI |
 | Main branch integration | 106/106 tests, TypeScript check, and production build passed — [run #50717809369](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50717809369) |
 | External MCP host configuration | Not manually exercised with a specific host yet |
 | Browser/mobile/keyboard/screen-reader workflows | Manual verification still required |
@@ -61,8 +61,7 @@ DevAtlas is a local-first visual code-intelligence workspace. Its web app provid
 
 ## Next steps
 
-1. Complete CI for the mainline integration branch while preserving Electron packaging.
-2. Review and merge the integration PR into `main`.
-3. Verify the GitHub Pages deployment and updated README.
-4. Dispatch the Windows release workflow with tag `v0.2.0` and verify the installer asset.
-5. Complete manual browser and MCP-host checks when a desktop environment is available.
+1. Complete manual browser testing with real Flutter and Python repositories.
+2. Check the installed Windows app on a desktop environment.
+3. Connect one supported MCP host manually and verify the tools in that host.
+4. Complete keyboard, screen-reader, and responsive-layout review.
