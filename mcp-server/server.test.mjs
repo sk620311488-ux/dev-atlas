@@ -36,7 +36,7 @@ test('starts the local MCP stdio server against an explicitly selected repositor
   } finally {
     if (child && child.exitCode === null) {
       child.kill('SIGTERM')
-      await Promise.race([once(child, 'exit'), new Promise(resolve => setTimeout(resolve, 3000))])
+      await once(child, 'exit')
     }
     await rm(root, { recursive: true, force: true })
   }
