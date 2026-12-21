@@ -25,14 +25,14 @@ test('resolves explicit local imports for JS, TS, Java, Go and Rust only when ta
     { path:'java/app/util/Helper.java', language:'java', content:'class Helper {}' },
     { path:'go.mod', language:'config', name:'go.mod', content:'module example.com/demo' },
     { path:'go/main.go', language:'go', content:'import "example.com/demo/internal"' },
-    { path:'go/internal/service.go', language:'go', content:'package internal' },
+    { path:'internal/service.go', language:'go', content:'package internal\nfunc Start() {}' },
     { path:'rust/main.rs', language:'rust', content:'mod service;' },
     { path:'rust/service.rs', language:'rust', content:'pub fn run() {}' },
   ]
   const graph = buildAdditionalDependencyGraph(files, 'example.com/demo')
   assert.ok(graph.edges.some(edge => edge.from === 'web/main.ts' && edge.to === 'web/service.ts'))
   assert.ok(graph.edges.some(edge => edge.from === 'java/app/Main.java' && edge.to === 'java/app/util/Helper.java'))
-  assert.ok(graph.edges.some(edge => edge.from === 'go/main.go' && edge.to === 'go/internal/service.go'))
+  assert.ok(graph.edges.some(edge => edge.from === 'go/main.go' && edge.to === 'internal/service.go'))
   assert.ok(graph.edges.some(edge => edge.from === 'rust/main.rs' && edge.to === 'rust/service.rs'))
   assert.ok(graph.unresolved.length >= 0)
 })
