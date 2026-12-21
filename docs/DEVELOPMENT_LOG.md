@@ -240,3 +240,49 @@ The mobile preview exposed a hierarchy bug: GitHub imports prefixed every file p
 - Full graph groups source files into module lanes and draws directional SVG paths for verified imports. Added all-connections and selected-file-focus modes.
 - Corrected connected-module navigation to use the canonical module path instead of its identifier.
 - CI and desktop browser verification are pending.
+
+
+## 2026-12-21 — M23 local MCP agent intelligence
+
+- Added a standalone stdio MCP server for local repository analysis.
+- Reused the existing deterministic Dart/Python indexing, symbol, dependency, external manifest, and hierarchical graph functions rather than creating a second parser.
+- Added read-only agent tools for repository summary, refresh, search, symbol context, verified dependencies, potential impact, modules, and bounded source excerpts.
+- Rewrote README around current DevAtlas visual code intelligence and documented local MCP setup and evidence semantics.
+- Automated CI and manual MCP-host verification remain pending.
+
+
+## 2026-12-21 — M24 multi-language and large-repository scanner
+
+- Added first-pass JavaScript, TypeScript, Java, Go, and Rust source adapters to the local MCP scanner; Dart and Python remain supported.
+- Added declaration extraction and explicit import discovery, with conservative local resolution for supported path/module layouts. Unresolved imports remain separate from verified edges.
+- Increased MCP discovery cap to 20,000 files, source file cap to 2 MiB, total source text cap to 100 MiB, and symbol cap to 50,000.
+- Added language-adapter tests. Automated CI and manual MCP-client verification are pending.
+- These are heuristic adapters, not compiler-grade parsers; external package inventory for the new ecosystems is not yet complete.
+\n\n## 2026-12-21 — M25 Function Intelligence & Call Graph MCP
+
+- Added a separate function/method call graph for Dart, Python, JavaScript, TypeScript, Java, Go, and Rust.
+- Exposed `get_function_call_graph` and `analyze_function_impact` through the local read-only MCP server.
+- Added source-line evidence, member-call candidate labels, unresolved-call reporting, and bounded cross-file graph results.
+- Kept function-level intelligence separate from the main architecture graph.
+- Added regression coverage for direct and member calls, ambiguous and unindexed targets, Java declarations, cross-file scope, and impact traversal.
+- Added an automated MCP stdio protocol test that starts the server, performs initialize, checks tools/list, and invokes get_file against a selected local fixture.
+- Final M25 CI passed 105/105 tests, TypeScript check, and production build (run #50716724303).
+
+## 2026-12-21 — M24 review hardening integrated into M25
+
+- Fixed JS/TS commented-import false positives and parent-relative path normalization.
+- Added grouped Go import parsing, nested go.mod root tracking, and dependency edges to every indexed file in an imported Go package.
+- Added Java import resolution beneath detected Maven/Gradle source roots.
+- Replaced repeated source-prefix scans for symbol line numbers with a precomputed line-start index.
+- Enforced the global MCP symbol budget during extraction; kept browser-persisted symbol metadata at its separate 10,000-symbol cap.
+- M24 CI passed 98/98 tests, TypeScript check, and production build (run #50716350259).
+
+## 2026-12-21 — Mainline release integration
+
+- Created a release integration branch from main rather than merging the older M22 feature branch wholesale; this preserves the existing Electron packaging and Pages workflows.
+- Integrated MCP server, seven-language scanner, function-call graph, regression tests, and updated project documentation.
+- Preserved Electron desktop build scripts and added MCP dependencies and commands.
+- Set the next release version to 0.2.0. Final mainline integration CI and release publication remain pending.
+
+
+- Hardened function-call body boundaries so expression-bodied arrow functions do not absorb calls from the next declaration; added a regression test.

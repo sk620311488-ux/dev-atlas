@@ -1,0 +1,71 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtemp, writeFile, rm } from 'node:fs/promises'
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
+import os from 'node:os'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+test('MCP stdio server initializes and exposes repository and function-graph tools', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'devatlas-mcp-server-'))
+  const serverPath = fileURLToPath(new URL('./server.mjs', import.meta.url))
+  let child
+  try {
+    await writeFile(path.join(root, 'main.py'), 'def main():\n    return True\n')
+    child = spawn(process.execPath, [serverPath, root], { stdio: ['pipe', 'pipe', 'pipe'] })
+    let stderr = ''
+    let buffer = ''
+    const waiters = new Map()
+    child.stdout.on('data', (chunk) => {
+      buffer += chunk.toString()
+      let newline
+      while ((newline = buffer.indexOf('\n')) >= 0) {
+        const line = buffer.slice(0, newline).trim()
+        buffer = buffer.slice(newline + 1)
+        if (!line) continue
+        let message
+        try { message = JSON.parse(line) } catch { continue }
+        if (waiters.has(message.id)) {
+          const resolve = waiters.get(message.id)
+          waiters.delete(message.id)
+          resolve(message)
+        }
+      }
+    })
+    child.stderr.on('data', (chunk) => { stderr += chunk.toString() })
+    const request = (id, method, params = {}) => new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => {
+        waiters.delete(id)
+        reject(new Error('Timed out waiting for MCP response to ' + method + '. stderr: ' + stderr))
+      }, 10000)
+      waiters.set(id, (message) => { clearTimeout(timeout); resolve(message) })
+      child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n')
+    })
+
+    const initialized = await request(1, 'initialize', {
+      protocolVersion: '2025-06-18',
+      capabilities: {},
+      clientInfo: { name: 'devatlas-smoke-test', version: '1.0.0' },
+    })
+    assert.equal(initialized.error, undefined)
+    child.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n')
+
+    const listed = await request(2, 'tools/list')
+    const names = listed.result.tools.map((tool) => tool.name)
+    assert.ok(names.includes('get_repository_summary'))
+    assert.ok(names.includes('get_function_call_graph'))
+    assert.ok(names.includes('analyze_function_impact'))
+
+    const called = await request(3, 'tools/call', { name: 'get_file', arguments: { file_path: 'main.py' } })
+    assert.equal(called.error, undefined)
+    assert.match(called.result.content[0].text, /def main/)
+    assert.match(stderr, /DevAtlas MCP server connected over stdio\./)
+  } finally {
+    if (child && child.exitCode === null) {
+      child.kill('SIGTERM')
+      await once(child, 'exit')
+    }
+    await rm(root, { recursive: true, force: true })
+  }
+})

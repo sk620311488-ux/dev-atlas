@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   buildSymbolIndex,
+  MAX_INDEXED_SYMBOLS,
   clearSymbolIndex,
   extractSymbolsFromSource,
   loadSymbolIndex,
@@ -99,7 +100,7 @@ test('handles blocked and malformed symbol storage', () => {
 })
 
 test('skips source files over the per-file size limit and caps total source bytes', () => {
-  const large = 'x'.repeat(1024 * 1024 + 1)
+  const large = 'x'.repeat(2 * 1024 * 1024 + 1)
   const index = buildSymbolIndex([
     { path: 'large.py', language: 'python', content: large },
     { path: 'small.py', language: 'python', content: 'def small(): pass' },
@@ -126,4 +127,15 @@ test('classifies nested Python functions as functions rather than class methods'
     ['helper', 'function'],
     ['stop', 'method'],
   ])
+})
+
+
+test('keeps browser persistence bounded while allowing an explicit larger MCP build budget', () => {
+  assert.equal(MAX_INDEXED_SYMBOLS, 10000)
+  const source = Array.from({ length: 4 }, (_, index) => 'def task' + index + '(): pass').join('\n')
+  const browserIndex = buildSymbolIndex([{ path: 'tasks.py', language: 'python', content: source }])
+  const mcpIndex = buildSymbolIndex([{ path: 'tasks.py', language: 'python', content: source }], undefined, 2)
+  assert.equal(browserIndex.symbols.length, 4)
+  assert.equal(mcpIndex.symbols.length, 2)
+  assert.equal(mcpIndex.summary.truncated, true)
 })

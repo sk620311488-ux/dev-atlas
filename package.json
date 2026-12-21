@@ -1,7 +1,7 @@
 {
   "name": "dev-atlas",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,11 +11,15 @@
     "test": "node --test",
     "desktop:electron": "electron .",
     "desktop:build": "npm run build && electron-builder --win nsis --x64 --publish never",
-    "desktop:start": "electron ."
+    "desktop:start": "electron .",
+    "mcp:start": "node mcp-server/server.mjs",
+    "mcp:inspect": "npx @modelcontextprotocol/inspector node mcp-server/server.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "@modelcontextprotocol/server": "^2.0.0",
+    "zod": "^4.1.12"
   },
   "devDependencies": {
     "@types/react": "^19.3.3",
