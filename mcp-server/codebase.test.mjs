@@ -69,3 +69,25 @@ test('indexes additional language modules and raises source capacity', async () 
     await rm(root, { recursive: true, force: true })
   }
 })
+
+
+test('returns cross-file function relationships in a scoped detailed graph', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'devatlas-function-'))
+  try {
+    await mkdir(path.join(root, 'src'), { recursive: true })
+    await writeFile(path.join(root, 'src', 'app.py'), 'def start():\n    helper()\n')
+    await writeFile(path.join(root, 'src', 'service.py'), 'def helper():\n    return True\n')
+    const service = await createCodebaseService(root)
+    const summary = await service.refresh()
+    assert.equal(summary.counts.functionCallRelationships, 1)
+    const graph = service.getFunctionCallGraph({ filePath: 'src/app.py' })
+    assert.equal(graph.edges.length, 1)
+    assert.deepEqual(new Set(graph.nodes.map((node) => node.path)), new Set(['src/app.py', 'src/service.py']))
+    const target = graph.nodes.find((node) => node.name === 'helper')
+    const impact = service.getFunctionImpact(target.id)
+    assert.equal(impact.directCallers.length, 1)
+    assert.equal(impact.directCallers[0].name, 'start')
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
