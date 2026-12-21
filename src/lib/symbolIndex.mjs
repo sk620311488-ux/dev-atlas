@@ -42,7 +42,7 @@ function extractPython(source, file, output, limit = MAX_INDEXED_SYMBOLS) {
 
     const functionMatch = text.match(new RegExp(`^\\s*(?:async\\s+)?def\\s+(${IDENTIFIER})\\s*\\(`))
     if (functionMatch) {
-      addSymbol(output, file, classStack.length && functionStack.length === 0 ? 'method' : 'function', functionMatch[1], index + 1, text)
+      addSymbol(output, file, classStack.length && functionStack.length === 0 ? 'method' : 'function', functionMatch[1], index + 1, text, limit)
       functionStack.push({ indent })
     }
   }
@@ -51,7 +51,7 @@ function extractPython(source, file, output, limit = MAX_INDEXED_SYMBOLS) {
 function extractDart(source, file, output, limit = MAX_INDEXED_SYMBOLS) {
   const lines = source.split(/\r?\n/)
   let braceDepth = 0
-  for (let index = 0; index < lines.length && output.length < MAX_INDEXED_SYMBOLS; index += 1) {
+  for (let index = 0; index < lines.length && output.length < limit; index += 1) {
     const text = lines[index]
     const trimmed = text.trim()
     if (!trimmed || trimmed.startsWith('//') || trimmed.startsWith('*')) {
@@ -60,16 +60,16 @@ function extractDart(source, file, output, limit = MAX_INDEXED_SYMBOLS) {
     }
 
     let match = text.match(new RegExp(`^\\s*(?:(?:abstract|base|final|interface|sealed)\\s+)?class\\s+(${IDENTIFIER})\\b`))
-    if (match) addSymbol(output, file, 'class', match[1], index + 1, text)
-    else if ((match = text.match(new RegExp(`^\\s*enum\\s+(${IDENTIFIER})\\b`)))) addSymbol(output, file, 'enum', match[1], index + 1, text)
-    else if ((match = text.match(new RegExp(`^\\s*mixin\\s+(${IDENTIFIER})\\b`)))) addSymbol(output, file, 'mixin', match[1], index + 1, text)
-    else if ((match = text.match(new RegExp(`^\\s*typedef\\s+(${IDENTIFIER})\\b`)))) addSymbol(output, file, 'typedef', match[1], index + 1, text)
-    else if ((match = text.match(new RegExp(`^\\s*extension(?:\\s+(${IDENTIFIER}))?\\s+on\\s+`)))) addSymbol(output, file, 'extension', match[1] || 'unnamed extension', index + 1, text)
-    else if ((match = text.match(new RegExp(`^\\s*(?:static\\s+)?(?:get|set)\\s+(${IDENTIFIER})\\b`)))) addSymbol(output, file, 'accessor', match[1], index + 1, text)
+    if (match) addSymbol(output, file, 'class', match[1], index + 1, text, limit)
+    else if ((match = text.match(new RegExp(`^\\s*enum\\s+(${IDENTIFIER})\\b`)))) addSymbol(output, file, 'enum', match[1], index + 1, text, limit)
+    else if ((match = text.match(new RegExp(`^\\s*mixin\\s+(${IDENTIFIER})\\b`)))) addSymbol(output, file, 'mixin', match[1], index + 1, text, limit)
+    else if ((match = text.match(new RegExp(`^\\s*typedef\\s+(${IDENTIFIER})\\b`)))) addSymbol(output, file, 'typedef', match[1], index + 1, text, limit)
+    else if ((match = text.match(new RegExp(`^\\s*extension(?:\\s+(${IDENTIFIER}))?\\s+on\\s+`)))) addSymbol(output, file, 'extension', match[1] || 'unnamed extension', index + 1, text, limit)
+    else if ((match = text.match(new RegExp(`^\\s*(?:static\\s+)?(?:get|set)\\s+(${IDENTIFIER})\\b`)))) addSymbol(output, file, 'accessor', match[1], index + 1, text, limit)
     else {
       const functionMatch = text.match(new RegExp(`^\\s*(?:(?:external|static|abstract|factory|const|late|final|covariant|augment)\\s+)*(?:[\\w$<>?,.\\[\\] ]+?)\\s+(${IDENTIFIER})\\s*\\([^;]*\\)\\s*(?:async\\s*)?(?:\\{|=>|$)`))
       if (functionMatch && !['if', 'for', 'while', 'switch', 'catch', 'return'].includes(functionMatch[1])) {
-        addSymbol(output, file, braceDepth > 0 ? 'method' : 'function', functionMatch[1], index + 1, text)
+        addSymbol(output, file, braceDepth > 0 ? 'method' : 'function', functionMatch[1], index + 1, text, limit)
       }
     }
     braceDepth += (text.match(/{/g) ?? []).length - (text.match(/}/g) ?? []).length
