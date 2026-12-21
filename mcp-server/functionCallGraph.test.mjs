@@ -37,3 +37,20 @@ test('keeps ambiguous same-name calls out of verified call edges', () => {
   assert.equal(graph.edges.length, 0)
   assert.ok(graph.unresolved.some((item) => item.name === 'shared' && item.reason === 'ambiguous-symbol-name'))
 })
+
+
+test('records member-call candidates once with absolute source-line evidence', () => {
+  const sourceFiles = [
+    { path: 'src/app.ts', language: 'typescript', content: 'export function start() {\n  client.run()\n}\n' },
+    { path: 'src/client.ts', language: 'typescript', content: 'export function run() {}\n' },
+  ]
+  const symbols = [
+    { id: 'src/app.ts:1:function:start', name: 'start', kind: 'function', language: 'typescript', path: 'src/app.ts', line: 1, signature: 'function start()' },
+    { id: 'src/client.ts:1:function:run', name: 'run', kind: 'function', language: 'typescript', path: 'src/client.ts', line: 1, signature: 'function run()' },
+  ]
+  const graph = buildFunctionCallGraph(sourceFiles, symbols)
+  assert.equal(graph.edges.length, 1)
+  assert.equal(graph.edges[0].relation, 'method-call-candidate')
+  assert.equal(graph.edges[0].status, 'unique-name-candidate')
+  assert.deepEqual(graph.edges[0].evidence, { path: 'src/app.ts', line: 2, expression: 'run' })
+})
