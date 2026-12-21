@@ -19,7 +19,9 @@ This is the persistent handover note for future development sessions. Source cod
 - Function-level results remain separate from the main architecture graph, so its visibility is unchanged.
 - Call resolution remains heuristic static-name matching, not compiler-grade analysis. Dynamic dispatch, overloads, reflection, callbacks, aliases, and generated code may remain unresolved.
 - Automated verification passed on M25 head commit `888a0d98f93f5b87a165c0d36ebade007e63761f`: 95/95 tests, TypeScript check, and production build. Manual MCP-host connection testing is still pending.
-- The dedicated in-app function graph UI has not yet been implemented; this milestone exposes the detailed graph through MCP.\n\n## Product summary
+- The dedicated in-app function graph UI has not yet been implemented; this milestone exposes the detailed graph through MCP.
+
+## Product summary
 
 DevAtlas is a local-first developer workspace. Existing tools organise projects and knowledge; Code Atlas adds a Blueprint-inspired visual canvas for exploring software architecture.
 
