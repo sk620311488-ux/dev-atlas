@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { parseGitHubRepositoryUrl } from '../src/lib/githubRepository.mjs'
+import { parseGitHubRepositoryUrl, importPublicGitHubRepository } from '../src/lib/githubRepository.mjs'
 import { parseExternalDependencies } from '../src/lib/externalDependencies.mjs'
 import { buildHierarchicalGraph } from '../src/lib/hierarchicalGraph.mjs'
 
@@ -85,4 +85,36 @@ test('extracts dependencies from JavaScript, Go, Rust, and Java manifests', () =
   assert.ok(result.dependencies.some((item) => item.name === 'github.com/stretchr/testify' && item.ecosystem === 'go'))
   assert.ok(result.dependencies.some((item) => item.name === 'serde' && item.ecosystem === 'rust'))
   assert.ok(result.dependencies.some((item) => item.name === 'org.example:core' && item.ecosystem === 'java'))
+})
+
+
+test('imports JavaScript and TypeScript files from the detected default branch', async (t) => {
+  if (typeof File === 'undefined') return t.skip('Node runtime does not expose the browser File API')
+  const requested = []
+  const fetcher = async (url) => {
+    requested.push(url)
+    if (url.endsWith('/repos/acme/web-app')) return { ok: true, json: async () => ({ default_branch: 'trunk' }) }
+    if (url.includes('/git/trees/trunk?recursive=1')) return { ok: true, json: async () => ({ tree: [
+      { type: 'blob', path: 'src/main.ts' },
+      { type: 'blob', path: 'src/view.jsx' },
+      { type: 'blob', path: 'README.md' },
+    ] }) }
+    return { ok: true, text: async () => 'export const ready = true' }
+  }
+  const result = await importPublicGitHubRepository('https://github.com/acme/web-app', { fetcher })
+  assert.equal(result.branch, 'trunk')
+  assert.equal(result.defaultBranch, 'trunk')
+  assert.equal(result.files.length, 2)
+  assert.ok(requested.some((url) => url.includes('/git/trees/trunk?recursive=1')))
+})
+
+test('reports a missing explicit branch with the detected default branch', async () => {
+  const fetcher = async (url) => {
+    if (url.endsWith('/repos/acme/web-app')) return { ok: true, json: async () => ({ default_branch: 'main' }) }
+    return { ok: false, status: 404 }
+  }
+  await assert.rejects(
+    importPublicGitHubRepository('https://github.com/acme/web-app/tree/not-real', { fetcher }),
+    /Branch "not-real" was not found.*default branch: main/,
+  )
 })
