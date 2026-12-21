@@ -6,6 +6,7 @@ import { buildDependencyGraph } from '../src/lib/dependencyGraph.mjs'
 import { buildHierarchicalGraph } from '../src/lib/hierarchicalGraph.mjs'
 import { parseExternalDependencies } from '../src/lib/externalDependencies.mjs'
 import { languageForPath, extractAdditionalSymbols, buildAdditionalDependencyGraph } from './languageSupport.mjs'
+import { buildFunctionCallGraph, analyzeFunctionImpact } from './functionCallGraph.mjs'
 
 const IGNORED = new Set(['.git', '.dart_tool', '.idea', '.pytest_cache', '.mypy_cache', '.tox', '.venv', '.next', '.gradle', '__pycache__', 'build', 'coverage', 'dist', 'node_modules', 'pods', 'target', 'venv', 'vendor'])
 const MAX_FILES = 20000
@@ -112,6 +113,7 @@ export async function createCodebaseService(repositoryPath) {
     const additionalDependencies = buildAdditionalDependencyGraph(sourceFiles, goModuleFromManifests(manifests))
     const dependencies = { ...baseDependencies, edges: baseDependencies.edges.concat(additionalDependencies.edges), unresolved: baseDependencies.unresolved.concat(additionalDependencies.unresolved) }
     const hierarchy = buildHierarchicalGraph(repositoryIndex.files, dependencies.edges)
+    const functionCallGraph = buildFunctionCallGraph(sourceFiles, symbols.symbols)
     const external = parseExternalDependencies(manifests)
 
     snapshot = {
@@ -120,6 +122,7 @@ export async function createCodebaseService(repositoryPath) {
       sourceFiles,
       symbols: symbols.symbols,
       dependencies,
+      functionCallGraph,
       modules: hierarchy.modules,
       moduleEdges: hierarchy.edges,
       externalDependencies: external.dependencies,
@@ -155,12 +158,16 @@ export async function createCodebaseService(repositoryPath) {
         verifiedDependencies: data.dependencies.edges.length,
         unresolvedImports: data.dependencies.unresolved.length,
         declaredExternalPackages: data.externalDependencies.length,
+        functionNodes: data.functionCallGraph.nodes.length,
+        functionCallRelationships: data.functionCallGraph.edges.length,
+        unresolvedFunctionCalls: data.functionCallGraph.unresolved.length,
       },
       limitations: [
         'Source analysis supports Dart, Python, JavaScript, TypeScript, Java, Go, and Rust using lightweight language adapters.',
         'Symbol and import extraction are heuristic first-pass analysis, not compiler-grade parsing; language-specific resolution may be incomplete.',
         'Only explicit imports resolved to another indexed file become verified dependency edges.',
         'Manifest entries are declared packages, not proof that a package is installed or used.',
+        'Function call relationships are heuristic static-name candidates, not compiler or runtime guarantees.',
         'Results are a point-in-time local scan; refresh after changing the repository.',
       ],
     }
@@ -184,6 +191,26 @@ export async function createCodebaseService(repositoryPath) {
       incoming: data.dependencies.edges.filter((edge) => edge.to === symbol.path),
       outgoing: data.dependencies.edges.filter((edge) => edge.from === symbol.path),
     }))
+  }
+
+  function getFunctionCallGraph({ filePath, symbolId, limit = 500 } = {}) {
+    const data = requireSnapshot()
+    let nodes = data.functionCallGraph.nodes
+    if (filePath) nodes = nodes.filter((node) => node.path === safeRelativePath(filePath))
+    if (symbolId) nodes = nodes.filter((node) => node.id === symbolId || node.name.toLowerCase() === symbolId.toLowerCase())
+    const ids = new Set(nodes.map((node) => node.id))
+    const cap = Math.min(Math.max(Number(limit) || 500, 1), 2000)
+    const edges = data.functionCallGraph.edges.filter((edge) => ids.has(edge.from) && ids.has(edge.to)).slice(0, cap)
+    return {
+      nodes: nodes.slice(0, cap), edges,
+      unresolved: data.functionCallGraph.unresolved.filter((item) => ids.has(item.from)).slice(0, cap),
+      summary: { nodes: Math.min(nodes.length, cap), relationships: edges.length, totalMatchingFunctions: nodes.length, truncated: nodes.length > cap },
+      limitations: data.functionCallGraph.limitations,
+    }
+  }
+
+  function getFunctionImpact(symbolId, maxDepth = 20) {
+    return analyzeFunctionImpact(requireSnapshot().functionCallGraph, symbolId, maxDepth)
   }
 
   function getDependencies(filePath) {
@@ -263,6 +290,8 @@ export async function createCodebaseService(repositoryPath) {
     getSummary,
     searchCode,
     getSymbolContext,
+    getFunctionCallGraph,
+    getFunctionImpact,
     getDependencies,
     analyzeImpact,
     listModules,
