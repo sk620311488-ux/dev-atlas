@@ -177,3 +177,14 @@ M10 workflow run [#219](https://github.com/sk620311488-ux/dev-atlas/actions/runs
 - Fixed progressive connected-module navigation to open the actual module path rather than the module ID, preventing an empty folder view.
 - External/unresolved imports are not drawn as verified connections. Automated CI and desktop browser testing pending.
 - Branch: `feat/m22-full-repository-graph`.
+
+
+## M23 — Local MCP agent intelligence
+
+- Added a standalone local MCP server under `mcp-server/`, using stdio transport and the official MCP TypeScript server SDK.
+- The server scans only the absolute repository directory supplied at launch, then reuses existing Dart/Python symbol extraction, verified import analysis, external manifest parsing, and module grouping.
+- Read-only tools: `get_repository_summary`, `refresh_repository_index`, `search_code`, `get_symbol_context`, `get_dependencies`, `analyze_impact`, `list_modules`, `get_module`, and bounded `get_file`.
+- Source code remains local. The server does not execute project code, modify repository files, follow directory symlinks, or read outside the configured repository root.
+- The MCP index is separate from browser localStorage and is an in-memory snapshot. Call refresh after edits.
+- Coverage remains first-pass Dart/Python only with 5,000-file, 1 MiB/file, 20 MiB/scan, and 10,000-symbol limits. Verified dependency edges require explicit imports that resolve to indexed files.
+- Automated CI and live MCP-host verification are pending; do not describe the MCP integration as fully verified until both are completed.
