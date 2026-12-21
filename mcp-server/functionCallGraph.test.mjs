@@ -64,3 +64,21 @@ test('reports calls without an indexed target as unresolved', () => {
   const graph = buildFunctionCallGraph(sourceFiles, symbols)
   assert.ok(graph.unresolved.some((item) => item.name === 'fetch_data' && item.reason === 'no-indexed-target'))
 })
+
+
+test('does not report method declarations as unresolved calls', () => {
+  const sourceFiles = [{
+    path: 'src/Service.java',
+    language: 'java',
+    content: 'class Service {\n  void start() { helper(); }\n  void helper() {}\n}\n',
+  }]
+  const symbols = [
+    { id: 'src/Service.java:2:method:start', name: 'start', kind: 'method', language: 'java', path: 'src/Service.java', line: 2, signature: 'void start()' },
+    { id: 'src/Service.java:3:method:helper', name: 'helper', kind: 'method', language: 'java', path: 'src/Service.java', line: 3, signature: 'void helper()' },
+  ]
+  const graph = buildFunctionCallGraph(sourceFiles, symbols)
+  assert.equal(graph.edges.length, 1)
+  assert.equal(graph.edges[0].from, symbols[0].id)
+  assert.equal(graph.edges[0].to, symbols[1].id)
+  assert.equal(graph.unresolved.length, 0)
+})
