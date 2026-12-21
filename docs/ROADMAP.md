@@ -266,3 +266,12 @@ The current milestone exposes the detailed function graph through MCP. A dedicat
 - [x] Pass main-branch CI: 106/106 tests, TypeScript check, and production build (run #50717809369)
 - [x] Deploy updated GitHub Pages site (run #50717809365)
 - [x] Publish Windows x64 installer in GitHub Release v0.2.0 (run #50717809379)
+
+
+## Responsive follow-up — tablet and mobile
+
+- [x] Add a tablet/mobile breakpoint for Code Atlas import controls and repository status panels.
+- [x] Prevent GitHub import fields and repository actions from forcing page-level horizontal overflow.
+- [x] Keep full repository graph scrolling inside its own canvas.
+- [x] Explain GitHub API 403/429 rate-limit failures and offer local folder import as a fallback.
+- [ ] Manually verify on real Android/iOS devices and desktop browser emulation.
