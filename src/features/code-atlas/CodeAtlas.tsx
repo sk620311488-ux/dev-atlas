@@ -251,10 +251,10 @@ export function CodeAtlas() {
         try {
           const content = await file.text()
           totalBytes += file.size
-          const sourceFile = { path: descriptor.path, language: descriptor.language, content }
+          const sourceFile = { path: descriptor.path, language: descriptor.language as 'dart' | 'python', content }
           const result = buildSymbolIndex([sourceFile])
           const dependencyImports = extractDependencyImports(sourceFile)
-          scannedFiles.push({ ...descriptor, symbols: result.symbols, imports: dependencyImports?.imports ?? [] })
+          scannedFiles.push({ ...descriptor, language: descriptor.language as 'dart' | 'python', symbols: result.symbols, imports: dependencyImports?.imports ?? [] })
         } catch {
           skippedSourceFiles += 1
           // Keep the file metadata, but do not retain stale symbols for an unreadable changed file.
@@ -302,7 +302,7 @@ export function CodeAtlas() {
           truncated: baseSymbolResult.summary.truncated || baseSymbolResult.symbols.length + additionalSymbols.length >= 10000,
         },
       }
-      const goModules = manifestContents.filter((item) => item.name.toLowerCase() === 'go.mod').flatMap((item) => {
+      const goModules = manifestContents.filter((item) => item.name?.toLowerCase() === 'go.mod').flatMap((item) => {
         const module = item.content.match(/^module\s+([^\s]+)/m)?.[1]
         if (!module) return []
         const directory = item.path.includes('/') ? item.path.slice(0, item.path.lastIndexOf('/')) : ''
