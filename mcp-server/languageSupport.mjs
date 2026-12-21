@@ -3,7 +3,7 @@ const EXTENSIONS = new Map([
   ['.mjs', 'javascript'], ['.cjs', 'javascript'], ['.ts', 'typescript'], ['.tsx', 'typescript'],
   ['.java', 'java'], ['.go', 'go'], ['.rs', 'rust'],
 ])
-const IDENT = '[A-Za-z_$][\\w$]*'
+const IDENT = '[A-Za-z_$][\w$]*'
 const ADDITIONAL_LANGUAGES = new Set(['javascript', 'typescript', 'java', 'go', 'rust'])
 
 export function languageForPath(filePath) {
@@ -33,18 +33,18 @@ export function extractAdditionalSymbols(file, limit = 50000) {
   if (!ADDITIONAL_LANGUAGES.has(file.language) || limit <= 0) return []
   const out = [], source = file.content, lineAt = createLineLookup(source)
   const patterns = file.language === 'java'
-    ? [['class', new RegExp('\\\\b(class|interface|enum|record)\\\\s+(' + IDENT + ')', 'g')], ['method', new RegExp('(?:public|private|protected|static|final|abstract|synchronized|\\\\w|<|>|\\\\[|\\\\])[^;{}\\\\n]*?\\\\b(' + IDENT + ')\\\\s*\\\\([^;{}]*\\\\)\\\\s*(?:throws [^{]+)?\\\\{', 'g')]]
+    ? [['class', new RegExp('\\b(class|interface|enum|record)\\s+(' + IDENT + ')', 'g')], ['method', new RegExp('(?:public|private|protected|static|final|abstract|synchronized|\\w|<|>|\\[|\\])[^;{}\\n]*?\\b(' + IDENT + ')\\s*\\([^;{}]*\\)\\s*(?:throws [^{]+)?\\{', 'g')]]
     : file.language === 'go'
-      ? [['type', new RegExp('\\\\btype\\\\s+(' + IDENT + ')\\\\s+(?:struct|interface)', 'g')], ['function', new RegExp('\\\\bfunc\\\\s+(?:\\\\([^)]*\\\\)\\\\s*)?(' + IDENT + ')\\\\s*\\\\(', 'g')]]
+      ? [['type', new RegExp('\\btype\\s+(' + IDENT + ')\\s+(?:struct|interface)', 'g')], ['function', new RegExp('\\bfunc\\s+(?:\\([^)]*\\)\\s*)?(' + IDENT + ')\\s*\\(', 'g')]]
       : file.language === 'rust'
-        ? [['struct', new RegExp('\\\\b(?:struct|enum|trait)\\\\s+(' + IDENT + ')', 'g')], ['function', new RegExp('\\\\bfn\\\\s+(' + IDENT + ')\\\\s*\\\\(', 'g')]]
-        : [['class', new RegExp('\\\\bclass\\\\s+(' + IDENT + ')', 'g')], ['function', new RegExp('\\\\bfunction\\\\s*(' + IDENT + ')\\\\s*\\\\(', 'g')], ['function', new RegExp('\\\\b(?:const|let|var)\\\\s+(' + IDENT + ')\\\\s*=\\\\s*(?:async\\\\s*)?(?:function|\\\\([^)]*\\\\)\\\\s*=>|[A-Za-z_$][\\\\w$]*\\\\s*=>)', 'g')]]
+        ? [['struct', new RegExp('\\b(?:struct|enum|trait)\\s+(' + IDENT + ')', 'g')], ['function', new RegExp('\\bfn\\s+(' + IDENT + ')\\s*\\(', 'g')]]
+        : [['class', new RegExp('\\bclass\\s+(' + IDENT + ')', 'g')], ['function', new RegExp('\\bfunction\\s*(' + IDENT + ')\\s*\\(', 'g')], ['function', new RegExp('\\b(?:const|let|var)\\s+(' + IDENT + ')\\s*=\\s*(?:async\\s*)?(?:function|\\([^)]*\\)\\s*=>|[A-Za-z_$][\\w$]*\\s*=>)', 'g')]]
   for (const [kind, regex] of patterns) {
     for (const match of source.matchAll(regex)) {
       if (out.length >= limit) break
       const name = match[2] ?? match[1]
       const line = lineAt(match.index)
-      const end = source.indexOf('\\n', match.index)
+      const end = source.indexOf('\n', match.index)
       symbol(out, file, kind, name, line, source.slice(match.index, end < 0 ? source.length : end), limit)
     }
   }
@@ -56,18 +56,18 @@ function withoutJsComments(source) {
   for (let i = 0; i < source.length; i += 1) {
     const ch = source[i], next = source[i + 1]
     if (lineComment) {
-      if (ch === '\\n') { lineComment = false; result += '\\n' } else result += ' '
+      if (ch === '\n') { lineComment = false; result += '\n' } else result += ' '
       continue
     }
     if (blockComment) {
       if (ch === '*' && next === '/') { result += '  '; i += 1; blockComment = false }
-      else result += ch === '\\n' ? '\\n' : ' '
+      else result += ch === '\n' ? '\n' : ' '
       continue
     }
     if (quote) {
       result += ch
       if (escaped) escaped = false
-      else if (ch === '\\\\') escaped = true
+      else if (ch === '\\') escaped = true
       else if (ch === quote) quote = ''
       continue
     }
@@ -81,15 +81,15 @@ function withoutJsComments(source) {
 
 export function extractAdditionalImports(file) {
   if (!ADDITIONAL_LANGUAGES.has(file.language)) return []
-  const result = [], lines = file.content.split(/\\r?\\n/)
+  const result = [], lines = file.content.split(/\r?\n/)
   const add = (specifier, line, statement, kind = 'import') => result.push({ specifier, line, statement: statement.trim().slice(0, 200), kind })
   if (file.language === 'javascript' || file.language === 'typescript') {
-    const cleanLines = withoutJsComments(file.content).split(/\\r?\\n/)
+    const cleanLines = withoutJsComments(file.content).split(/\r?\n/)
     for (let i = 0; i < cleanLines.length; i += 1) {
       const line = cleanLines[i]
-      for (const m of line.matchAll(/\\bimport\\s+(?:[^'"]*?\\s+from\\s+)?['"]([^'"]+)['"]/g)) add(m[1], i + 1, lines[i])
-      for (const m of line.matchAll(/\\bexport\\s+[^'"]*?\\s+from\\s+['"]([^'"]+)['"]/g)) add(m[1], i + 1, lines[i], 'export')
-      for (const m of line.matchAll(/\\b(?:require|import)\\s*\\(\\s*['"]([^'"]+)['"]\\s*\\)/g)) add(m[1], i + 1, lines[i], 'dynamic-or-require')
+      for (const m of line.matchAll(/\bimport\s+(?:[^'"]*?\s+from\s+)?['"]([^'"]+)['"]/g)) add(m[1], i + 1, lines[i])
+      for (const m of line.matchAll(/\bexport\s+[^'"]*?\s+from\s+['"]([^'"]+)['"]/g)) add(m[1], i + 1, lines[i], 'export')
+      for (const m of line.matchAll(/\b(?:require|import)\s*\(\s*['"]([^'"]+)['"]\s*\)/g)) add(m[1], i + 1, lines[i], 'dynamic-or-require')
     }
     return result
   }
@@ -97,11 +97,11 @@ export function extractAdditionalImports(file) {
     let inGroup = false
     for (let i = 0; i < lines.length; i += 1) {
       const line = lines[i]
-      if (!inGroup && /^\\s*import\\s*\\(/.test(line)) { inGroup = true; continue }
-      if (inGroup && /^\\s*\\)/.test(line)) { inGroup = false; continue }
-      const single = !inGroup && /^\\s*import\\s+/.test(line)
+      if (!inGroup && /^\s*import\s*\(/.test(line)) { inGroup = true; continue }
+      if (inGroup && /^\s*\)/.test(line)) { inGroup = false; continue }
+      const single = !inGroup && /^\s*import\s+/.test(line)
       if (!inGroup && !single) continue
-      const match = line.match(/^\\s*(?:[A-Za-z_]\\w*\\s+)?["']([^"']+)["']/)
+      const match = line.match(/^\s*(?:[A-Za-z_]\w*\s+)?["']([^"']+)["']/)
       if (match) add(match[1], i + 1, line)
     }
     return result
@@ -109,14 +109,14 @@ export function extractAdditionalImports(file) {
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i]
     if (file.language === 'java') {
-      const match = line.match(/^\\s*import\\s+(static\\s+)?([\\w.]+(?:\\.\\*)?)\\s*;/)
+      const match = line.match(/^\s*import\s+(static\s+)?([\w.]+(?:\.\*)?)\s*;/)
       if (match && !match[2].endsWith('.*')) {
         const specifier = match[1] ? match[2].split('.').slice(0, -1).join('.') : match[2]
         if (specifier) add(specifier, i + 1, line)
       }
     } else if (file.language === 'rust') {
-      const match = line.match(/^\\s*(?:pub\\s+)?(?:use|mod)\\s+([\\w:]+)/)
-      if (match) add(match[1], i + 1, line, /^\\s*(?:pub\\s+)?mod\\b/.test(line) ? 'mod' : 'use')
+      const match = line.match(/^\s*(?:pub\s+)?(?:use|mod)\s+([\w:]+)/)
+      if (match) add(match[1], i + 1, line, /^\s*(?:pub\s+)?mod\b/.test(line) ? 'mod' : 'use')
     }
   }
   return result
@@ -124,7 +124,7 @@ export function extractAdditionalImports(file) {
 
 function normalizeRelativePath(value) {
   const parts = []
-  for (const part of value.replace(/\\\\/g, '/').split('/')) {
+  for (const part of value.replace(/\\/g, '/').split('/')) {
     if (!part || part === '.') continue
     if (part === '..') {
       if (!parts.length) return null
@@ -156,7 +156,7 @@ function candidates(file, item, goModules, javaRoots) {
     return [base, ...['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.d.ts'].map(x => base + x), ...['index.ts', 'index.tsx', 'index.js', 'index.jsx'].map(x => base + '/' + x)]
   }
   if (file.language === 'java') {
-    const relative = item.specifier.replace(/\\./g, '/') + '.java'
+    const relative = item.specifier.replace(/\./g, '/') + '.java'
     return [relative, ...javaRoots.map(root => root + relative)]
   }
   if (file.language === 'rust') {
@@ -166,7 +166,7 @@ function candidates(file, item, goModules, javaRoots) {
   if (file.language === 'go') {
     const module = goModules.filter(entry => item.specifier === entry.module || item.specifier.startsWith(entry.module + '/')).sort((a, b) => b.module.length - a.module.length)[0]
     if (!module) return []
-    const suffix = item.specifier.slice(module.module.length).replace(/^\\//, '')
+    const suffix = item.specifier.slice(module.module.length).replace(/^\//, '')
     return [normalizeRelativePath(module.directory + '/' + suffix)].filter(Boolean)
   }
   return []
@@ -184,7 +184,7 @@ export function buildAdditionalDependencyGraph(files, goModuleInput = '') {
       if (file.language === 'go') {
         const dirs = candidates(file, item, goModules, javaRoots)
         if (dirs.length) {
-          const dir = dirs[0].replace(/\\/$/, '')
+          const dir = dirs[0].replace(/\/$/, '')
           targets = files.filter(candidate => candidate.language === 'go' && candidate.path.startsWith(dir + '/') && candidate.path.endsWith('.go') && candidate.path !== file.path).map(candidate => candidate.path)
         }
       } else {
