@@ -75,3 +75,14 @@ DevAtlas is a local-first visual code-intelligence workspace. Its web app provid
 - Updated the sidebar version label to match the published v0.2.0 package.
 - GitHub HTTP 403/429 responses now explain rate limiting and provide a folder-import fallback.
 - Browser GitHub import remains Dart/Python only; additional language adapters are currently MCP-only.
+
+
+## Final verification — responsive v0.2.0 refresh
+
+- PR #19 merged to `main` as `cb3dc40eef33a5dffe00d0f495270072985b4a29`.
+- PR #19 CI passed: unit tests, TypeScript check, and production build — [run #50798979558](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50798979558).
+- Main build passed — [run #50799313357](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50799313357).
+- GitHub Pages deployment passed — [run #50799313355](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50799313355).
+- Windows installer rebuilt and the previous v0.2.0 release/tag was replaced after tests and packaging succeeded — [run #50799313259](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50799313259).
+- Phone viewport smoke test at 390px: no page-level horizontal overflow; import fields stack, mobile navigation opens, and sidebar shows v0.2.0.
+- Physical-device visual, keyboard, and screen-reader verification remains pending.
