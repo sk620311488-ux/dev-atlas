@@ -195,16 +195,26 @@ export async function createCodebaseService(repositoryPath) {
 
   function getFunctionCallGraph({ filePath, symbolId, limit = 500 } = {}) {
     const data = requireSnapshot()
-    let nodes = data.functionCallGraph.nodes
-    if (filePath) nodes = nodes.filter((node) => node.path === safeRelativePath(filePath))
-    if (symbolId) nodes = nodes.filter((node) => node.id === symbolId || node.name.toLowerCase() === symbolId.toLowerCase())
-    const ids = new Set(nodes.map((node) => node.id))
+    let scopedNodes = data.functionCallGraph.nodes
+    if (filePath) scopedNodes = scopedNodes.filter((node) => node.path === safeRelativePath(filePath))
+    if (symbolId) scopedNodes = scopedNodes.filter((node) => node.id === symbolId || node.name.toLowerCase() === symbolId.toLowerCase())
+    const scopedIds = new Set(scopedNodes.map((node) => node.id))
     const cap = Math.min(Math.max(Number(limit) || 500, 1), 2000)
-    const edges = data.functionCallGraph.edges.filter((edge) => ids.has(edge.from) && ids.has(edge.to)).slice(0, cap)
+    // Keep both ends of cross-file edges when either endpoint matches the requested scope.
+    const matchingEdges = data.functionCallGraph.edges.filter((edge) => scopedIds.has(edge.from) || scopedIds.has(edge.to))
+    const edges = matchingEdges.slice(0, cap)
+    const includedIds = new Set(scopedIds)
+    for (const edge of edges) { includedIds.add(edge.from); includedIds.add(edge.to) }
+    const nodes = data.functionCallGraph.nodes.filter((node) => includedIds.has(node.id))
     return {
       nodes: nodes.slice(0, cap), edges,
-      unresolved: data.functionCallGraph.unresolved.filter((item) => ids.has(item.from)).slice(0, cap),
-      summary: { nodes: Math.min(nodes.length, cap), relationships: edges.length, totalMatchingFunctions: nodes.length, truncated: nodes.length > cap },
+      unresolved: data.functionCallGraph.unresolved.filter((item) => scopedIds.has(item.from)).slice(0, cap),
+      summary: {
+        nodes: Math.min(nodes.length, cap),
+        relationships: edges.length,
+        totalMatchingFunctions: scopedNodes.length,
+        truncated: nodes.length > cap || matchingEdges.length > cap,
+      },
       limitations: data.functionCallGraph.limitations,
     }
   }
