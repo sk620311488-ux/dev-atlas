@@ -249,3 +249,22 @@ The mobile preview exposed a hierarchy bug: GitHub imports prefixed every file p
 - Added read-only agent tools for repository summary, refresh, search, symbol context, verified dependencies, potential impact, modules, and bounded source excerpts.
 - Rewrote README around current DevAtlas visual code intelligence and documented local MCP setup and evidence semantics.
 - Automated CI and manual MCP-host verification remain pending.
+
+
+## 2026-12-21 — M24 multi-language and large-repository scanner
+
+- Added first-pass JavaScript, TypeScript, Java, Go, and Rust source adapters to the local MCP scanner; Dart and Python remain supported.
+- Added declaration extraction and explicit import discovery, with conservative local resolution for supported path/module layouts. Unresolved imports remain separate from verified edges.
+- Increased MCP discovery cap to 20,000 files, source file cap to 2 MiB, total source text cap to 100 MiB, and symbol cap to 50,000.
+- Added language-adapter tests. Automated CI and manual MCP-client verification are pending.
+- These are heuristic adapters, not compiler-grade parsers; external package inventory for the new ecosystems is not yet complete.
+
+
+## 2026-12-21 — M24 review hardening
+
+- Fixed JavaScript/TypeScript comment filtering and normalized parent-relative import paths before dependency resolution.
+- Added grouped Go import parsing, nested go.mod root tracking, and dependency edges to every indexed Go file in an imported package.
+- Added Java import lookup beneath detected Maven/Gradle source roots.
+- Replaced repeated source-prefix scans for symbol line numbers with a precomputed line-start index.
+- Enforced the global MCP symbol budget during extraction; restored the browser-persisted symbol cap to 10,000 and made the 50,000-symbol MCP cap explicit.
+- Added regression tests for commented imports, grouped Go imports, package-wide Go edges, nested Go modules, Java source roots, and bounded symbol extraction. CI verification pending.

@@ -5,10 +5,11 @@ import { buildSymbolIndex, MAX_SYMBOL_SOURCE_FILE_BYTES, MAX_SYMBOL_SOURCE_TOTAL
 import { buildDependencyGraph } from '../src/lib/dependencyGraph.mjs'
 import { buildHierarchicalGraph } from '../src/lib/hierarchicalGraph.mjs'
 import { parseExternalDependencies } from '../src/lib/externalDependencies.mjs'
+import { languageForPath, extractAdditionalSymbols, buildAdditionalDependencyGraph } from './languageSupport.mjs'
 
 const IGNORED = new Set(['.git', '.dart_tool', '.idea', '.pytest_cache', '.mypy_cache', '.tox', '.venv', '.next', '.gradle', '__pycache__', 'build', 'coverage', 'dist', 'node_modules', 'pods', 'target', 'venv', 'vendor'])
-const MAX_FILES = 5000
-const MAX_MANIFEST_BYTES = 1024 * 1024
+const MAX_FILES = 20000
+const MAX_MANIFEST_BYTES = 2 * 1024 * 1024
 
 function jsonResult(value) {
   return JSON.stringify(value, null, 2)
@@ -36,13 +37,22 @@ async function walk(root, relative = '', output = []) {
     if (!entry.isFile()) continue
     const extension = path.extname(entry.name).toLowerCase()
     const lower = entry.name.toLowerCase()
-    if (extension !== '.dart' && extension !== '.py' && !['pubspec.yaml', 'requirements.txt', 'pyproject.toml', 'pipfile', 'setup.py', 'setup.cfg'].includes(lower)) continue
+    const language = languageForPath(child)
+    if (!language && !['pubspec.yaml', 'requirements.txt', 'pyproject.toml', 'pipfile', 'setup.py', 'setup.cfg', 'package.json', 'go.mod', 'Cargo.toml', 'pom.xml', 'build.gradle', 'build.gradle.kts'].includes(lower)) continue
     const info = await stat(path.join(root, child))
-    output.push({ path: child, name: entry.name, size: info.size, lastModified: info.mtimeMs, language: extension === '.dart' ? 'dart' : extension === '.py' ? 'python' : 'config', kind: extension ? 'source' : 'manifest' })
+    output.push({ path: child, name: entry.name, size: info.size, lastModified: info.mtimeMs, language: language ?? 'config', kind: language ? 'source' : 'manifest' })
   }
   return output
 }
 
+function goModulesFromManifests(manifests) {
+  return manifests.filter((file) => file.name.toLowerCase() === 'go.mod').flatMap((manifest) => {
+    const module = manifest.content.match(/^module\s+([^\s]+)/m)?.[1]
+    if (!module) return []
+    const directory = path.posix.dirname(manifest.path)
+    return [{ module, directory: directory === '.' ? '' : directory }]
+  })
+}
 function packageNameFromManifests(manifests) {
   const pubspec = manifests.find((file) => file.name.toLowerCase() === 'pubspec.yaml')
   if (!pubspec) return ''
@@ -94,15 +104,23 @@ export async function createCodebaseService(repositoryPath) {
       }
     }
 
-    const repositoryIndex = buildRepositoryIndex(descriptors.map((file) => ({
-      name: file.name,
-      relativePath: file.path,
-      size: file.size,
-    })))
+    const repositoryIndex = buildRepositoryIndex(descriptors.filter((file) => ['dart','python','config'].includes(file.language)).map((file) => ({ name: file.name, relativePath: file.path, size: file.size })))
+    repositoryIndex.files = descriptors.map((file) => ({ path:file.path, name:file.name, extension:path.extname(file.name).toLowerCase(), language:file.language, kind:file.kind, size:file.size })).sort((a,b)=>a.path.localeCompare(b.path))
     repositoryIndex.repositoryName = path.basename(root)
-    const symbols = buildSymbolIndex(sourceFiles)
+    const maxSymbols = 50000
+    const baseSymbols = buildSymbolIndex(sourceFiles.filter((file) => ['dart','python'].includes(file.language)), undefined, maxSymbols)
+    const extraSymbols = []
+    const remainingSymbols = Math.max(0, maxSymbols - baseSymbols.symbols.length)
+    for (const file of sourceFiles) {
+      if (remainingSymbols <= extraSymbols.length) break
+      if (!['dart','python'].includes(file.language)) extraSymbols.push(...extractAdditionalSymbols(file, remainingSymbols - extraSymbols.length))
+    }
+    const combinedSymbols = baseSymbols.symbols.concat(extraSymbols)
+    const symbols = { ...baseSymbols, symbols: combinedSymbols, summary: { ...baseSymbols.summary, totalSymbols: combinedSymbols.length, truncated: baseSymbols.summary.truncated || combinedSymbols.length >= maxSymbols } }
     const packageName = packageNameFromManifests(manifests)
-    const dependencies = buildDependencyGraph(sourceFiles, { packageName })
+    const baseDependencies = buildDependencyGraph(sourceFiles.filter((file) => ['dart','python'].includes(file.language)), { packageName })
+    const additionalDependencies = buildAdditionalDependencyGraph(sourceFiles, goModulesFromManifests(manifests))
+    const dependencies = { ...baseDependencies, edges: baseDependencies.edges.concat(additionalDependencies.edges), unresolved: baseDependencies.unresolved.concat(additionalDependencies.unresolved) }
     const hierarchy = buildHierarchicalGraph(repositoryIndex.files, dependencies.edges)
     const external = parseExternalDependencies(manifests)
 
@@ -149,8 +167,8 @@ export async function createCodebaseService(repositoryPath) {
         declaredExternalPackages: data.externalDependencies.length,
       },
       limitations: [
-        'The first implementation analyses Dart and Python source files only.',
-        'Symbol and import extraction are heuristic first-pass analysis, not compiler-grade parsing.',
+        'Source analysis supports Dart, Python, JavaScript, TypeScript, Java, Go, and Rust using lightweight language adapters.',
+        'Symbol and import extraction are heuristic first-pass analysis, not compiler-grade parsing; language-specific resolution may be incomplete.',
         'Only explicit imports resolved to another indexed file become verified dependency edges.',
         'Manifest entries are declared packages, not proof that a package is installed or used.',
         'Results are a point-in-time local scan; refresh after changing the repository.',

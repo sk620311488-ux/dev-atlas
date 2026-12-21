@@ -2,12 +2,12 @@
 
 This is the persistent handover note for future development sessions. Source code and actual check results take priority over plans.
 
-**Last updated:** 2026-12-17  
-**Current phase:** M15 — Verified Dependency Graph first implementation  
+**Last updated:** 2026-12-21  
+**Current phase:** M24 — Multi-language MCP scanning and larger repository capacity (review hardening in progress)  
 **Current release:** Not released  
 **Repository visibility:** Public  
-**Active feature branch:** `feat/verified-dependency-graph`  
-**Open pull request:** [PR #4](https://github.com/sk620311488-ux/dev-atlas/pull/4) is a draft targeting `feat/combined-backup`; it contains the M09 recovery work and the M10 mobile-navigation merge. PR #5 was merged into this feature branch, not into `main`.
+**Active feature branch:** `feat/m24-multilanguage-large-repo`  
+**Open pull request:** [PR #15](https://github.com/sk620311488-ux/dev-atlas/pull/15) targets `feat/m22-full-repository-graph`; M24 remains unmerged from `main` while review fixes and CI are completed.
 
 ## Product summary
 
@@ -49,7 +49,7 @@ DevAtlas is a local-first developer workspace. Existing tools organise projects 
 - React 19, TypeScript, Vite, handwritten CSS.
 - Browser localStorage for projects, notes, and milestones.
 - React-rendered SVG for Atlas Graph and a separate Blueprint-style Code Atlas canvas.
-- Code Atlas imports selected folders/files and indexes Dart/Python source metadata locally. It ignores common generated/dependency folders, limits the file index to 5,000 files, and persists metadata in browser localStorage. M13 adds heuristic declaration extraction with a 1 MiB per-file and 20 MiB per-scan source-read limit, and a 10,000-symbol cap. M14 stores per-file symbol metadata locally and compares path, language, size, and last-modified time to decide what to rescan. M15 extracts Python import/from-import and Dart import/export/part directives from the same explicitly selected files, resolves local targets, and stores only import metadata and evidence. Identical metadata is treated as unchanged; a full rescan is available. Source text is transient and not persisted or uploaded.
+- Code Atlas imports selected folders/files and indexes Dart/Python source metadata locally. It ignores common generated/dependency folders, limits the file index to 5,000 files, and persists metadata in browser localStorage. M13 adds heuristic declaration extraction. Browser persistence keeps a 10,000-symbol cap; the local MCP scanner has a separate 50,000-symbol cap and 2 MiB per-file / 100 MiB per-scan source-read limits. M14 stores per-file symbol metadata locally and compares path, language, size, and last-modified time to decide what to rescan. M15 extracts Python import/from-import and Dart import/export/part directives from the same explicitly selected files, resolves local targets, and stores only import metadata and evidence. Identical metadata is treated as unchanged; a full rescan is available. Source text is transient and not persisted or uploaded.
 - Node.js built-in test runner and GitHub Actions.
 
 No AI service, cloud backend, graph library, or additional runtime dependency is required.
