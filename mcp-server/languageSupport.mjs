@@ -3,7 +3,7 @@ const EXTENSIONS = new Map([
   ['.mjs', 'javascript'], ['.cjs', 'javascript'], ['.ts', 'typescript'], ['.tsx', 'typescript'],
   ['.java', 'java'], ['.go', 'go'], ['.rs', 'rust'],
 ])
-const IDENT = '[A-Za-z_$][\w$]*'
+const IDENT = '[A-Za-z_$][\\w$]*'
 const ADDITIONAL_LANGUAGES = new Set(['javascript', 'typescript', 'java', 'go', 'rust'])
 
 export function languageForPath(filePath) {
