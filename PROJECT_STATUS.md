@@ -39,6 +39,7 @@ DevAtlas is a local-first visual code-intelligence workspace. Its web app provid
 | Scope | Result |
 |---|---|
 | M24 multi-language hardening | 98/98 tests passed; TypeScript check and production build passed — [run #50716350259](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50716350259) |
+| M26 shared multilingual browser/MCP adapters | 113/113 tests passed; TypeScript check and production build passed — [run #50801791409](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50801791409) |
 | M25 function-call MCP | 106/106 tests passed; TypeScript check and production build passed — [run #50717584037](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50717584037) |
 | MCP stdio protocol | Automated initialize, tools/list, and get_file smoke test passed in CI |
 | Main branch integration | 106/106 tests, TypeScript check, and production build passed — [run #50717809369](https://github.com/sk620311488-ux/dev-atlas/actions/runs/50717809369) |
@@ -90,7 +91,7 @@ DevAtlas is a local-first visual code-intelligence workspace. Its web app provid
 - Physical-device visual, keyboard, and screen-reader verification remains pending.
 
 
-## M26 — Shared multilingual browser and MCP adapters (implementation under CI)
+## M26 — Shared multilingual browser and MCP adapters (automated CI passed)
 
 - Added a shared adapter registry in src/lib/languages/adapters.mjs for Dart, Python, JavaScript, TypeScript, Java, Go, and Rust.
 - Kept mcp-server/languageSupport.mjs as a compatibility re-export, so MCP tools and browser Code Atlas consume the same adapter implementation.
@@ -100,4 +101,5 @@ DevAtlas is a local-first visual code-intelligence workspace. Its web app provid
 - Improved missing-branch and rate-limit error messages; added regression tests for multilingual indexing, declarations, imports, manifests, and GitHub default-branch selection.
 - Browser caps: 5,000 indexed files, 2 MiB per source file, 100 MiB source text per import, and 10,000 persisted symbols. Existing MCP caps remain 20,000 files and 50,000 symbols.
 - Browser incremental symbol/import caching remains Dart/Python only; additional languages are locally re-analysed on each import. Source text is not persisted or uploaded.
-- Automated CI and manual browser verification are pending.
+- Automated CI passed: 113/113 tests, TypeScript check, and production build (run #50801791409).
+- Manual browser verification against real mixed-language repositories remains pending.
