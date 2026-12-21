@@ -286,3 +286,13 @@ The mobile preview exposed a hierarchy bug: GitHub imports prefixed every file p
 - Set package version to 0.2.0. Mainline CI passed 106/106 tests, TypeScript check, and production build (run #50717809369).
 - GitHub Pages deployment succeeded (run #50717809365).
 - Windows installer packaging and GitHub Release publication succeeded (run #50717809379); v0.2.0 includes DevAtlas.Setup.0.2.0.exe.
+
+
+## 2026-12-21 — Responsive Code Atlas correction
+
+- Added narrow-screen layout rules for the overview statistics, Code Atlas heading, GitHub import form, repository actions, status messages, and graph panels.
+- Preserved intentional scrolling inside the full repository graph rather than allowing the entire page to overflow.
+- Improved GitHub API rate-limit and branch error messages.
+- Clarified that browser import currently supports Dart/Python while the wider language adapters are MCP-only.
+- Updated the app's displayed version label to v0.2.0.
+- Automated and manual device verification is pending.
