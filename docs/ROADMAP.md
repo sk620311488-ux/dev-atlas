@@ -275,3 +275,13 @@ The current milestone exposes the detailed function graph through MCP. A dedicat
 - [x] Keep full repository graph scrolling inside its own canvas.
 - [x] Explain GitHub API 403/429 rate-limit failures and offer local folder import as a fallback.
 - [ ] Manually verify on real Android/iOS devices and desktop browser emulation.
+
+
+## Final verification — responsive v0.2.0 refresh
+
+- [x] Merge responsive fix PR #19 after CI passed.
+- [x] Pass main build, unit tests, TypeScript check, and production build (run #50799313357).
+- [x] Deploy updated GitHub Pages site (run #50799313355).
+- [x] Replace the existing v0.2.0 release/tag only after the Windows build and packaging passed (run #50799313259).
+- [x] Verify the mobile page at a 390px viewport with no page-level horizontal overflow.
+- [ ] Complete physical Android/iOS, keyboard, and screen-reader testing.
