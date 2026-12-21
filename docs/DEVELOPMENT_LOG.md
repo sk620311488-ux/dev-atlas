@@ -308,3 +308,15 @@ The mobile preview exposed a hierarchy bug: GitHub imports prefixed every file p
 - Confirmed v0.2.0 release now contains `DevAtlas.Setup.0.2.0.exe`.
 - Mobile browser smoke test at 390px reported document/body width 375px and no horizontal page overflow; import controls stack and version label reads v0.2.0.
 - Physical-device and accessibility testing remain pending.
+
+
+## 2026-12-21 — M26 shared multilingual browser and MCP adapters
+
+- Moved JavaScript, TypeScript, Java, Go, and Rust adapter logic into src/lib/languages/adapters.mjs, alongside Dart/Python language recognition.
+- Preserved the MCP import path through mcp-server/languageSupport.mjs as a compatibility re-export.
+- Expanded browser repository indexing, local folder selection, and public GitHub import to recognise seven source languages.
+- Connected browser symbol extraction and additional-language dependency edges to the existing progressive/full graph pipeline. Dart/Python retain incremental cache behaviour; the other five languages are locally analysed on each import.
+- Added first-pass external dependency extraction for npm, Go modules, Cargo, Maven, and Gradle manifests.
+- Improved default-branch and GitHub rate-limit messages and added tests for multilingual indexing, adapter declarations, dependency edges, manifests, and default-branch selection.
+- Source text remains transient and is not persisted or uploaded by DevAtlas. Browser and MCP analysis share adapters but retain separate index limits.
+- CI and manual browser verification are pending.
