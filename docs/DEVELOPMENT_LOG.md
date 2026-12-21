@@ -279,10 +279,10 @@ The mobile preview exposed a hierarchy bug: GitHub imports prefixed every file p
 
 ## 2026-12-21 — Mainline release integration
 
-- Created a release integration branch from main rather than merging the older M22 feature branch wholesale; this preserves the existing Electron packaging and Pages workflows.
-- Integrated MCP server, seven-language scanner, function-call graph, regression tests, and updated project documentation.
+- Created a release integration branch from main rather than merging the older M22 feature branch wholesale; this preserved the existing Electron packaging and Pages workflows.
+- Integrated the local MCP server, seven-language scanner, function-call graph, regression tests, and updated project documentation.
 - Preserved Electron desktop build scripts and added MCP dependencies and commands.
-- Set package version to 0.2.0 and preserved the existing Electron packaging. Mainline CI passed 106/106 tests, TypeScript check, and production build (run #50717809369). GitHub Pages deployment succeeded (run #50717809365). Windows installer packaging and GitHub Release publication succeeded; v0.2.0 includes DevAtlas.Setup.0.2.0.exe (run #50717809379).
-
-
-- Hardened function-call body boundaries so expression-bodied arrow functions do not absorb calls from the next declaration; added a regression test.
+- Fixed function-call body boundaries so expression-bodied arrow functions do not absorb calls from the next declaration.
+- Set package version to 0.2.0. Mainline CI passed 106/106 tests, TypeScript check, and production build (run #50717809369).
+- GitHub Pages deployment succeeded (run #50717809365).
+- Windows installer packaging and GitHub Release publication succeeded (run #50717809379); v0.2.0 includes DevAtlas.Setup.0.2.0.exe.
