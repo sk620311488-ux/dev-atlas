@@ -5,10 +5,11 @@ import { buildSymbolIndex, MAX_SYMBOL_SOURCE_FILE_BYTES, MAX_SYMBOL_SOURCE_TOTAL
 import { buildDependencyGraph } from '../src/lib/dependencyGraph.mjs'
 import { buildHierarchicalGraph } from '../src/lib/hierarchicalGraph.mjs'
 import { parseExternalDependencies } from '../src/lib/externalDependencies.mjs'
+import { languageForPath, extractAdditionalSymbols, buildAdditionalDependencyGraph } from './languageSupport.mjs'
 
 const IGNORED = new Set(['.git', '.dart_tool', '.idea', '.pytest_cache', '.mypy_cache', '.tox', '.venv', '.next', '.gradle', '__pycache__', 'build', 'coverage', 'dist', 'node_modules', 'pods', 'target', 'venv', 'vendor'])
-const MAX_FILES = 5000
-const MAX_MANIFEST_BYTES = 1024 * 1024
+const MAX_FILES = 20000
+const MAX_MANIFEST_BYTES = 2 * 1024 * 1024
 
 function jsonResult(value) {
   return JSON.stringify(value, null, 2)
@@ -36,9 +37,9 @@ async function walk(root, relative = '', output = []) {
     if (!entry.isFile()) continue
     const extension = path.extname(entry.name).toLowerCase()
     const lower = entry.name.toLowerCase()
-    if (extension !== '.dart' && extension !== '.py' && !['pubspec.yaml', 'requirements.txt', 'pyproject.toml', 'pipfile', 'setup.py', 'setup.cfg'].includes(lower)) continue
+    const language = languageForPath(child)\n    if (!language && !['pubspec.yaml', 'requirements.txt', 'pyproject.toml', 'pipfile', 'setup.py', 'setup.cfg', 'package.json', 'go.mod', 'Cargo.toml', 'pom.xml', 'build.gradle', 'build.gradle.kts'].includes(lower)) continue
     const info = await stat(path.join(root, child))
-    output.push({ path: child, name: entry.name, size: info.size, lastModified: info.mtimeMs, language: extension === '.dart' ? 'dart' : extension === '.py' ? 'python' : 'config', kind: extension ? 'source' : 'manifest' })
+    output.push({ path: child, name: entry.name, size: info.size, lastModified: info.mtimeMs, language: language ?? 'config', kind: language ? 'source' : 'manifest' })
   }
   return output
 }
@@ -100,9 +101,9 @@ export async function createCodebaseService(repositoryPath) {
       size: file.size,
     })))
     repositoryIndex.repositoryName = path.basename(root)
-    const symbols = buildSymbolIndex(sourceFiles)
+    const baseSymbols = buildSymbolIndex(sourceFiles.filter((file) => ['dart','python'].includes(file.language)))\n    const extraSymbols = sourceFiles.filter((file) => !['dart','python'].includes(file.language)).flatMap(extractAdditionalSymbols)\n    const symbols = { ...baseSymbols, symbols: baseSymbols.symbols.concat(extraSymbols).slice(0, 50000), summary: { ...baseSymbols.summary, totalSymbols: Math.min(50000, baseSymbols.symbols.length + extraSymbols.length), truncated: baseSymbols.symbols.length + extraSymbols.length > 50000 } }
     const packageName = packageNameFromManifests(manifests)
-    const dependencies = buildDependencyGraph(sourceFiles, { packageName })
+    const baseDependencies = buildDependencyGraph(sourceFiles.filter((file) => ['dart','python'].includes(file.language)), { packageName })\n    const additionalDependencies = buildAdditionalDependencyGraph(sourceFiles)\n    const dependencies = { ...baseDependencies, edges: baseDependencies.edges.concat(additionalDependencies.edges), unresolved: baseDependencies.unresolved.concat(additionalDependencies.unresolved) }
     const hierarchy = buildHierarchicalGraph(repositoryIndex.files, dependencies.edges)
     const external = parseExternalDependencies(manifests)
 
@@ -149,8 +150,8 @@ export async function createCodebaseService(repositoryPath) {
         declaredExternalPackages: data.externalDependencies.length,
       },
       limitations: [
-        'The first implementation analyses Dart and Python source files only.',
-        'Symbol and import extraction are heuristic first-pass analysis, not compiler-grade parsing.',
+        'Source analysis supports Dart, Python, JavaScript, TypeScript, Java, Go, and Rust using lightweight language adapters.',
+        'Symbol and import extraction are heuristic first-pass analysis, not compiler-grade parsing; language-specific resolution may be incomplete.',
         'Only explicit imports resolved to another indexed file become verified dependency edges.',
         'Manifest entries are declared packages, not proof that a package is installed or used.',
         'Results are a point-in-time local scan; refresh after changing the repository.',
