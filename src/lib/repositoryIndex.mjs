@@ -157,7 +157,8 @@ export function loadRepositoryIndex(storage = getDefaultStorage()) {
     const raw = storage.getItem(REPOSITORY_INDEX_KEY)
     if (!raw) return null
     const parsed = JSON.parse(raw)
-    return isValidIndex(parsed) ? parsed : null
+    if (!isValidIndex(parsed)) return null
+    return { ...parsed, summary: { ...parsed.summary, otherSourceFiles: parsed.summary.otherSourceFiles ?? 0 } }
   } catch {
     return null
   }
