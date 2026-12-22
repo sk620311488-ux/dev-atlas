@@ -339,12 +339,14 @@ See [M29 setup and limits](architecture/M29-FIRST-SLICE.md) for local device aut
 - [ ] Preserve public unauthenticated repository import as a fallback.
 - [ ] Complete security review and manual authorization/revocation tests before enabling the feature.
 
-## M30 — Optional pre-push change-risk analysis (proposed; not implemented)
+## M30 — Optional pre-push change-risk analysis (first slice implemented)
 
-- [ ] Add an opt-in local pre-push integration that compares outgoing commits with the latest cross-layer graph.
+- [x] Add opt-in manual dry-run using immutable local outgoing commit trees and bounded graph traversal. See [M30 guide](architecture/M30-FIRST-SLICE.md).
+- [ ] Add reviewed hook integration only after dry-run stability.
 - [ ] Identify potentially affected frontend, API, backend, database, and edge-function nodes.
-- [ ] Show evidence, confidence, unresolved relationships, stale-index warnings, and affected paths.
-- [ ] Default to advisory output and fail open if the graph is stale or analysis cannot complete; allow blocking only through an explicit user setting.
+- [x] Show static evidence, confidence, unresolved counts, commit identity, partial warnings and affected paths in a local report viewer.
+- [x] Default to advisory output and fail open when analysis is unavailable or partial. No stale working-tree graph is used.
+- [ ] Any future blocking requires separate explicit opt-in.
 - [ ] Never rewrite commits or source files; never describe a potential impact as a guaranteed error.
 - [ ] Benchmark hook latency and add tests for multi-commit pushes, force-pushes, branch deletion, and missing local graph data.
 

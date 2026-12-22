@@ -125,4 +125,5 @@ Every milestone uses its own feature branch and PR; includes focused unit and fi
 
 ## Current implementation boundary
 
-M31 provides the first shared intelligence/evidence contract and access-policy module. It does not yet provide the full-stack analyzer, persistent Git history, GitHub OAuth, or pre-push analysis. M27–M30 above are implementation specifications and acceptance criteria, not claims that those features are available.
+M31 provides the first shared intelligence/evidence contract and access-policy module. M27–M30 have incremental first slices documented in their respective guides; these designs are still broader than implemented features. Live provider validation, advanced history, runtime analysis, and hook integration remain future work.
+

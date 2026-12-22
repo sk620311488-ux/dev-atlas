@@ -54,6 +54,7 @@ Replace the example paths with the actual DevAtlas checkout and repository paths
 | `get_full_stack_architecture` | optional `limit` (1–2000) | Inferred cross-layer relationships from the configured local snapshot; bounded nodes, edges, and unresolved results |
 | `get_git_change_timeline` | optional source (live/stored), limit (1–25) | Opt-in local commit metadata and observed refs; no remote push verification |
 | `get_git_commit_context` | commit_id | Match changed paths from the latest history query against current M27 architecture nodes |
+| `analyze_push_risk` | full old/new commit hashes | Opt-in local dry-run; immutable commit graph and bounded advisory impact, never pushes or blocks |
 | `get_authorized_github_graph` | optional limit (1–200) | Read an explicitly configured authorized metadata graph; no credentials, network or arbitrary paths |
 | `list_backend_providers` | none | Optional provider metadata capabilities and consent policy; no credentials |
 | `evaluate_backend_connection` | provider, project_ref, enabled, explicit_consent, credential_available | Local readiness check only; no network request or raw credentials |
@@ -129,3 +130,7 @@ Candidate future tool names include `trace_frontend_to_database`, `explain_data_
 
 Future tools should return bounded structured results with file/line evidence and distinguish verified, inferred, unresolved, and runtime-observed relationships. New tools should be read-only by default. GitHub write operations, Git hook installation, and push blocking require separate explicit permission. Static analysis must not be presented as a guarantee of runtime correctness. Research references include CodeQL, OpenGrok, Gource, Semgrep, and Backstage; no source code is adopted without license and security review.
 
+
+### M30 pre-push advisory
+
+Set `DEVATLAS_PRE_PUSH_ADVISORY=1` only in an owner-configured local MCP process. Call `analyze_push_risk` with `old_commit` and `new_commit`. Treat upstream results as potential impact, downstream as context, and partial/unavailable as no basis for a push decision. No remote contact, hook installation, blocking or source rewrite. See [M30 guide](architecture/M30-FIRST-SLICE.md).
