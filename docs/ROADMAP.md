@@ -303,7 +303,7 @@ The current milestone exposes the detailed function graph through MCP. A dedicat
 
 The detailed sequence, privacy invariants, evidence rules, acceptance tests, and safety gates for M27–M30 are documented in [M27–M30 Implementation Plan](architecture/M27-M30-IMPLEMENTATION-PLAN.md). This design document does not mark any of these milestones as implemented.
 
-## M27 — Full-stack cross-layer architecture graph (proposed; not implemented)
+## M27 — Full-stack cross-layer architecture graph (first slice implemented)
 
 - [ ] Add a distinct full-stack graph view connecting frontend components/pages and client API calls to backend routes/controllers, services, database access, SQL/ORM operations, and serverless/edge functions.
 - [ ] Add framework-aware route and API-client adapters, then trace backend service and data-access calls across supported languages.
@@ -314,12 +314,16 @@ The detailed sequence, privacy invariants, evidence rules, acceptance tests, and
 - [ ] Add fixture repositories covering a frontend, API, backend service, SQL/database schema, and edge-function flow; test both valid and unresolved relationships.
 - [ ] Document framework coverage and false-positive/false-negative limits before release.
 
-## M28 — Optional local Git history and change timeline (proposed; not implemented)
+## M28 — Optional local Git history and change timeline (first slice implemented)
 
-- [ ] Build an opt-in local companion that observes commits in a selected repository and stores commit metadata, changed paths, timestamps, and local diffs/patches.
-- [ ] Add a searchable Git timeline showing which files changed, what changed, and when.
-- [ ] Link changed files and symbols to the cross-layer graph and show potential downstream impact per commit.
-- [ ] Add configurable retention, storage limits, excluded paths, export, and purge controls.
+See [M28 implementation and limits](architecture/M28-FIRST-SLICE.md).
+
+- [x] Add opt-in manual capture of local commit metadata, changed paths, timestamps and reference observations.
+- [ ] Add opt-in patch retention and continuous observation.
+- [x] Add a searchable metadata-only timeline showing changed paths/status and commit timestamps.
+- [x] Add MCP changed-path matching to the current cross-layer graph.
+- [ ] Link historical symbols and provide downstream impact per commit.
+- [x] Add configurable retention, storage limits, built-in excluded paths, export, and purge controls.
 - [ ] Keep data local by default; add secret redaction and binary/large-file exclusions before patch storage.
 - [ ] Distinguish locally observed commits from remote pushes; optionally reconcile fetched remote refs without claiming to capture every push event.
 - [ ] Test repository switching, amended/rebased commits, detached HEAD, shallow clones, deleted branches, large diffs, and interrupted indexing.
@@ -360,3 +364,4 @@ The detailed sequence, privacy invariants, evidence rules, acceptance tests, and
 Candidate future tool names (design placeholders, not registered today): `trace_frontend_to_database`, `explain_data_flow`, `get_api_backend_mapping`, `analyze_sql_impact`, `get_edge_function_context`, `get_git_change_timeline`, `get_commit_diff_summary`, `analyze_push_risk`, `get_cross_layer_impact`, and `compare_architecture_snapshots`.
 
 Research references: CodeQL, OpenGrok, Gource, Semgrep, and Backstage. No code or dependency is adopted by this roadmap entry. Review license, provenance, maintenance, security, and integration cost before reuse.
+

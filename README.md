@@ -27,7 +27,7 @@ The following capabilities are proposed roadmap work. They are **not implemented
 
 - **Cross-layer graph:** connect frontend components and client calls to API routes/controllers, backend services, database clients/models/tables, SQL operations, and serverless or edge functions when source evidence supports the relationship.
 - **Database and edge-function tracing:** identify likely SQL/ORM calls and the referenced database objects or edge functions, then show what the called function does by following its indexed code path. Dynamic dispatch, runtime-generated SQL, reflection, and indirect framework wiring must be labelled as unresolved or inferred rather than presented as verified.
-- **Optional local Git history:** with explicit opt-in, a local companion can record commit metadata, changed paths, timestamps, and locally retained diffs/patches in a searchable timeline. Users control retention, excluded paths, and deletion. Git history stays on the user's machine unless they explicitly choose to share it.
+- **Optional local Git history (M28 first slice):** explicit local capture records commits, changed paths/status, timestamps and observed refs in a bounded searchable timeline. Metadata stays local by default; retained patch bodies and continuous push monitoring remain planned.
 - **Optional GitHub authorization:** users may authorize a GitHub account to discover and import repositories they can access, including private repositories, using least-privilege read access. Tokens remain protected locally and are never written to project files or logs.
 - **Pre-push change-risk review:** an opt-in local pre-push check can compare outgoing commits with the cross-layer graph and flag potentially affected frontend, backend, database, and edge-function paths. Findings are advisory, evidence-linked, and must not silently block or rewrite a push.
 
@@ -199,9 +199,13 @@ The browser repository importer and local MCP scanner share modular adapters for
 
 Select a local folder in the separate Full-stack Atlas workspace to inspect inferred API → route → handler → service → SQL-object relationships, with source-line evidence and bounded exploration. The local MCP server exposes the same analyzer through `get_full_stack_architecture` without accepting source in tool arguments. Optional Supabase/Firebase metadata access is a separately consented local CLI operation; it is off by default. See [the first-slice guide](docs/architecture/M27-FIRST-SLICE.md) for supported patterns, configuration and limitations.
 
+## Git History (M28 first slice)
+
+Use the opt-in local capture CLI to record commit metadata and changed-file status into a private directory outside the checkout. Open the generated JSON snapshot in the **Git History** workspace. Local MCP exposes a bounded timeline and current M27 path context when explicitly enabled. See the [M28 capture, retention, export and purge guide](docs/architecture/M28-FIRST-SLICE.md). Local observations are not a verified remote push log.
+
 ## Planned: broader unified DevAtlas MCP intelligence
 
-The roadmap proposes making MCP the common agent-facing interface to DevAtlas analysis, so compatible IDEs and coding agents can query the same evidence-backed intelligence used by the visual workspace. Proposed capability groups: architecture intelligence; full-stack frontend → API → backend → SQL/database/edge-function tracing; data-flow explanation; optional local Git history; pre-push change-risk analysis; and authorized GitHub repository discovery/import. Existing MCP tools remain the implemented baseline.
+The roadmap proposes making MCP the common agent-facing interface to DevAtlas analysis, so compatible IDEs and coding agents can query the same evidence-backed intelligence used by the visual workspace. Broader proposed capability groups: architecture intelligence; full-stack frontend → API → backend → SQL/database/edge-function tracing; data-flow explanation; optional local Git history; pre-push change-risk analysis; and authorized GitHub repository discovery/import. Existing MCP tools remain the implemented baseline.
 
 Candidate future MCP tools include `trace_frontend_to_database`, `explain_data_flow`, `get_api_backend_mapping`, `analyze_sql_impact`, `get_edge_function_context`, `get_git_change_timeline`, `get_commit_diff_summary`, `analyze_push_risk`, `get_cross_layer_impact`, and `compare_architecture_snapshots`. These names are proposals and are not registered tools today.
 

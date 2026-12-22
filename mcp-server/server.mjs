@@ -1,6 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/server'
 import { StdioServerTransport } from '@modelcontextprotocol/server/stdio'
 import * as z from 'zod/v4'
+import { createGitHistoryQueries } from './gitHistoryQuery.mjs'
 import { createCodebaseService } from './codebase.mjs'
 import { createAnalysisEnvelope, EVIDENCE_STATUSES } from '../src/lib/intelligence/contracts.mjs'
 import { listFeatureAccessPolicies, evaluateFeatureAccess } from '../src/lib/intelligence/accessPolicy.mjs'
@@ -15,6 +16,7 @@ if (!repositoryPath) {
 
 const service = await createCodebaseService(repositoryPath)
 await service.refresh()
+const gitHistoryQueries = createGitHistoryQueries({repositoryPath,service,enabled:process.env.DEVATLAS_GIT_HISTORY==='1',storeDirectory:process.env.DEVATLAS_GIT_HISTORY_STORE})
 
 const server = new McpServer(
   { name: 'devatlas', version: '0.2.0' },
@@ -37,13 +39,15 @@ function register(name, description, schema, handler) {
   })
 }
 
-register('get_intelligence_capabilities', 'Describe the DevAtlas intelligence schema, evidence status vocabulary, available interfaces, and sign-in/consent policy. This tool is read-only and does not request authentication.', z.object({}), () => createAnalysisEnvelope({ kind: 'capability-manifest', data: { interfaces: ['browser', 'desktop', 'mcp'], authentication: { mandatorySignIn: false, localCoreRequiresAccount: false, privateGitHubRequiresProviderAuthorization: true, cloudSyncRequiresOptionalAccount: true }, featureAccess: listFeatureAccessPolicies(), evidenceStatuses: EVIDENCE_STATUSES, policy: ['Local repository analysis and local MCP tools work without a DevAtlas account.', 'Public GitHub import does not require sign-in.', 'Private GitHub access requires explicit GitHub authorization only when requested.', 'Cloud sync is optional and may require an account.', 'Local Git history and pre-push blocking require explicit opt-in.'] }, limitations: ['M27 has a limited inferred full-stack source analyzer; broader full-stack coverage and proposed Git intelligence tools are not implemented.'] }))
+register('get_intelligence_capabilities', 'Describe the DevAtlas intelligence schema, evidence status vocabulary, available interfaces, and sign-in/consent policy. This tool is read-only and does not request authentication.', z.object({}), () => createAnalysisEnvelope({ kind: 'capability-manifest', data: { interfaces: ['browser', 'desktop', 'mcp'], authentication: { mandatorySignIn: false, localCoreRequiresAccount: false, privateGitHubRequiresProviderAuthorization: true, cloudSyncRequiresOptionalAccount: true }, featureAccess: listFeatureAccessPolicies(), evidenceStatuses: EVIDENCE_STATUSES, policy: ['Local repository analysis and local MCP tools work without a DevAtlas account.', 'Public GitHub import does not require sign-in.', 'Private GitHub access requires explicit GitHub authorization only when requested.', 'Cloud sync is optional and may require an account.', 'Local Git history and pre-push blocking require explicit opt-in.'] }, limitations: ['M27 has limited inferred full-stack analysis. M28 provides opt-in local Git metadata and path context; private GitHub authorization and pre-push risk analysis are not implemented.'] }))
 register('get_full_stack_architecture', 'Analyze the configured local repository snapshot for bounded inferred cross-layer relationships (literal API calls, routes, named functions, services and SQL tables). Static candidates are not runtime proof. No source or credentials are accepted as tool arguments.', z.object({ limit: z.number().int().min(1).max(2000).optional() }), ({ limit }) => service.getFullStackArchitecture({ limit }))
 register('list_backend_providers', 'List optional read-only backend metadata provider capabilities. No credentials are requested or stored by this tool.', z.object({}), () => ({ providers: listBackendProviders(), policy: evaluateFeatureAccess({ feature: 'optional-backend-metadata' }) }))
 register('evaluate_backend_connection', 'Evaluate whether an optional backend metadata connection is ready. This tool never accepts or returns credentials; credentials must be supplied through a separately secured provider integration.', z.object({ provider: z.enum(['supabase','firebase']), project_ref: z.string().min(1), enabled: z.boolean(), explicit_consent: z.boolean(), credential_available: z.boolean() }), ({ provider, project_ref, enabled, explicit_consent, credential_available }) => {
  const descriptor = createBackendConnectionDescriptor({ provider, projectRef: project_ref, enabled, credentialPresent: credential_available })
  return evaluateBackendConnection(descriptor, { explicitConsent: explicit_consent, credentialAvailable: credential_available })
 })
+register('get_git_change_timeline', 'Read bounded HEAD-reachable local commit metadata or a retained local snapshot. Requires explicit local MCP process opt-in. No patch bodies, network requests, writes, or arbitrary paths.', z.object({source:z.enum(['live','stored']).optional(),limit:z.number().int().min(1).max(25).optional()}), args=>gitHistoryQueries.timeline(args))
+register('get_git_commit_context', 'Match changed paths from a previously queried history snapshot to the current full-stack architecture nodes; not historical analysis or a verified impact report.', z.object({commit_id:z.string().regex(/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/)}), ({commit_id})=>gitHistoryQueries.context({commitId:commit_id}))
 register('get_repository_summary', 'Get the indexed repository identity, coverage, module/file/symbol counts, dependency counts, and analysis limitations.', z.object({}), () => service.getSummary())
 register('refresh_repository_index', 'Re-scan the configured local repository after files have changed. Reads source locally and does not upload it.', z.object({}), () => service.refresh())
 register('search_code', 'Search indexed file paths and extracted symbols across Dart, Python, JavaScript, TypeScript, Java, Go, and Rust by name, kind, path, or declaration signature.', z.object({ query: z.string().min(1), limit: z.number().int().min(1).max(100).optional() }), ({ query, limit }) => service.searchCode(query, limit))
