@@ -45,6 +45,7 @@ DevAtlas includes a local, read-only Model Context Protocol (MCP) server. MCP-co
 
 | Tool | What the agent can do |
 |---|---|
+| `get_intelligence_capabilities` | Discover the shared intelligence schema, evidence statuses, interfaces, and no-mandatory-sign-in access policy |
 | `get_repository_summary` | Read repository identity, index coverage, and graph counts |
 | `refresh_repository_index` | Re-scan after local code changes |
 | `search_code` | Search indexed files and extracted symbols |
