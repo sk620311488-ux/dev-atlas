@@ -4,7 +4,7 @@
 
 DevAtlas is a visual code-intelligence workspace for exploring repository architecture and understanding how files and modules connect. It combines a Blueprint-inspired graph explorer with a local MCP server that gives AI coding agents structured, evidence-backed access to a repository.
 
-[Live demo](https://sk620311488-ux.github.io/dev-atlas/) · [GitHub repository](https://github.com/sk620311488-ux/dev-atlas) · [Issues](https://github.com/sk620311488-ux/dev-atlas/issues)
+[Live demo](https://skdevforge.github.io/dev-atlas/) · [GitHub repository](https://github.com/skdevforge/dev-atlas) · [Issues](https://github.com/skdevforge/dev-atlas/issues)
 
 ## Why DevAtlas?
 
@@ -146,7 +146,7 @@ npm run build
 
 DevAtlas also ships as a Windows x64 desktop installer. The desktop build preserves the existing Electron packaging configuration. The local MCP server is currently run from a DevAtlas checkout with Node.js.
 
-- [Download the latest Windows installer from GitHub Releases](https://github.com/sk620311488-ux/dev-atlas/releases/latest)
+- [Download the latest Windows installer from GitHub Releases](https://github.com/skdevforge/dev-atlas/releases/latest)
 - Build locally with `npm run desktop:build` after installing dependencies.
 - The versioned main-branch update publishes a matching GitHub Release automatically after the Windows build and tests pass. Maintainers can also run **Actions → Windows Desktop Release** manually.
 
