@@ -339,3 +339,19 @@ The current milestone exposes the detailed function graph through MCP. A dedicat
 - [ ] Default to advisory output and fail open if the graph is stale or analysis cannot complete; allow blocking only through an explicit user setting.
 - [ ] Never rewrite commits or source files; never describe a potential impact as a guaranteed error.
 - [ ] Benchmark hook latency and add tests for multi-commit pushes, force-pushes, branch deletion, and missing local graph data.
+
+
+## M31 — Unified MCP intelligence layer for IDEs (proposed; not implemented)
+
+- [ ] Define a shared, transport-independent analysis API used by browser, desktop, and MCP interfaces.
+- [ ] Design versioned, bounded MCP schemas with evidence paths, line ranges, analysis method, and verified/inferred/unresolved/runtime-observed status.
+- [ ] Preserve existing MCP tools and expose cross-layer tracing, data-flow explanation, API/backend mapping, SQL impact, and edge-function context as new read-only tools.
+- [ ] Add optional Git timeline, commit diff summary, architecture snapshot comparison, and pre-push risk tools after local Git history and cross-layer graph foundations are implemented.
+- [ ] Add GitHub repository discovery/import tools only after least-privilege authorization and secure credential storage are complete.
+- [ ] Verify compatibility with multiple MCP clients/IDEs, including cancellation, bounded output, stale-index handling, and error reporting.
+- [ ] Keep new tools read-only by default; separately permission any future write or push-blocking action.
+- [ ] Add end-to-end fixtures spanning UI → API → backend → database/edge function and tests for unresolved/dynamic paths.
+
+Candidate future tool names (design placeholders, not registered today): `trace_frontend_to_database`, `explain_data_flow`, `get_api_backend_mapping`, `analyze_sql_impact`, `get_edge_function_context`, `get_git_change_timeline`, `get_commit_diff_summary`, `analyze_push_risk`, `get_cross_layer_impact`, and `compare_architecture_snapshots`.
+
+Research references: CodeQL, OpenGrok, Gource, Semgrep, and Backstage. No code or dependency is adopted by this roadmap entry. Review license, provenance, maintenance, security, and integration cost before reuse.
