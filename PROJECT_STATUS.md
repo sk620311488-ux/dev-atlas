@@ -117,6 +117,16 @@ The next roadmap proposal is to extend DevAtlas from repository-level dependenci
 These are proposed milestones, not current capabilities. The existing release does not yet provide cross-layer frontend-to-database tracing, a persistent Git diff timeline, GitHub OAuth, or pre-push analysis. Any future relationship must carry source evidence and confidence labels; static analysis cannot guarantee runtime behaviour. Local history and GitHub authorization require explicit consent, secure credential handling, and user-controlled retention/revocation.
 
 
+## M31 — Shared intelligence foundation (first implementation slice)
+
+- Added `src/lib/intelligence/contracts.mjs` with versioned analysis envelopes and validated evidence records (repository-relative paths, line ranges, analysis method, and verified/inferred/unresolved/runtime-observed statuses).
+- Added `src/lib/intelligence/accessPolicy.mjs` to make feature authentication and consent requirements explicit and testable.
+- Added the read-only MCP tool `get_intelligence_capabilities` so clients can discover the shared schema and access policy.
+- DevAtlas sign-in is not mandatory for local repository analysis, visual/local workflows, local MCP tools, or public GitHub import. Private GitHub access requires GitHub authorization only when explicitly requested. Optional cloud sync may require an account. Local Git history and pre-push blocking require opt-in.
+- Existing MCP tool result shapes remain unchanged for compatibility; complete analyzer refactoring and cross-layer tracing are not yet implemented.
+- Unit and protocol tests have been added; CI verification is pending.
+- Design record: [M31 intelligence contract](docs/architecture/M31-INTELLIGENCE-CONTRACT.md).
+
 ## Unified MCP intelligence direction (planning only; not implemented)
 
 The proposed direction is to make MCP the common interface through which compatible IDEs and coding agents access DevAtlas intelligence, backed by a shared analysis engine also used by browser and desktop interfaces. Planned capability groups include architecture, full-stack frontend-to-database tracing, data-flow explanation, local Git history, pre-push change-risk analysis, and authorized GitHub repository discovery. Candidate tool names are design placeholders, not currently registered MCP tools. Existing MCP tools remain the implemented baseline.
