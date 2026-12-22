@@ -557,3 +557,9 @@ button{cursor:pointer}
 .full-stack-pane code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f6f8;padding:10px;border-radius:6px;font-size:12px}
 .full-stack-status{color:#54636d}
 @media(max-width:720px){.full-stack-columns{grid-template-columns:1fr}.full-stack-toolbar{align-items:flex-start}.full-stack-atlas .full-stack-actions{max-width:100%}}
+
+/* M28 — bounded local history viewer */
+.git-history-changes{list-style:none;display:grid;gap:6px;padding:0;margin:12px 0;max-height:420px;overflow:auto}
+.git-history-changes li{display:grid;grid-template-columns:minmax(80px,auto) minmax(0,1fr);align-items:start;gap:8px;padding:8px;background:#f8fafb;border:1px solid #e0e4e8;border-radius:6px;overflow-wrap:anywhere}
+.git-history-status{font-weight:600;color:#326b62}
+.full-stack-search select{width:100%;min-width:0;border:1px solid #dadfe4;border-radius:6px;padding:9px;background:white;color:#27313d}

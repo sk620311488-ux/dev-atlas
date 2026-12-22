@@ -114,14 +114,14 @@ The next roadmap proposal is to extend DevAtlas from repository-level dependenci
 - Add optional least-privilege GitHub authorization for graph import, including private repositories the user can access.
 - Add an opt-in pre-push risk report that flags potentially affected cross-layer components and data operations.
 
-These are proposed milestones, not current capabilities. The M27 branch provides limited heuristic cross-layer tracing; a persistent Git diff timeline, GitHub OAuth, and pre-push analysis remain planned. Any future relationship must carry source evidence and confidence labels; static analysis cannot guarantee runtime behaviour. Local history and GitHub authorization require explicit consent, secure credential handling, and user-controlled retention/revocation.
+M27 first-slice heuristic cross-layer tracing is merged, and M28 first-slice metadata history is implemented on its feature branch. Persistent patch retention, GitHub OAuth, and pre-push analysis remain planned. Any future relationship must carry source evidence and confidence labels; static analysis cannot guarantee runtime behaviour. Local history and GitHub authorization require explicit consent, secure credential handling, and user-controlled retention/revocation.
 
 
 ## Documentation-first implementation sequence
 
 - Added [M27–M30 Implementation Plan](docs/architecture/M27-M30-IMPLEMENTATION-PLAN.md) before starting the next feature implementation.
 - The plan defines the no-mandatory-sign-in and local-first invariants, conservative evidence rules, milestone dependencies, first vertical slice, test fixtures, acceptance gates, and rollback-safe delivery process.
-- M27 now has a first implementation slice (see below); M28–M30 remain planned.
+- M27 and M28 now have first implementation slices; M29–M30 remain planned.
 
 ## M27 — Full-stack architecture (first implementation slice)
 
@@ -129,6 +129,13 @@ These are proposed milestones, not current capabilities. The M27 branch provides
 - MCP query backed by the existing local repository snapshot, with SQL coverage and inferred source-supported relationships.
 - Optional metadata-only Supabase and Firebase CLI adapters, disabled by default. No live backend credentials are accepted by MCP or the browser.
 - See [M27 first slice](docs/architecture/M27-FIRST-SLICE.md) for supported patterns, consent controls, tests and remaining release gates. This is not the complete M27 roadmap.
+
+## M28 — Local Git history (first implementation slice)
+
+- Explicit read-only local capture, metadata-only retained observations, bounded count/age/size, private store, export and purge.
+- Git History snapshot viewer with commit search, changed-file status and reference observation comparison.
+- Opt-in MCP history and current M27 changed-path context; no arbitrary paths, patches, Git writes or remote push claims.
+- [M28 first-slice documentation](docs/architecture/M28-FIRST-SLICE.md). Continuous observation, patch retention, advanced redaction and historical graph reconstruction remain future work.
 
 ## M31 — Shared intelligence foundation (first implementation slice)
 

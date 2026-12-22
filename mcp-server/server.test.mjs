@@ -16,7 +16,7 @@ test('MCP stdio server initializes and exposes repository and function-graph too
     await writeFile(path.join(root,'client.js'),"fetch('/users')")
     await writeFile(path.join(root,'backend.js'),"app.get('/users', handle); function handle(){return db.from('users')}")
     await writeFile(path.join(root,'schema.sql'),'CREATE TABLE users(id integer);')
-    child = spawn(process.execPath, [serverPath, root], { stdio: ['pipe', 'pipe', 'pipe'] })
+    child = spawn(process.execPath, [serverPath, root], { stdio: ['pipe', 'pipe', 'pipe'], env: {...process.env,DEVATLAS_GIT_HISTORY:'0'} })
     let stderr = ''
     let buffer = ''
     const waiters = new Map()
@@ -59,6 +59,8 @@ test('MCP stdio server initializes and exposes repository and function-graph too
     assert.ok(names.includes('get_repository_summary'))
     assert.ok(names.includes('get_intelligence_capabilities'))
     assert.ok(names.includes('get_full_stack_architecture'))
+    assert.ok(names.includes('get_git_change_timeline'))
+    assert.ok(names.includes('get_git_commit_context'))
     assert.ok(names.includes('list_backend_providers'))
     assert.ok(names.includes('get_function_call_graph'))
     assert.ok(names.includes('analyze_function_impact'))
@@ -77,6 +79,9 @@ test('MCP stdio server initializes and exposes repository and function-graph too
     assert.equal(graph.summary.routes,1)
     assert.equal(graph.summary.databaseObjects,1)
     assert.ok(graph.edges.some(edge=>edge.type==='client-requests-route'&&edge.status==='inferred'))
+    const history=await request(6,'tools/call',{name:'get_git_change_timeline',arguments:{}})
+    assert.equal(history.result.isError,true)
+    assert.match(history.result.content[0].text,/opt-in/)
     assert.match(stderr, /DevAtlas MCP server connected over stdio\./)
   } finally {
     if (child && child.exitCode === null) {
