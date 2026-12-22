@@ -6,6 +6,10 @@ DevAtlas is a visual code-intelligence workspace for exploring repository archit
 
 [Live demo](https://skdevforge.github.io/dev-atlas/) · [GitHub repository](https://github.com/skdevforge/dev-atlas) · [Issues](https://github.com/skdevforge/dev-atlas/issues)
 
+## 🎬 DevAtlas in action
+
+![DevAtlas animated product demo](DevAtlas-README-Demo.gif)
+
 ## Why DevAtlas?
 
 Large codebases are difficult to understand through folders and text search alone. DevAtlas turns supported repository structure into an explorable model:
@@ -57,7 +61,7 @@ npm run mcp:start -- /absolute/path/to/your/repository
 On Windows, use full paths with forward slashes or quote a normal Windows path:
 
 ```powershell
-npm run mcp:start -- "D:\\Projects\\my-app"
+npm run mcp:start -- "D:\Projects\my-app"
 ```
 
 The MCP process indexes the configured repository when it starts. After editing code, call `refresh_repository_index` to update the in-memory index.
@@ -163,7 +167,6 @@ DevAtlas also ships as a Windows x64 desktop installer. The desktop build preser
 ## License
 
 DevAtlas is licensed under the [MIT License](LICENSE).
-
 
 ## Mobile and tablet layout
 
