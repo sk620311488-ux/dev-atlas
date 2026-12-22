@@ -2,7 +2,7 @@ const MAX_SOURCE_FILES = 5000
 const MAX_SOURCE_BYTES = 100 * 1024 * 1024
 const MAX_GRAPH_NODES = 10000
 const MAX_GRAPH_EDGES = 20000
-const SOURCE_EXTENSIONS = new Set(['.js','.jsx','.mjs','.cjs','.ts','.tsx','.py','.dart','.java','.go','.rs'])
+const SOURCE_EXTENSIONS = new Set(['.js','.jsx','.mjs','.cjs','.ts','.tsx','.py','.dart','.java','.go','.rs','.sql'])
 
 function lineAt(source, offset) { return source.slice(0, offset).split('\n').length }
 function extension(path) { return path.slice(path.lastIndexOf('.')).toLowerCase() }
