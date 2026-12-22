@@ -50,6 +50,7 @@ Replace the example paths with the actual DevAtlas checkout and repository paths
 
 | Tool | Input | Result |
 |---|---|---|
+| `get_intelligence_capabilities` | none | Versioned shared-intelligence capability manifest, evidence vocabulary, and sign-in/consent policy |
 | `get_repository_summary` | none | Repository identity, index coverage, counts, limitations |
 | `refresh_repository_index` | none | Rebuild the local in-memory index |
 | `search_code` | `query`, optional `limit` | Matching indexed paths and symbols |
