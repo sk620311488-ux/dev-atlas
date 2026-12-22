@@ -54,10 +54,16 @@ test('MCP stdio server initializes and exposes repository and function-graph too
     const listed = await request(2, 'tools/list')
     const names = listed.result.tools.map((tool) => tool.name)
     assert.ok(names.includes('get_repository_summary'))
+    assert.ok(names.includes('get_intelligence_capabilities'))
     assert.ok(names.includes('get_function_call_graph'))
     assert.ok(names.includes('analyze_function_impact'))
 
-    const called = await request(3, 'tools/call', { name: 'get_file', arguments: { file_path: 'main.py' } })
+    const capabilities = await request(3, 'tools/call', { name: 'get_intelligence_capabilities', arguments: {} })
+    assert.equal(capabilities.error, undefined)
+    assert.match(capabilities.result.content[0].text, /mandatorySignIn/)
+    assert.match(capabilities.result.content[0].text, /local-core-repository-analysis|local-repository-analysis/)
+
+    const called = await request(4, 'tools/call', { name: 'get_file', arguments: { file_path: 'main.py' } })
     assert.equal(called.error, undefined)
     assert.match(called.result.content[0].text, /def main/)
     assert.match(stderr, /DevAtlas MCP server connected over stdio\./)

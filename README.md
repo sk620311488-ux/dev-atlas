@@ -33,6 +33,10 @@ The following capabilities are proposed roadmap work. They are **not implemented
 
 The goal is one evidence-backed view from UI interaction through API and backend logic to data storage, with a local history of how that architecture changes over time. Static analysis cannot always prove runtime behaviour; every edge must carry evidence and a confidence/status label.
 
+## Local-first access — no mandatory sign-in
+
+DevAtlas does not require a DevAtlas account to use its core features. Local repository import, visual graphs, local analysis, public GitHub import, and the local MCP server are designed to work without signing in. Private GitHub repositories may request GitHub authorization only when the user explicitly chooses that feature. Optional cloud sync may require an account; it must never gate local use. Local Git history and pre-push blocking are opt-in capabilities.
+
 ## AI agent integration: DevAtlas MCP
 
 DevAtlas includes a local, read-only Model Context Protocol (MCP) server. MCP-compatible coding assistants can call DevAtlas tools against a repository on the developer's own machine.
@@ -41,6 +45,7 @@ DevAtlas includes a local, read-only Model Context Protocol (MCP) server. MCP-co
 
 | Tool | What the agent can do |
 |---|---|
+| `get_intelligence_capabilities` | Discover the shared intelligence schema, evidence statuses, interfaces, and no-mandatory-sign-in access policy |
 | `get_repository_summary` | Read repository identity, index coverage, and graph counts |
 | `refresh_repository_index` | Re-scan after local code changes |
 | `search_code` | Search indexed files and extracted symbols |
@@ -154,6 +159,7 @@ npm run build
 ## Privacy and safety
 
 - MCP uses a local stdio process; source code is not uploaded by DevAtlas.
+- No DevAtlas account is required for local repository analysis, local MCP tools, or public repository import. Optional account/provider authorization is requested only for explicitly selected account-dependent features.
 - All MCP tools are read-only with respect to the repository. The refresh tool only updates the in-memory analysis snapshot.
 - File reads are restricted to indexed source files inside the configured repository and are limited to a 200-line excerpt per request.
 - Do not connect untrusted MCP clients to repositories containing secrets or sensitive data. Your MCP host may independently retain prompts and tool results.

@@ -50,6 +50,7 @@ Replace the example paths with the actual DevAtlas checkout and repository paths
 
 | Tool | Input | Result |
 |---|---|---|
+| `get_intelligence_capabilities` | none | Versioned shared-intelligence capability manifest, evidence vocabulary, and sign-in/consent policy |
 | `get_repository_summary` | none | Repository identity, index coverage, counts, limitations |
 | `refresh_repository_index` | none | Rebuild the local in-memory index |
 | `search_code` | `query`, optional `limit` | Matching indexed paths and symbols |
@@ -61,6 +62,12 @@ Replace the example paths with the actual DevAtlas checkout and repository paths
 | `list_modules` | none | Module list and cross-module relationships |
 | `get_module` | `module_id` | Module files and relationships |
 | `get_file` | `file_path`, optional line range | A source excerpt of at most 200 lines |
+
+## Shared intelligence contract and access policy
+
+The first shared contract is implemented in `src/lib/intelligence/contracts.mjs`. It provides versioned analysis envelopes and validated evidence records with repository-relative paths, line ranges, methods, and one of four statuses: `verified`, `inferred`, `unresolved`, or `runtime-observed`. Existing tools retain their current payload shapes for compatibility; migration to the envelope is incremental.
+
+`get_intelligence_capabilities` exposes the current policy to MCP clients. DevAtlas sign-in is not required for local repository analysis, local MCP tools, or public GitHub import. Private GitHub access requires explicit GitHub provider authorization only when requested. Optional cloud sync may require a DevAtlas account. Local Git history and pre-push blocking require explicit opt-in. See [M31 shared intelligence contract](architecture/M31-INTELLIGENCE-CONTRACT.md).
 
 ## Evidence semantics
 

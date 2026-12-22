@@ -343,12 +343,15 @@ The current milestone exposes the detailed function graph through MCP. A dedicat
 
 ## M31 — Unified MCP intelligence layer for IDEs (proposed; not implemented)
 
-- [ ] Define a shared, transport-independent analysis API used by browser, desktop, and MCP interfaces.
-- [ ] Design versioned, bounded MCP schemas with evidence paths, line ranges, analysis method, and verified/inferred/unresolved/runtime-observed status.
+- [x] Add the first transport-independent, versioned analysis/evidence contract and a shared feature-access policy module; existing analyzer refactoring remains open.
+- [ ] Define and adopt a complete shared analysis API used by browser, desktop, and MCP interfaces without changing existing behaviour.
+- [x] Define the initial versioned evidence envelope with repository-relative paths, line ranges, analysis methods, and verified/inferred/unresolved/runtime-observed statuses.
+- [ ] Migrate existing and new MCP tool outputs incrementally to bounded shared schemas while preserving backwards compatibility.
 - [ ] Preserve existing MCP tools and expose cross-layer tracing, data-flow explanation, API/backend mapping, SQL impact, and edge-function context as new read-only tools.
 - [ ] Add optional Git timeline, commit diff summary, architecture snapshot comparison, and pre-push risk tools after local Git history and cross-layer graph foundations are implemented.
 - [ ] Add GitHub repository discovery/import tools only after least-privilege authorization and secure credential storage are complete.
 - [ ] Verify compatibility with multiple MCP clients/IDEs, including cancellation, bounded output, stale-index handling, and error reporting.
+- [x] Establish no-mandatory-sign-in policy for local core features, with explicit opt-in for local Git history/pre-push blocking and provider authorization only for private GitHub access.
 - [ ] Keep new tools read-only by default; separately permission any future write or push-blocking action.
 - [ ] Add end-to-end fixtures spanning UI → API → backend → database/edge function and tests for unresolved/dynamic paths.
 
