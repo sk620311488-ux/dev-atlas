@@ -117,6 +117,12 @@ The next roadmap proposal is to extend DevAtlas from repository-level dependenci
 These are proposed milestones, not current capabilities. The existing release does not yet provide cross-layer frontend-to-database tracing, a persistent Git diff timeline, GitHub OAuth, or pre-push analysis. Any future relationship must carry source evidence and confidence labels; static analysis cannot guarantee runtime behaviour. Local history and GitHub authorization require explicit consent, secure credential handling, and user-controlled retention/revocation.
 
 
+## Documentation-first implementation sequence
+
+- Added [M27–M30 Implementation Plan](docs/architecture/M27-M30-IMPLEMENTATION-PLAN.md) before starting the next feature implementation.
+- The plan defines the no-mandatory-sign-in and local-first invariants, conservative evidence rules, milestone dependencies, first vertical slice, test fixtures, acceptance gates, and rollback-safe delivery process.
+- M27–M30 remain planned; this documentation does not claim those capabilities are implemented.
+
 ## M31 — Shared intelligence foundation (first implementation slice)
 
 - Added `src/lib/intelligence/contracts.mjs` with versioned analysis envelopes and validated evidence records (repository-relative paths, line ranges, analysis method, and verified/inferred/unresolved/runtime-observed statuses).
