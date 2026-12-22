@@ -25,7 +25,7 @@ export function createGitHistoryQueries({repositoryPath,service,enabled=false,st
     const observation=latest.observations.at(-1)
     const previous=latest.observations.at(-2)
     const differences=compareObservedRefs(previous,observation)
-    return {repository:latest.repository,updatedAt:latest.updatedAt,source,commits,latestObservation:observation?{...observation,refs:observation.refs.slice(0,100),refsTruncated:observation.refsTruncated||observation.refs.length>100}:null,observedRefChanges:differences.slice(0,100),observedRefChangesTruncated:differences.length>100,commitCount:latest.commits.length,resultTruncated:latest.commits.length>limit||commits.some(c=>c.changesIncomplete),notice:'Local Git observations and commit metadata, not a verified push log. No patch bodies.'}
+    return {repository:latest.repository,updatedAt:latest.updatedAt,source,commits,latestObservation:observation?{...observation,refs:observation.refs.slice(0,100),refsTruncated:observation.refsTruncated||observation.refs.length>100}:null,observedRefChanges:differences.slice(0,100),observedRefChangesTruncated:differences.length>100,commitCount:latest.commits.length,resultTruncated:latest.commits.length>limit||commits.some(c=>c.changesIncomplete)||Boolean(observation?.captureTruncated||observation?.refsTruncated||observation?.refs.length>100||differences.length>100),notice:'Local Git observations and commit metadata, not a verified push log. No patch bodies.'}
   }
   function context({commitId}){
     check()

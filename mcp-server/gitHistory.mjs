@@ -87,7 +87,7 @@ export async function captureGitHistory(repositoryPath,{explicitConsent=false,li
   const {root,repository}=await identifyHistoryRepository(repositoryPath,deadline)
   const observedAt=new Date().toISOString()
   const before=await readObservation(root,deadline)
-  const commits=before.head?parseLog(await runGit(root,['log','-z','--date-order','--max-count='+String(limit+1),'--format=%H%x00%P%x00%aI%x00%cI%x00%s',before.head,'--'],deadline),observedAt):[]
+  const commits=before.head?parseLog(await runGit(root,['log','--no-show-signature','-z','--date-order','--max-count='+String(limit+1),'--format=%H%x00%P%x00%aI%x00%cI%x00%s',before.head,'--'],deadline),observedAt):[]
   const captureTruncated=commits.length>limit
   commits.splice(limit)
   for(const commit of commits){

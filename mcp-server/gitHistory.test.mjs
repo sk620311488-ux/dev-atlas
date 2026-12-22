@@ -158,3 +158,23 @@ test('retained timeline preserves HEAD-first Git ordering when commit timestamps
  const history=await saveGitHistory(repo,store,{explicitConsent:true})
  assert.deepEqual(history.snapshot.commits.map(c=>c.id),[head,initial])
 }))
+
+test('machine-readable log ignores log.showSignature even for a signed commit object',()=>fixture(async(repo)=>{
+ await commitFile(repo,'a.js','1','initial')
+ const raw=git(repo,'cat-file','commit','HEAD')
+ const [header,...message]=raw.split('\n\n')
+ const signed=header+'\ngpgsig -----BEGIN PGP SIGNATURE-----\n fake-fixture-signature\n -----END PGP SIGNATURE-----\n\n'+message.join('\n\n')+'\n'
+ const id=execFileSync('git',['-C',repo,'hash-object','-w','-t','commit','--stdin'],{input:signed,encoding:'utf8',stdio:['pipe','pipe','pipe']}).trim()
+ git(repo,'update-ref','refs/heads/main',id);git(repo,'config','log.showSignature','true')
+ const history=await captureGitHistory(repo,{explicitConsent:true})
+ assert.equal(history.commits[0].id,id)
+ assert.equal(history.commits[0].subject,'initial')
+}))
+test('live MCP timeline exposes capture truncation when older commits are outside the requested limit',()=>fixture(async(repo)=>{
+ await commitFile(repo,'a.js','1','initial');await commitFile(repo,'a.js','2','second')
+ const query=createGitHistoryQueries({repositoryPath:repo,service:{},enabled:true})
+ const result=await query.timeline({limit:1})
+ assert.equal(result.commits.length,1)
+ assert.equal(result.latestObservation.captureTruncated,true)
+ assert.equal(result.resultTruncated,true)
+}))
