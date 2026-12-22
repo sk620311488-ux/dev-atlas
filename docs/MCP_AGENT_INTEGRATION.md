@@ -100,3 +100,14 @@ The inspector is an optional development utility; it is not required for normal 
 ## Automated protocol smoke test
 
 The Node test suite starts the MCP server as a child process against a temporary repository, performs the MCP initialize handshake, checks the registered tools (including the function-graph tools), and calls `get_file` to confirm that an indexed source excerpt is returned. This verifies the stdio protocol path in CI; host-specific configuration still needs a manual check in the target MCP client.
+
+
+## Planned MCP expansion (not implemented)
+
+The current MCP server exposes only the tools listed earlier in this document. The following is a roadmap direction; candidate tools below are not registered in the current server.
+
+The long-term goal is a unified, shared DevAtlas analysis engine serving the visual workspace, desktop app, and compatible IDEs/coding agents through MCP. Proposed capability groups are architecture intelligence; full-stack frontend/API/backend/SQL/database/edge-function tracing; data-flow explanation; optional local Git history; pre-push change-risk analysis; and authorized GitHub repository discovery/import.
+
+Candidate future tool names include `trace_frontend_to_database`, `explain_data_flow`, `get_api_backend_mapping`, `analyze_sql_impact`, `get_edge_function_context`, `get_git_change_timeline`, `get_commit_diff_summary`, `analyze_push_risk`, `get_cross_layer_impact`, and `compare_architecture_snapshots`. These are placeholders, not available tools.
+
+Future tools should return bounded structured results with file/line evidence and distinguish verified, inferred, unresolved, and runtime-observed relationships. New tools should be read-only by default. GitHub write operations, Git hook installation, and push blocking require separate explicit permission. Static analysis must not be presented as a guarantee of runtime correctness. Research references include CodeQL, OpenGrok, Gource, Semgrep, and Backstage; no source code is adopted without license and security review.

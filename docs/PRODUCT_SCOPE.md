@@ -153,3 +153,26 @@ These items are a product direction only. They must not be described as current 
 ## 11. Definition of a verified release
 
 A release requires browser checks for create/edit/delete/search, backup/restore, note persistence, graph selection, technology search, milestone management, Storage Health states, responsive navigation, and keyboard interactions. Screen-reader behaviour should be reviewed. Known limitations must be documented before release.
+
+
+## 12. Unified MCP intelligence for IDEs and coding agents (proposed; not implemented)
+
+DevAtlas should expose its analysis capabilities through a consistent MCP interface for compatible IDEs and coding agents. Browser, desktop, and MCP interfaces should call a shared analysis engine.
+
+Proposed capability groups: architecture intelligence; full-stack frontend/API/backend/database/edge-function tracing; data-flow intelligence; optional local Git history; pre-push change-risk analysis; and authorized GitHub repository discovery/import.
+
+Candidate future MCP tools (design placeholders, not current registered tools):
+- `trace_frontend_to_database` — trace a UI action/API call through backend and data-access layers to database operations or edge functions.
+- `explain_data_flow` — describe where a value originates, how it is transformed, and where it is returned or persisted.
+- `get_api_backend_mapping` — map API routes and client calls to handlers and downstream services.
+- `analyze_sql_impact` — map SQL/ORM/schema changes to potentially affected callers and application layers.
+- `get_edge_function_context` — inspect an edge/serverless function and downstream calls.
+- `get_git_change_timeline` — query locally retained commit and file-change history.
+- `get_commit_diff_summary` — summarize a commit's changed paths and diff metadata.
+- `analyze_push_risk` — report potential impact of outgoing commits before push.
+- `get_cross_layer_impact` — trace potential impact across frontend, API, backend, and data layers.
+- `compare_architecture_snapshots` — compare graph snapshots across commits or revisions.
+
+Keep analysis logic independent of MCP transport. Return bounded structured results with evidence paths, line ranges, analysis method, and confidence/status labels. Preserve existing tools and graph views. New tools should be read-only by default; GitHub writes, Git hook installation, and push blocking require separately scoped permission and explicit user action. Static analysis must distinguish verified relationships from inferred candidates and unresolved dynamic behaviour.
+
+Potential research references include CodeQL, OpenGrok, Gource, Semgrep, and Backstage. They are inspiration/research candidates, not bundled dependencies or copied code. Review license, provenance, maintenance, security posture, dependency footprint, and compatibility before adoption. Prefer isolated adapters or integrations over wholesale repository merges.

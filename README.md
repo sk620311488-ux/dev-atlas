@@ -186,3 +186,12 @@ DevAtlas is licensed under the [MIT License](LICENSE).
 The Code Atlas import controls, repository status, module explorer, and inspector adapt to narrow screens. The full repository graph remains an independently scrollable canvas so dense file relationships can be explored without shrinking every node. GitHub API rate-limit responses are shown with a retry/folder-import recovery message.
 
 The browser repository importer and local MCP scanner share modular adapters for Dart, Python, JavaScript, TypeScript, Java, Go, and Rust. The adapters are heuristic first-pass analysis, not compiler-grade parsers.
+
+
+## Planned: unified DevAtlas MCP intelligence (not implemented)
+
+The roadmap proposes making MCP the common agent-facing interface to DevAtlas analysis, so compatible IDEs and coding agents can query the same evidence-backed intelligence used by the visual workspace. Proposed capability groups: architecture intelligence; full-stack frontend → API → backend → SQL/database/edge-function tracing; data-flow explanation; optional local Git history; pre-push change-risk analysis; and authorized GitHub repository discovery/import. Existing MCP tools remain the implemented baseline.
+
+Candidate future MCP tools include `trace_frontend_to_database`, `explain_data_flow`, `get_api_backend_mapping`, `analyze_sql_impact`, `get_edge_function_context`, `get_git_change_timeline`, `get_commit_diff_summary`, `analyze_push_risk`, `get_cross_layer_impact`, and `compare_architecture_snapshots`. These names are proposals and are not registered tools today.
+
+The intended architecture is a shared analysis engine with separate browser, desktop, and MCP interfaces. Existing tools and graph views remain available. Every relationship must carry source provenance and a status such as verified, inferred, unresolved, or runtime-observed. Static analysis cannot guarantee runtime behaviour. Research references include CodeQL, OpenGrok, Gource, Semgrep, and Backstage; these are research candidates, not bundled dependencies or copied code. Review license, provenance, maintenance, security, and compatibility before reuse.

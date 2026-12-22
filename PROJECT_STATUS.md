@@ -115,3 +115,10 @@ The next roadmap proposal is to extend DevAtlas from repository-level dependenci
 - Add an opt-in pre-push risk report that flags potentially affected cross-layer components and data operations.
 
 These are proposed milestones, not current capabilities. The existing release does not yet provide cross-layer frontend-to-database tracing, a persistent Git diff timeline, GitHub OAuth, or pre-push analysis. Any future relationship must carry source evidence and confidence labels; static analysis cannot guarantee runtime behaviour. Local history and GitHub authorization require explicit consent, secure credential handling, and user-controlled retention/revocation.
+
+
+## Unified MCP intelligence direction (planning only; not implemented)
+
+The proposed direction is to make MCP the common interface through which compatible IDEs and coding agents access DevAtlas intelligence, backed by a shared analysis engine also used by browser and desktop interfaces. Planned capability groups include architecture, full-stack frontend-to-database tracing, data-flow explanation, local Git history, pre-push change-risk analysis, and authorized GitHub repository discovery. Candidate tool names are design placeholders, not currently registered MCP tools. Existing MCP tools remain the implemented baseline.
+
+Potential research references: CodeQL, OpenGrok, Gource, Semgrep, and Backstage. No wholesale repository merge or third-party code adoption is implied; license, provenance, security, maintenance, and compatibility review are required before reuse.
