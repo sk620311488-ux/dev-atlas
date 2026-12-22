@@ -21,6 +21,18 @@ Large codebases are difficult to understand through folders and text search alon
 - Review potentially affected files using reverse traversal of verified imports.
 - Keep unresolved imports and manifest-declared external packages separate from verified internal edges.
 
+## Planned: full-stack architecture and Git intelligence
+
+The following capabilities are proposed roadmap work. They are **not implemented in the current release**.
+
+- **Cross-layer graph:** connect frontend components and client calls to API routes/controllers, backend services, database clients/models/tables, SQL operations, and serverless or edge functions when source evidence supports the relationship.
+- **Database and edge-function tracing:** identify likely SQL/ORM calls and the referenced database objects or edge functions, then show what the called function does by following its indexed code path. Dynamic dispatch, runtime-generated SQL, reflection, and indirect framework wiring must be labelled as unresolved or inferred rather than presented as verified.
+- **Optional local Git history:** with explicit opt-in, a local companion can record commit metadata, changed paths, timestamps, and locally retained diffs/patches in a searchable timeline. Users control retention, excluded paths, and deletion. Git history stays on the user's machine unless they explicitly choose to share it.
+- **Optional GitHub authorization:** users may authorize a GitHub account to discover and import repositories they can access, including private repositories, using least-privilege read access. Tokens remain protected locally and are never written to project files or logs.
+- **Pre-push change-risk review:** an opt-in local pre-push check can compare outgoing commits with the cross-layer graph and flag potentially affected frontend, backend, database, and edge-function paths. Findings are advisory, evidence-linked, and must not silently block or rewrite a push.
+
+The goal is one evidence-backed view from UI interaction through API and backend logic to data storage, with a local history of how that architecture changes over time. Static analysis cannot always prove runtime behaviour; every edge must carry evidence and a confidence/status label.
+
 ## AI agent integration: DevAtlas MCP
 
 DevAtlas includes a local, read-only Model Context Protocol (MCP) server. MCP-compatible coding assistants can call DevAtlas tools against a repository on the developer's own machine.
