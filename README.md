@@ -33,6 +33,10 @@ The following capabilities are proposed roadmap work. They are **not implemented
 
 The goal is one evidence-backed view from UI interaction through API and backend logic to data storage, with a local history of how that architecture changes over time. Static analysis cannot always prove runtime behaviour; every edge must carry evidence and a confidence/status label.
 
+## Local-first access — no mandatory sign-in
+
+DevAtlas does not require a DevAtlas account to use its core features. Local repository import, visual graphs, local analysis, public GitHub import, and the local MCP server are designed to work without signing in. Private GitHub repositories may request GitHub authorization only when the user explicitly chooses that feature. Optional cloud sync may require an account; it must never gate local use. Local Git history and pre-push blocking are opt-in capabilities.
+
 ## AI agent integration: DevAtlas MCP
 
 DevAtlas includes a local, read-only Model Context Protocol (MCP) server. MCP-compatible coding assistants can call DevAtlas tools against a repository on the developer's own machine.
