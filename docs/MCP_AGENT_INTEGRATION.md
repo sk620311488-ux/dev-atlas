@@ -109,6 +109,10 @@ The inspector is an optional development utility; it is not required for normal 
 The Node test suite starts the MCP server as a child process against a temporary repository, performs the MCP initialize handshake, checks the registered tools (including the function-graph tools), and calls `get_file` to confirm that an indexed source excerpt is returned. This verifies the stdio protocol path in CI; host-specific configuration still needs a manual check in the target MCP client.
 
 
+## Implementation sequence and safety gates
+
+The detailed design and acceptance criteria for the next cross-layer and Git milestones are in [M27–M30 Implementation Plan](architecture/M27-M30-IMPLEMENTATION-PLAN.md). The plan preserves local MCP access without a DevAtlas account and requires evidence-backed, bounded, read-only analysis by default.
+
 ## Planned MCP expansion (not implemented)
 
 The current MCP server exposes only the tools listed earlier in this document. The following is a roadmap direction; candidate tools below are not registered in the current server.
