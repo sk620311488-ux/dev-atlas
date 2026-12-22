@@ -50,7 +50,9 @@ function mergeSnapshots(prior,current,retentionDays){
     map.set(c.id,c.changesIncomplete&&previous&&!previous.changesIncomplete?{...previous,lastObservedAt:c.lastObservedAt}:c)
   }
   const currentIds=new Set(current.commits.map(commit=>commit.id))
-  const commits=[...map.values()].sort((a,b)=>Number(currentIds.has(b.id))-Number(currentIds.has(a.id))||Date.parse(b.lastObservedAt)-Date.parse(a.lastObservedAt)||Date.parse(b.committedAt)-Date.parse(a.committedAt)).slice(0,HISTORY_LIMITS.commits)
+  // Preserve Git's current traversal order even when multiple commits share
+  // the same second; append only previously retained, non-current commits.
+  const commits=[...current.commits.map(commit=>map.get(commit.id)),...[...map.values()].filter(commit=>!currentIds.has(commit.id)).sort((a,b)=>Date.parse(b.lastObservedAt)-Date.parse(a.lastObservedAt)||Date.parse(b.committedAt)-Date.parse(a.committedAt))].slice(0,HISTORY_LIMITS.commits)
   const observations=[...(prior?.observations??[]).filter(item=>Date.parse(item.observedAt)>=cutoff),...current.observations].slice(-HISTORY_LIMITS.observations)
   const result=validateGitHistory({...current,commits,observations})
   let json=JSON.stringify(result)

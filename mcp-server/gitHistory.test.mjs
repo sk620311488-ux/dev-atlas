@@ -145,3 +145,16 @@ test('CLI capture/export/purge work against explicit store and refuse missing co
  assert.match(node('purge',repo,store,'--consent'),/removed/)
  assert.deepEqual(await readdir(store),[])
 }))
+
+test('retained timeline preserves HEAD-first Git ordering when commit timestamps tie',()=>fixture(async(repo,store)=>{
+ const date='2025-01-01T00:00:00Z'
+ const env={...process.env,GIT_AUTHOR_DATE:date,GIT_COMMITTER_DATE:date}
+ const timedGit=(...args)=>execFileSync('git',['-C',repo,...args],{env,stdio:'pipe'})
+ await writeFile(path.join(repo,'a.js'),'1');timedGit('add','.');timedGit('commit','-m','initial')
+ const initial=git(repo,'rev-parse','HEAD')
+ await saveGitHistory(repo,store,{explicitConsent:true})
+ await writeFile(path.join(repo,'a.js'),'2');timedGit('add','.');timedGit('commit','-m','latest')
+ const head=git(repo,'rev-parse','HEAD')
+ const history=await saveGitHistory(repo,store,{explicitConsent:true})
+ assert.deepEqual(history.snapshot.commits.map(c=>c.id),[head,initial])
+}))
