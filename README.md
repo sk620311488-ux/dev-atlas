@@ -203,6 +203,10 @@ Select a local folder in the separate Full-stack Atlas workspace to inspect infe
 
 Use the opt-in local capture CLI to record commit metadata and changed-file status into a private directory outside the checkout. Open the generated JSON snapshot in the **Git History** workspace. Local MCP exposes a bounded timeline and current M27 path context when explicitly enabled. See the [M28 capture, retention, export and purge guide](docs/architecture/M28-FIRST-SLICE.md). Local observations are not a verified remote push log.
 
+## Authorized GitHub (M29 first slice)
+
+Optional local GitHub App device flow supports selected read-only repository discovery and a pinned-commit metadata graph export. The browser/desktop viewer reads only the explicit local graph file; MCP can read it when separately configured. No raw credentials or source bodies are exported. A user-owned GitHub App is required; live validation is pending. See [M29 setup and limitations](docs/architecture/M29-FIRST-SLICE.md).
+
 ## Planned: broader unified DevAtlas MCP intelligence
 
 The roadmap proposes making MCP the common agent-facing interface to DevAtlas analysis, so compatible IDEs and coding agents can query the same evidence-backed intelligence used by the visual workspace. Broader proposed capability groups: architecture intelligence; full-stack frontend → API → backend → SQL/database/edge-function tracing; data-flow explanation; optional local Git history; pre-push change-risk analysis; and authorized GitHub repository discovery/import. Existing MCP tools remain the implemented baseline.

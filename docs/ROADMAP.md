@@ -328,7 +328,9 @@ See [M28 implementation and limits](architecture/M28-FIRST-SLICE.md).
 - [ ] Distinguish locally observed commits from remote pushes; optionally reconcile fetched remote refs without claiming to capture every push event.
 - [ ] Test repository switching, amended/rebased commits, detached HEAD, shallow clones, deleted branches, large diffs, and interrupted indexing.
 
-## M29 — Optional GitHub account authorization (proposed; not implemented)
+## M29 — Optional GitHub authorization (first slice implemented; live verification pending)
+
+See [M29 setup and limits](architecture/M29-FIRST-SLICE.md) for local device authorization, metadata graph export and MCP exposure.
 
 - [ ] Add an explicit, revocable GitHub authorization flow for repository discovery and graph import, including user-authorized private repositories.
 - [ ] Use least-privilege read access for graph import; do not request write scopes for read-only workflows.

@@ -54,6 +54,7 @@ Replace the example paths with the actual DevAtlas checkout and repository paths
 | `get_full_stack_architecture` | optional `limit` (1–2000) | Inferred cross-layer relationships from the configured local snapshot; bounded nodes, edges, and unresolved results |
 | `get_git_change_timeline` | optional source (live/stored), limit (1–25) | Opt-in local commit metadata and observed refs; no remote push verification |
 | `get_git_commit_context` | commit_id | Match changed paths from the latest history query against current M27 architecture nodes |
+| `get_authorized_github_graph` | optional limit (1–200) | Read an explicitly configured authorized metadata graph; no credentials, network or arbitrary paths |
 | `list_backend_providers` | none | Optional provider metadata capabilities and consent policy; no credentials |
 | `evaluate_backend_connection` | provider, project_ref, enabled, explicit_consent, credential_available | Local readiness check only; no network request or raw credentials |
 | `get_repository_summary` | none | Repository identity, index coverage, counts, limitations |
@@ -116,7 +117,7 @@ The Node test suite starts the MCP server as a child process against a temporary
 
 ## Implementation sequence and safety gates
 
-The implemented first M27 slice is described in [M27 first slice](architecture/M27-FIRST-SLICE.md). The M28 opt-in history setup and limits are in [M28 first slice](architecture/M28-FIRST-SLICE.md). Set DEVATLAS_GIT_HISTORY=1 in the local MCP process environment to enable history queries, and configure DEVATLAS_GIT_HISTORY_STORE only for saved snapshot queries. The broader design and acceptance criteria for the next cross-layer and Git milestones are in [M27–M30 Implementation Plan](architecture/M27-M30-IMPLEMENTATION-PLAN.md). The plan preserves local MCP access without a DevAtlas account and requires evidence-backed, bounded, read-only analysis by default.
+The implemented first M27 slice is described in [M27 first slice](architecture/M27-FIRST-SLICE.md). The M28 opt-in history setup and limits are in [M28 first slice](architecture/M28-FIRST-SLICE.md). Set DEVATLAS_GIT_HISTORY=1 in the local MCP process environment to enable history queries, and configure DEVATLAS_GIT_HISTORY_STORE only for saved snapshot queries. See [M29 optional authorization](architecture/M29-FIRST-SLICE.md) for the local GitHub App device flow and opt-in snapshot query. The broader design and acceptance criteria for the next cross-layer and Git milestones are in [M27–M30 Implementation Plan](architecture/M27-M30-IMPLEMENTATION-PLAN.md). The plan preserves local MCP access without a DevAtlas account and requires evidence-backed, bounded, read-only analysis by default.
 
 ## Planned MCP expansion (not implemented)
 

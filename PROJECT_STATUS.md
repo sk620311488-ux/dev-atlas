@@ -114,14 +114,14 @@ The next roadmap proposal is to extend DevAtlas from repository-level dependenci
 - Add optional least-privilege GitHub authorization for graph import, including private repositories the user can access.
 - Add an opt-in pre-push risk report that flags potentially affected cross-layer components and data operations.
 
-M27 first-slice heuristic cross-layer tracing is merged, and M28 first-slice metadata history is implemented on its feature branch. Persistent patch retention, GitHub OAuth, and pre-push analysis remain planned. Any future relationship must carry source evidence and confidence labels; static analysis cannot guarantee runtime behaviour. Local history and GitHub authorization require explicit consent, secure credential handling, and user-controlled retention/revocation.
+M27 and M28 first slices are merged. M29 implements optional GitHub App device authorization and local metadata graph export, with live provider verification pending. Patch retention and pre-push analysis remain planned. Any future relationship must carry source evidence and confidence labels; static analysis cannot guarantee runtime behaviour. Local history and GitHub authorization require explicit consent, secure credential handling, and user-controlled retention/revocation.
 
 
 ## Documentation-first implementation sequence
 
 - Added [M27–M30 Implementation Plan](docs/architecture/M27-M30-IMPLEMENTATION-PLAN.md) before starting the next feature implementation.
 - The plan defines the no-mandatory-sign-in and local-first invariants, conservative evidence rules, milestone dependencies, first vertical slice, test fixtures, acceptance gates, and rollback-safe delivery process.
-- M27 and M28 now have first implementation slices; M29–M30 remain planned.
+- M27–M29 now have first implementation slices; M30 remains planned.
 
 ## M27 — Full-stack architecture (first implementation slice)
 
@@ -136,6 +136,12 @@ M27 first-slice heuristic cross-layer tracing is merged, and M28 first-slice met
 - Git History snapshot viewer with commit search, changed-file status and reference observation comparison.
 - Opt-in MCP history and current M27 changed-path context; no arbitrary paths, patches, Git writes or remote push claims.
 - [M28 first-slice documentation](docs/architecture/M28-FIRST-SLICE.md). Continuous observation, patch retention, advanced redaction and historical graph reconstruction remain future work.
+
+## M29 — Optional GitHub authorization (first implementation slice)
+
+- Local read-only GitHub App device flow, explicit account/repository/branch confirmation and pinned source graph export.
+- Separate authorized graph viewer and opt-in local MCP snapshot query; no raw tokens or source export.
+- [M29 setup and limitations](docs/architecture/M29-FIRST-SLICE.md) and [threat model](docs/architecture/M29-AUTHORIZATION-DESIGN.md). Live provider authorization/revocation requires a separately registered user-owned app and remains unverified.
 
 ## M31 — Shared intelligence foundation (first implementation slice)
 
