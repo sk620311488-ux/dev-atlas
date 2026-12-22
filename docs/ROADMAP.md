@@ -301,6 +301,8 @@ The current milestone exposes the detailed function graph through MCP. A dedicat
 - [ ] Add incremental cache support for the five additional languages in a later hardening pass.
 
 
+The detailed sequence, privacy invariants, evidence rules, acceptance tests, and safety gates for M27–M30 are documented in [M27–M30 Implementation Plan](architecture/M27-M30-IMPLEMENTATION-PLAN.md). This design document does not mark any of these milestones as implemented.
+
 ## M27 — Full-stack cross-layer architecture graph (proposed; not implemented)
 
 - [ ] Add a distinct full-stack graph view connecting frontend components/pages and client API calls to backend routes/controllers, services, database access, SQL/ORM operations, and serverless/edge functions.
