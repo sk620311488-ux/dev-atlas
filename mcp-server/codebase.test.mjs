@@ -115,3 +115,27 @@ test('indexes nested Go modules and all files in imported packages', async () =>
     await rm(root, { recursive: true, force: true })
   }
 })
+
+
+test('full-stack MCP analysis reads the local snapshot, SQL files, and bounds results',async()=>{
+  const root=await mkdtemp(path.join(os.tmpdir(),'devatlas-full-stack-'))
+  try {
+    await writeFile(path.join(root,'client.js'),"fetch('/api/users')")
+    await writeFile(path.join(root,'server.js'),"app.get('/api/users', handle); function handle(){ return db.from('users') }")
+    await writeFile(path.join(root,'schema.sql'),'CREATE TABLE users(id integer);')
+    const service=await createCodebaseService(root)
+    await service.refresh()
+    const graph=service.getFullStackArchitecture()
+    assert.equal(graph.summary.routes,1)
+    assert.equal(graph.summary.databaseObjects,1)
+    assert.deepEqual(graph.edges.map(edge=>edge.type).sort(),['client-requests-route','references-data','route-handles'])
+    const bounded=service.getFullStackArchitecture({limit:1})
+    assert.equal(bounded.nodes.length,1)
+    assert.equal(bounded.edges.length,0)
+    assert.equal(bounded.resultTruncated,true)
+    await writeFile(path.join(root,'client.js'),"fetch('/missing')")
+    assert.equal(service.getFullStackArchitecture().edges.length,3)
+    await service.refresh()
+    assert.equal(service.getFullStackArchitecture().edges.length,2)
+  } finally {await rm(root,{recursive:true,force:true})}
+})

@@ -13,6 +13,9 @@ test('MCP stdio server initializes and exposes repository and function-graph too
   let child
   try {
     await writeFile(path.join(root, 'main.py'), 'def main():\n    return True\n')
+    await writeFile(path.join(root,'client.js'),"fetch('/users')")
+    await writeFile(path.join(root,'backend.js'),"app.get('/users', handle); function handle(){return db.from('users')}")
+    await writeFile(path.join(root,'schema.sql'),'CREATE TABLE users(id integer);')
     child = spawn(process.execPath, [serverPath, root], { stdio: ['pipe', 'pipe', 'pipe'] })
     let stderr = ''
     let buffer = ''
@@ -55,6 +58,8 @@ test('MCP stdio server initializes and exposes repository and function-graph too
     const names = listed.result.tools.map((tool) => tool.name)
     assert.ok(names.includes('get_repository_summary'))
     assert.ok(names.includes('get_intelligence_capabilities'))
+    assert.ok(names.includes('get_full_stack_architecture'))
+    assert.ok(names.includes('list_backend_providers'))
     assert.ok(names.includes('get_function_call_graph'))
     assert.ok(names.includes('analyze_function_impact'))
 
@@ -66,6 +71,12 @@ test('MCP stdio server initializes and exposes repository and function-graph too
     const called = await request(4, 'tools/call', { name: 'get_file', arguments: { file_path: 'main.py' } })
     assert.equal(called.error, undefined)
     assert.match(called.result.content[0].text, /def main/)
+    const architecture=await request(5,'tools/call',{name:'get_full_stack_architecture',arguments:{}})
+    assert.equal(architecture.error,undefined)
+    const graph=JSON.parse(architecture.result.content[0].text)
+    assert.equal(graph.summary.routes,1)
+    assert.equal(graph.summary.databaseObjects,1)
+    assert.ok(graph.edges.some(edge=>edge.type==='client-requests-route'&&edge.status==='inferred'))
     assert.match(stderr, /DevAtlas MCP server connected over stdio\./)
   } finally {
     if (child && child.exitCode === null) {
@@ -75,3 +86,4 @@ test('MCP stdio server initializes and exposes repository and function-graph too
     await rm(root, { recursive: true, force: true })
   }
 })
+

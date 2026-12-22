@@ -6,6 +6,7 @@ import { buildDependencyGraph } from '../src/lib/dependencyGraph.mjs'
 import { buildHierarchicalGraph } from '../src/lib/hierarchicalGraph.mjs'
 import { parseExternalDependencies } from '../src/lib/externalDependencies.mjs'
 import { languageForPath, extractAdditionalSymbols, buildAdditionalDependencyGraph } from './languageSupport.mjs'
+import { analyzeFullStackArchitecture, isFullStackSourcePath, FULL_STACK_LIMITS } from '../src/lib/intelligence/fullStackArchitecture.mjs'
 import { buildFunctionCallGraph, analyzeFunctionImpact } from './functionCallGraph.mjs'
 
 const IGNORED = new Set(['.git', '.dart_tool', '.idea', '.pytest_cache', '.mypy_cache', '.tox', '.venv', '.next', '.gradle', '__pycache__', 'build', 'coverage', 'dist', 'node_modules', 'pods', 'target', 'venv', 'vendor'])
@@ -38,7 +39,7 @@ async function walk(root, relative = '', output = []) {
     if (!entry.isFile()) continue
     const extension = path.extname(entry.name).toLowerCase()
     const lower = entry.name.toLowerCase()
-    const language = languageForPath(child)
+    const language = languageForPath(child) ?? (extension === '.sql' ? 'sql' : null)
     if (!language && !['pubspec.yaml', 'requirements.txt', 'pyproject.toml', 'pipfile', 'setup.py', 'setup.cfg', 'package.json', 'go.mod', 'Cargo.toml', 'pom.xml', 'build.gradle', 'build.gradle.kts'].includes(lower)) continue
     const info = await stat(path.join(root, child))
     output.push({ path: child, name: entry.name, size: info.size, lastModified: info.mtimeMs, language: language ?? 'config', kind: language ? 'source' : 'manifest' })
@@ -68,6 +69,7 @@ export async function createCodebaseService(repositoryPath) {
   if (root === path.parse(root).root) throw new Error('Choose a project directory, not a filesystem root.')
 
   let snapshot = null
+  let fullStackCache = null
 
   async function refresh() {
     const descriptors = await walk(root)
@@ -82,7 +84,9 @@ export async function createCodebaseService(repositoryPath) {
       if (descriptor.kind === 'manifest') {
         if (descriptor.size > MAX_MANIFEST_BYTES) continue
         try {
-          const content = await readFile(absolute, 'utf8')
+          const resolved = await realpath(absolute)
+          if (!resolved.startsWith(root + path.sep)) continue
+          const content = await readFile(resolved, 'utf8')
           if (Buffer.byteLength(content, 'utf8') <= MAX_MANIFEST_BYTES) manifests.push({ ...descriptor, content })
         } catch { /* unreadable manifests are omitted */ }
         continue
@@ -92,7 +96,9 @@ export async function createCodebaseService(repositoryPath) {
         continue
       }
       try {
-        const content = await readFile(absolute, 'utf8')
+        const resolved = await realpath(absolute)
+        if (!resolved.startsWith(root + path.sep)) { skippedSourceFiles++; continue }
+        const content = await readFile(resolved, 'utf8')
         const actualBytes = Buffer.byteLength(content, 'utf8')
         if (actualBytes > MAX_SYMBOL_SOURCE_FILE_BYTES || scannedBytes + actualBytes > MAX_SYMBOL_SOURCE_TOTAL_BYTES) {
           skippedSourceFiles += 1
@@ -114,18 +120,19 @@ export async function createCodebaseService(repositoryPath) {
     const remainingSymbols = Math.max(0, maxSymbols - baseSymbols.symbols.length)
     for (const file of sourceFiles) {
       if (remainingSymbols <= extraSymbols.length) break
-      if (!['dart','python'].includes(file.language)) extraSymbols.push(...extractAdditionalSymbols(file, remainingSymbols - extraSymbols.length))
+      if (!['dart','python','sql'].includes(file.language)) extraSymbols.push(...extractAdditionalSymbols(file, remainingSymbols - extraSymbols.length))
     }
     const combinedSymbols = baseSymbols.symbols.concat(extraSymbols)
     const symbols = { ...baseSymbols, symbols: combinedSymbols, summary: { ...baseSymbols.summary, totalSymbols: combinedSymbols.length, truncated: baseSymbols.summary.truncated || combinedSymbols.length >= maxSymbols } }
     const packageName = packageNameFromManifests(manifests)
     const baseDependencies = buildDependencyGraph(sourceFiles.filter((file) => ['dart','python'].includes(file.language)), { packageName })
-    const additionalDependencies = buildAdditionalDependencyGraph(sourceFiles, goModulesFromManifests(manifests))
+    const additionalDependencies = buildAdditionalDependencyGraph(sourceFiles.filter(file=>file.language!=='sql'), goModulesFromManifests(manifests))
     const dependencies = { ...baseDependencies, edges: baseDependencies.edges.concat(additionalDependencies.edges), unresolved: baseDependencies.unresolved.concat(additionalDependencies.unresolved) }
     const hierarchy = buildHierarchicalGraph(repositoryIndex.files, dependencies.edges)
-    const functionCallGraph = buildFunctionCallGraph(sourceFiles, symbols.symbols)
+    const functionCallGraph = buildFunctionCallGraph(sourceFiles.filter(file=>file.language!=='sql'), symbols.symbols)
     const external = parseExternalDependencies(manifests)
 
+    fullStackCache = null
     snapshot = {
       repository: { name: path.basename(root), path: root, indexedAt: new Date().toISOString(), projectType: repositoryIndex.projectType },
       files: repositoryIndex.files,
@@ -154,6 +161,19 @@ export async function createCodebaseService(repositoryPath) {
   function requireSnapshot() {
     if (!snapshot) throw new Error('Repository index is not ready. Call refresh_repository_index first.')
     return snapshot
+  }
+
+  function getFullStackArchitecture({ limit = 500 } = {}) {
+    const data = requireSnapshot()
+    if (!Number.isInteger(limit) || limit < 1 || limit > 2000) throw new RangeError('Limit must be between 1 and 2000.')
+    const eligible = data.sourceFiles.filter(file => isFullStackSourcePath(file.path))
+    const graph = fullStackCache ??= analyzeFullStackArchitecture(eligible.slice(0, FULL_STACK_LIMITS.files))
+    const nodes = graph.nodes.slice(0, limit)
+    const ids = new Set(nodes.map(node => node.id))
+    const edges = graph.edges.filter(edge => ids.has(edge.from) && ids.has(edge.to)).slice(0, limit)
+    const unresolved = graph.unresolved.slice(0, limit)
+    return { ...graph, nodes, edges, unresolved, indexCoverage: data.coverage,
+      resultTruncated: eligible.length > FULL_STACK_LIMITS.files || nodes.length < graph.nodes.length || edges.length < graph.edges.length || unresolved.length < graph.unresolved.length }
   }
 
   function getSummary() {
@@ -309,6 +329,7 @@ export async function createCodebaseService(repositoryPath) {
   return {
     refresh,
     getSummary,
+    getFullStackArchitecture,
     searchCode,
     getSymbolContext,
     getFunctionCallGraph,
@@ -320,3 +341,4 @@ export async function createCodebaseService(repositoryPath) {
     getFile,
   }
 }
+
