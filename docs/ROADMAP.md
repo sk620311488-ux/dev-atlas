@@ -343,7 +343,8 @@ The current milestone exposes the detailed function graph through MCP. A dedicat
 
 ## M31 — Unified MCP intelligence layer for IDEs (proposed; not implemented)
 
-- [ ] Define a shared, transport-independent analysis API used by browser, desktop, and MCP interfaces.
+- [x] Add the first transport-independent, versioned analysis/evidence contract and a shared feature-access policy module; existing analyzer refactoring remains open.
+- [ ] Define and adopt a complete shared analysis API used by browser, desktop, and MCP interfaces without changing existing behaviour.
 - [ ] Design versioned, bounded MCP schemas with evidence paths, line ranges, analysis method, and verified/inferred/unresolved/runtime-observed status.
 - [ ] Preserve existing MCP tools and expose cross-layer tracing, data-flow explanation, API/backend mapping, SQL impact, and edge-function context as new read-only tools.
 - [ ] Add optional Git timeline, commit diff summary, architecture snapshot comparison, and pre-push risk tools after local Git history and cross-layer graph foundations are implemented.
