@@ -299,3 +299,43 @@ The current milestone exposes the detailed function graph through MCP. A dedicat
 - [ ] Manually import DevAtlas, a Flutter app, a Python project, a TypeScript repository, and representative Java/Go/Rust repositories in the browser.
 - [ ] Review graph edge accuracy against real repositories; heuristic adapters are not compiler-grade.
 - [ ] Add incremental cache support for the five additional languages in a later hardening pass.
+
+
+## M27 — Full-stack cross-layer architecture graph (proposed; not implemented)
+
+- [ ] Add a distinct full-stack graph view connecting frontend components/pages and client API calls to backend routes/controllers, services, database access, SQL/ORM operations, and serverless/edge functions.
+- [ ] Add framework-aware route and API-client adapters, then trace backend service and data-access calls across supported languages.
+- [ ] Identify SQL and ORM operations and map them to database tables/models/schema objects where source evidence is available.
+- [ ] Inspect edge-function implementations and show their downstream service/database calls.
+- [ ] Attach source-file paths and line ranges to every relationship; label edges verified, inferred, unresolved, or runtime-observed.
+- [ ] Preserve existing file/module dependency and function-call views as separate graph levels.
+- [ ] Add fixture repositories covering a frontend, API, backend service, SQL/database schema, and edge-function flow; test both valid and unresolved relationships.
+- [ ] Document framework coverage and false-positive/false-negative limits before release.
+
+## M28 — Optional local Git history and change timeline (proposed; not implemented)
+
+- [ ] Build an opt-in local companion that observes commits in a selected repository and stores commit metadata, changed paths, timestamps, and local diffs/patches.
+- [ ] Add a searchable Git timeline showing which files changed, what changed, and when.
+- [ ] Link changed files and symbols to the cross-layer graph and show potential downstream impact per commit.
+- [ ] Add configurable retention, storage limits, excluded paths, export, and purge controls.
+- [ ] Keep data local by default; add secret redaction and binary/large-file exclusions before patch storage.
+- [ ] Distinguish locally observed commits from remote pushes; optionally reconcile fetched remote refs without claiming to capture every push event.
+- [ ] Test repository switching, amended/rebased commits, detached HEAD, shallow clones, deleted branches, large diffs, and interrupted indexing.
+
+## M29 — Optional GitHub account authorization (proposed; not implemented)
+
+- [ ] Add an explicit, revocable GitHub authorization flow for repository discovery and graph import, including user-authorized private repositories.
+- [ ] Use least-privilege read access for graph import; do not request write scopes for read-only workflows.
+- [ ] Store credentials in the OS secure credential store in desktop builds; never use localStorage or log tokens.
+- [ ] Add account/repository selection, token expiry handling, disconnect/revocation, and clear privacy explanations.
+- [ ] Preserve public unauthenticated repository import as a fallback.
+- [ ] Complete security review and manual authorization/revocation tests before enabling the feature.
+
+## M30 — Optional pre-push change-risk analysis (proposed; not implemented)
+
+- [ ] Add an opt-in local pre-push integration that compares outgoing commits with the latest cross-layer graph.
+- [ ] Identify potentially affected frontend, API, backend, database, and edge-function nodes.
+- [ ] Show evidence, confidence, unresolved relationships, stale-index warnings, and affected paths.
+- [ ] Default to advisory output and fail open if the graph is stale or analysis cannot complete; allow blocking only through an explicit user setting.
+- [ ] Never rewrite commits or source files; never describe a potential impact as a guaranteed error.
+- [ ] Benchmark hook latency and add tests for multi-commit pushes, force-pushes, branch deletion, and missing local graph data.

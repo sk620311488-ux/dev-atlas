@@ -105,6 +105,51 @@ Desktop packaging and SQLite are later evaluation items, not current MVP require
 - Consider keyboard access and responsive layouts.
 - Never commit secrets, tokens, or personal data.
 
-## 8. Definition of a verified release
+## 9. Proposed future capabilities — not implemented
+
+These items are a product direction only. They must not be described as current functionality until the implementation, tests, privacy review, and manual verification are complete.
+
+### 9.1 Cross-layer full-stack architecture graph
+
+- Add an optional graph view that connects frontend components/pages and client API calls to backend routes/controllers, services, data-access layers, database models/tables, SQL operations, and serverless/edge functions.
+- Reuse the existing seven-language analysis adapters where possible, then add framework- and ecosystem-specific adapters for route registration, API clients, ORM/query builders, SQL, database schemas, and edge-function platforms.
+- Trace a relationship only when source evidence can be cited. Label relationships as verified, inferred, unresolved, or runtime-observed; do not turn naming similarity into a verified edge.
+- Selecting a frontend action should allow navigation through its API and backend call chain to the database operation or edge function, with file paths and line ranges at each step.
+- Show what a database/edge function does by inspecting its implementation and downstream calls, not by guessing from its name.
+- Keep the existing file dependency graph and function call graph available as separate levels/views so the full-stack graph does not overwhelm the canvas.
+
+### 9.2 Optional local Git change timeline
+
+- With explicit user opt-in, a local companion process may observe local Git commits and store commit ID, branch, author identity as recorded by Git, timestamp, changed paths, and patch/diff content in a local database.
+- Provide a searchable timeline answering which files changed, what changed, and when; connect each change to affected graph nodes and potential downstream impact.
+- Make retention duration, maximum storage, excluded paths, and purge/export controls user-configurable.
+- Never collect uncommitted work by default, upload diffs, or capture secrets. Add secret redaction and binary/large-file exclusions before storing patches.
+- Explain that a commit timeline reflects Git history visible to the local checkout; it is not a guaranteed record of every remote push unless remote refs are also fetched and reconciled.
+
+### 9.3 Optional GitHub account authorization
+
+- Offer an explicit GitHub authorization flow for repository discovery and graph import, including private repositories the user is permitted to access.
+- Request least-privilege read scopes for the initial graph-import feature; do not request repository write permission unless a separately specified feature truly requires it.
+- Store credentials in the operating system's secure credential store in desktop builds; never place tokens in localStorage, source files, logs, screenshots, or exported project backups.
+- Support revocation, disconnect, token expiry, and clear account/repository selection. Public unauthenticated import remains available.
+
+### 9.4 Optional pre-push change-risk analysis
+
+- Provide an opt-in local Git pre-push integration that analyses outgoing commits against the latest available cross-layer graph.
+- Flag potentially affected UI components, API routes, backend services, SQL/database objects, and edge functions, with evidence and confidence labels.
+- Report missing or stale graph coverage and unresolved relationships rather than claiming a clean bill of health.
+- Default to advisory warnings. Never modify commits, rewrite source, or block pushes unless the user explicitly enables a configurable blocking policy.
+- Clearly distinguish potential risk from a proven defect; static analysis cannot guarantee that a push will or will not cause runtime errors.
+
+## 10. Future non-functional requirements
+
+- Local Git history must be opt-in, inspectable, exportable, and deletable by the user.
+- GitHub authorization must use least privilege and support revocation.
+- Source, diffs, SQL text, credentials, and private repository content must not be sent to third parties without explicit informed consent.
+- Graph edges must include provenance: source path, line range, analysis method, and confidence/status.
+- Large monorepos and polyglot repositories need bounded scans, incremental indexing, and clear coverage reports.
+- Pre-push checks must be fast, cancellable, and fail open by default when analysis is unavailable or stale.
+
+## 11. Definition of a verified release
 
 A release requires browser checks for create/edit/delete/search, backup/restore, note persistence, graph selection, technology search, milestone management, Storage Health states, responsive navigation, and keyboard interactions. Screen-reader behaviour should be reviewed. Known limitations must be documented before release.

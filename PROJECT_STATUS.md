@@ -103,3 +103,15 @@ DevAtlas is a local-first visual code-intelligence workspace. Its web app provid
 - Browser incremental symbol/import caching remains Dart/Python only; additional languages are locally re-analysed on each import. Source text is not persisted or uploaded.
 - Automated CI passed: 113/113 tests, TypeScript check, and production build (run #50801791409).
 - Manual browser verification against real mixed-language repositories remains pending.
+
+
+## Proposed next product direction (planning only; not implemented)
+
+The next roadmap proposal is to extend DevAtlas from repository-level dependencies into evidence-backed full-stack tracing:
+
+- Connect frontend components and API calls to backend routes/controllers, services, SQL/ORM operations, database models/tables, and edge/serverless functions.
+- Add an optional local Git history timeline recording commit metadata, changed files, diffs, and timestamps, with configurable retention and local-only storage by default.
+- Add optional least-privilege GitHub authorization for graph import, including private repositories the user can access.
+- Add an opt-in pre-push risk report that flags potentially affected cross-layer components and data operations.
+
+These are proposed milestones, not current capabilities. The existing release does not yet provide cross-layer frontend-to-database tracing, a persistent Git diff timeline, GitHub OAuth, or pre-push analysis. Any future relationship must carry source evidence and confidence labels; static analysis cannot guarantee runtime behaviour. Local history and GitHub authorization require explicit consent, secure credential handling, and user-controlled retention/revocation.
