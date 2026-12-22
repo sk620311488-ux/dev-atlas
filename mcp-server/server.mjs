@@ -2,6 +2,8 @@ import { McpServer } from '@modelcontextprotocol/server'
 import { StdioServerTransport } from '@modelcontextprotocol/server/stdio'
 import * as z from 'zod/v4'
 import { createCodebaseService } from './codebase.mjs'
+import { createAnalysisEnvelope, EVIDENCE_STATUSES } from '../src/lib/intelligence/contracts.mjs'
+import { listFeatureAccessPolicies } from '../src/lib/intelligence/accessPolicy.mjs'
 
 const repositoryPath = process.argv[2] || process.env.DEVATLAS_REPOSITORY_PATH
 if (!repositoryPath) {
@@ -34,6 +36,7 @@ function register(name, description, schema, handler) {
   })
 }
 
+register('get_intelligence_capabilities', 'Describe the DevAtlas intelligence schema, evidence status vocabulary, available interfaces, and sign-in/consent policy. This tool is read-only and does not request authentication.', z.object({}), () => createAnalysisEnvelope({ kind: 'capability-manifest', data: { interfaces: ['browser', 'desktop', 'mcp'], authentication: { mandatorySignIn: false, localCoreRequiresAccount: false, privateGitHubRequiresProviderAuthorization: true, cloudSyncRequiresOptionalAccount: true }, featureAccess: listFeatureAccessPolicies(), evidenceStatuses: EVIDENCE_STATUSES, policy: ['Local repository analysis and local MCP tools work without a DevAtlas account.', 'Public GitHub import does not require sign-in.', 'Private GitHub access requires explicit GitHub authorization only when requested.', 'Cloud sync is optional and may require an account.', 'Local Git history and pre-push blocking require explicit opt-in.'] }, limitations: ['This capability manifest describes the current policy and shared contract foundation; it does not mean proposed full-stack or Git intelligence tools are already implemented.'] }))
 register('get_repository_summary', 'Get the indexed repository identity, coverage, module/file/symbol counts, dependency counts, and analysis limitations.', z.object({}), () => service.getSummary())
 register('refresh_repository_index', 'Re-scan the configured local repository after files have changed. Reads source locally and does not upload it.', z.object({}), () => service.refresh())
 register('search_code', 'Search indexed file paths and extracted symbols across Dart, Python, JavaScript, TypeScript, Java, Go, and Rust by name, kind, path, or declaration signature.', z.object({ query: z.string().min(1), limit: z.number().int().min(1).max(100).optional() }), ({ query, limit }) => service.searchCode(query, limit))
