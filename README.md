@@ -29,7 +29,7 @@ The following capabilities are proposed roadmap work. They are **not implemented
 - **Database and edge-function tracing:** identify likely SQL/ORM calls and the referenced database objects or edge functions, then show what the called function does by following its indexed code path. Dynamic dispatch, runtime-generated SQL, reflection, and indirect framework wiring must be labelled as unresolved or inferred rather than presented as verified.
 - **Optional local Git history (M28 first slice):** explicit local capture records commits, changed paths/status, timestamps and observed refs in a bounded searchable timeline. Metadata stays local by default; retained patch bodies and continuous push monitoring remain planned.
 - **Optional GitHub authorization:** users may authorize a GitHub account to discover and import repositories they can access, including private repositories, using least-privilege read access. Tokens remain protected locally and are never written to project files or logs.
-- **Pre-push change-risk review:** an opt-in local pre-push check can compare outgoing commits with the cross-layer graph and flag potentially affected frontend, backend, database, and edge-function paths. Findings are advisory, evidence-linked, and must not silently block or rewrite a push.
+- **Pre-push change-risk review (M30 first slice):** the opt-in local dry-run compares explicit commit hashes and builds bounded, evidence-linked potential impact from immutable commit trees. No hook, push, blocking, or source rewrite.
 
 The goal is one evidence-backed view from UI interaction through API and backend logic to data storage, with a local history of how that architecture changes over time. Static analysis cannot always prove runtime behaviour; every edge must carry evidence and a confidence/status label.
 
@@ -206,6 +206,10 @@ Use the opt-in local capture CLI to record commit metadata and changed-file stat
 ## Authorized GitHub (M29 first slice)
 
 Optional local GitHub App device flow supports selected read-only repository discovery and a pinned-commit metadata graph export. The browser/desktop viewer reads only the explicit local graph file; MCP can read it when separately configured. No raw credentials or source bodies are exported. A user-owned GitHub App is required; live validation is pending. See [M29 setup and limitations](docs/architecture/M29-FIRST-SLICE.md).
+
+## Pre-push Risk (M30 first slice)
+
+Run the local manual advisory before a push and open the JSON in **Pre-push Risk**. The tool compares the explicit old and new commit hashes, reports changed paths and potential upstream/downstream relationships, and is always advisory. Optional MCP exposes `analyze_push_risk`. See [M30 usage, safety and limits](docs/architecture/M30-FIRST-SLICE.md). Automatic hooks and blocking are not implemented.
 
 ## Planned: broader unified DevAtlas MCP intelligence
 

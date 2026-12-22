@@ -7,6 +7,7 @@ const FEATURE_POLICIES = Object.freeze({
   'optional-backend-metadata': { authentication: 'none', consent: 'explicit-opt-in' },
   'cloud-sync': { authentication: 'account', consent: 'explicit-opt-in' },
   'github-write-actions': { authentication: 'github-authorization', consent: 'per-action' },
+  'pre-push-advisory': { authentication: 'none', consent: 'explicit-opt-in' },
   'pre-push-blocking': { authentication: 'none', consent: 'explicit-opt-in' },
 })
 
@@ -57,3 +58,4 @@ export function listFeatureAccessPolicies() {
     coreAccessWithoutAccount: policy.authentication === 'none',
   }))
 }
+

@@ -7,6 +7,7 @@ import { KnowledgeLibrary } from './features/knowledge/KnowledgeLibrary'
 import { TechnologyTracker } from './features/technologies/TechnologyTracker'
 import { Timeline } from './features/timeline/Timeline'
 import { WorkspaceHealth } from './features/recovery/WorkspaceHealth'
+import { PrePushAtlas } from './features/pre-push/PrePushAtlas'
 import { AuthorizedGithubAtlas } from './features/authorized-github/AuthorizedGithubAtlas'
 import { GitHistoryAtlas } from './features/git-history/GitHistoryAtlas'
 import { FullStackAtlas } from './features/full-stack/FullStackAtlas'
@@ -107,6 +108,7 @@ function App() {
     'Full-stack Atlas': 'Trace your application layers.',
     'Git History': 'Explore local repository history.',
     'Authorized GitHub': 'Inspect an authorized repository.',
+    'Pre-push Risk': 'Review potential changes before pushing.',
     'Knowledge Library': 'Your knowledge, organised.',
     'Technology Tracker': 'Your technology stack, mapped.',
     Timeline: 'Plan what comes next.',
@@ -120,12 +122,13 @@ function App() {
     'Full-stack Atlas': 'Inspect source-backed API, service and data relationships.',
     'Git History': 'Inspect locally captured commits and observed reference changes.',
     'Authorized GitHub': 'Open a local graph from an explicitly authorized GitHub repository.',
+    'Pre-push Risk': 'Open an explicitly generated local advisory.',
     'Knowledge Library': 'Collect technical notes and connect them to your projects.',
     'Technology Tracker': 'Explore technologies across all your projects.',
     Timeline: 'Turn project ideas into dated, trackable milestones.',
     'Storage Health': 'Check what this browser can safely read and how to recover it.',
   }
-  const hideNewProject = ['Atlas Graph', 'Code Atlas', 'Full-stack Atlas', 'Git History', 'Authorized GitHub', 'Knowledge Library', 'Technology Tracker', 'Timeline', 'Storage Health'].includes(activeNav)
+  const hideNewProject = ['Atlas Graph', 'Code Atlas', 'Full-stack Atlas', 'Git History', 'Authorized GitHub', 'Pre-push Risk', 'Knowledge Library', 'Technology Tracker', 'Timeline', 'Storage Health'].includes(activeNav)
 
   return (
     <div className="app-shell">
@@ -168,6 +171,9 @@ function App() {
           </button>
           <button className={activeNav === 'Authorized GitHub' ? 'nav-item active' : 'nav-item'} onClick={() => { setActiveNav('Authorized GitHub'); setMobileNavOpen(false) }}>
             <span className="nav-icon">◇</span> Authorized GitHub
+          </button>
+          <button className={activeNav === 'Pre-push Risk' ? 'nav-item active' : 'nav-item'} onClick={() => { setActiveNav('Pre-push Risk'); setMobileNavOpen(false) }}>
+            <span className="nav-icon">↗</span> Pre-push Risk
           </button>
           <button className={activeNav === 'Knowledge Library' ? 'nav-item active' : 'nav-item'} onClick={() => { setActiveNav('Knowledge Library'); setMobileNavOpen(false) }}>
             <span className="nav-icon">▤</span> Knowledge Library
@@ -224,6 +230,8 @@ function App() {
             <GitHistoryAtlas />
           ) : activeNav === 'Authorized GitHub' ? (
             <AuthorizedGithubAtlas />
+          ) : activeNav === 'Pre-push Risk' ? (
+            <PrePushAtlas />
           ) : activeNav === 'Knowledge Library' ? (
             <KnowledgeLibrary projects={projects} />
           ) : activeNav === 'Technology Tracker' ? (

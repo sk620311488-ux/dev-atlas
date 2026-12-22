@@ -16,7 +16,7 @@ test('MCP stdio server initializes and exposes repository and function-graph too
     await writeFile(path.join(root,'client.js'),"fetch('/users')")
     await writeFile(path.join(root,'backend.js'),"app.get('/users', handle); function handle(){return db.from('users')}")
     await writeFile(path.join(root,'schema.sql'),'CREATE TABLE users(id integer);')
-    child = spawn(process.execPath, [serverPath, root], { stdio: ['pipe', 'pipe', 'pipe'], env: {...process.env,DEVATLAS_GIT_HISTORY:'0'} })
+    child = spawn(process.execPath, [serverPath, root], { stdio: ['pipe', 'pipe', 'pipe'], env: {...process.env,DEVATLAS_GIT_HISTORY:'0',DEVATLAS_PRE_PUSH_ADVISORY:'0'} })
     let stderr = ''
     let buffer = ''
     const waiters = new Map()
@@ -61,6 +61,7 @@ test('MCP stdio server initializes and exposes repository and function-graph too
     assert.ok(names.includes('get_full_stack_architecture'))
     assert.ok(names.includes('get_git_change_timeline'))
     assert.ok(names.includes('get_git_commit_context'))
+    assert.ok(names.includes('analyze_push_risk'))
     assert.ok(names.includes('list_backend_providers'))
     assert.ok(names.includes('get_function_call_graph'))
     assert.ok(names.includes('analyze_function_impact'))
@@ -82,6 +83,11 @@ test('MCP stdio server initializes and exposes repository and function-graph too
     const history=await request(6,'tools/call',{name:'get_git_change_timeline',arguments:{}})
     assert.equal(history.result.isError,true)
     assert.match(history.result.content[0].text,/opt-in/)
+    const advisory=await request(7,'tools/call',{name:'analyze_push_risk',arguments:{old_commit:'0'.repeat(40),new_commit:'1'.repeat(40)}})
+    const advisoryReport=JSON.parse(advisory.result.content[0].text)
+    assert.equal(advisoryReport.status,'unavailable')
+    assert.equal(advisoryReport.blocking,false)
+    assert.match(advisoryReport.reasons[0],/opt-in/)
     assert.match(stderr, /DevAtlas MCP server connected over stdio\./)
   } finally {
     if (child && child.exitCode === null) {
