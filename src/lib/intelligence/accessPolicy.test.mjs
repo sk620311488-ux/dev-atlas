@@ -47,5 +47,8 @@ test('cloud sync is the only current policy that requires a DevAtlas account', (
 
 test('policy lookup rejects unknown features and exposes the complete policy list', () => {
   assert.throws(() => getFeatureAccessPolicy('unknown'), /Unknown DevAtlas feature/)
+  for (const feature of ['toString', 'constructor', '__proto__']) {
+    assert.throws(() => getFeatureAccessPolicy(feature), /Unknown DevAtlas feature/)
+  }
   assert.ok(listFeatureAccessPolicies().some((item) => item.feature === 'mcp-local-tools'))
 })
