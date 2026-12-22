@@ -28,7 +28,9 @@ export function evaluateFeatureAccess({
   const policy = getFeatureAccessPolicy(feature)
   const providerAuthorized = policy.authentication !== 'github-authorization' || authorizedProviders.includes('github')
   const accountReady = policy.authentication !== 'account' || authenticated
-  const consentReady = policy.consent === 'none' || policy.consent === 'user-initiated' || policy.consent === 'user-configured-local-process' || (policy.consent === 'explicit-authorization' && providerAuthorized) || explicitConsent
+  const consentReady = policy.consent === 'explicit-authorization'
+    ? providerAuthorized
+    : policy.consent === 'none' || policy.consent === 'user-initiated' || policy.consent === 'user-configured-local-process' || explicitConsent
 
   const allowed = providerAuthorized && accountReady && consentReady
   const requiredActions = []
