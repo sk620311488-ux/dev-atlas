@@ -22,7 +22,7 @@ function nonEmptyString(value, label) {
 
 function safeEvidencePath(value) {
   const path = nonEmptyString(value, 'Evidence path').replace(/\\/g, '/')
-  if (path.startsWith('/') || /^[A-Za-z]:\//.test(path) || path.split('/').some((part) => part === '..')) {
+  if (path.startsWith('/') || /^[A-Za-z]:/.test(path) || path.split('/').some((part) => part === '..')) {
     throw new TypeError('Evidence path must be repository-relative and cannot traverse outside the repository.')
   }
   return path.replace(/^\.\//, '')
@@ -73,6 +73,7 @@ export function createAnalysisEnvelope({
   generatedAt = new Date().toISOString(),
 } = {}) {
   const normalizedKind = nonEmptyString(kind, 'Analysis kind')
+  if (data === undefined) throw new TypeError('Analysis data is required.')
   if (!Array.isArray(evidence)) throw new TypeError('Evidence must be an array.')
   if (!Array.isArray(limitations) || limitations.some((item) => typeof item !== 'string')) {
     throw new TypeError('Limitations must be an array of strings.')
