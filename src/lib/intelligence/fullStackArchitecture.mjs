@@ -1,104 +1,261 @@
-const MAX_SOURCE_FILES = 5000
-const MAX_SOURCE_BYTES = 100 * 1024 * 1024
-const MAX_GRAPH_NODES = 10000
-const MAX_GRAPH_EDGES = 20000
-const SOURCE_EXTENSIONS = new Set(['.js','.jsx','.mjs','.cjs','.ts','.tsx','.py','.dart','.java','.go','.rs','.sql'])
+import { createEvidenceRecord } from './contracts.mjs'
 
-function lineAt(source, offset) { return source.slice(0, offset).split('\n').length }
-function extension(path) { return path.slice(path.lastIndexOf('.')).toLowerCase() }
-function safePath(path) {
-  const value = String(path ?? '').replace(/\\/g, '/')
-  return value && !value.startsWith('/') && !/^[A-Za-z]:/.test(value) && !value.split('/').includes('..') ? value.replace(/^\.\//,'') : null
+export const FULL_STACK_LIMITS = Object.freeze({ files: 5000, fileBytes: 2 * 1024 * 1024, totalBytes: 100 * 1024 * 1024, nodes: 10000, edges: 20000, unresolved: 5000, tokens: 150000, totalTokens: 750000 })
+const SOURCE = /\.(?:[cm]?js|jsx|ts|tsx|sql)$/i
+const IGNORED = /(?:^|\/)(?:\.[^/]+|node_modules|dist|build|coverage|vendor|target|venv)(?:\/|$)/i
+const METHODS = new Set(['get','post','put','patch','delete','head','options','all'])
+const IDENT = /^[A-Za-z_$][\w$]*$/
+const TABLE = /^[A-Za-z_][\w]*(?:\.[A-Za-z_][\w]*)?$/
+const ROUTE = /^\/(?!\/)[\w/:.-]{0,250}$/
+export function isFullStackSourcePath(path) {
+  return typeof path === 'string' && path.length <= 1024 && !path.startsWith('/') && !/^[A-Za-z]:/.test(path) && !path.includes('\\') && !path.split('/').some(p => p === '..' || p === '.') && !IGNORED.test(path) && SOURCE.test(path)
 }
-function node(id, type, label, path, line, status='verified') {
-  return { id, type, label, evidence: { path, lineStart: line, lineEnd: line, status, method: 'static-analysis' } }
-}
-function edge(id, from, to, type, path, line, status='verified', detail='') {
-  return { id, from, to, type, status, detail, evidence: { path, lineStart: line, lineEnd: line, status, method: 'static-analysis' } }
-}
-function routeMatches(source, path) {
-  const results=[]
-  const patterns=[
-    /\b(?:app|router|server)\s*\.\s*(get|post|put|patch|delete|all)\s*\(\s*['"`]([^'"`]+)['"`]\s*,\s*([A-Za-z_$][\w$]*)/gi,
-    /\b(?:app|router)\s*\.\s*route\s*\(\s*['"`]([^'"`]+)['"`]\s*\)\s*\.\s*(get|post|put|patch|delete)\s*\(\s*([A-Za-z_$][\w$]*)/gi,
-  ]
-  for(let p=0;p<patterns.length;p++) for(const m of source.matchAll(patterns[p])) {
-    const method=p===0?m[1].toUpperCase():m[2].toUpperCase()
-    const route=p===0?m[2]:m[1]
-    const handler=p===0?m[3]:m[3]
-    results.push({method,route,handler,line:lineAt(source,m.index),path})
+
+// Small lexical scanner, not a compiler. Quoted strings and comments are kept
+// separate from code. Template interpolation and regex literals are opaque.
+function tokenize(source, sql) {
+  const tokens = []
+  const pattern = /\s+|\/\*[\s\S]*?(?:\*\/|$)|\/\/[^\r\n]*|--[^\r\n]*|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`|[A-Za-z_$][\w$]*|=>|[^\s]/gy
+  let line = 1
+  let m
+  while ((m = pattern.exec(source))) {
+    let raw = m[0]
+    const startLine = line
+    if (!sql && raw.startsWith('--')) { raw='--';pattern.lastIndex=m.index+2 }
+    if (sql && raw.startsWith('$')) {
+      const dollar=/\$(?:[A-Za-z_]\w*)?\$/y
+      dollar.lastIndex=m.index
+      const delimiter=dollar.exec(source)?.[0]
+      if(delimiter) {
+        const end=source.indexOf(delimiter,m.index+delimiter.length)
+        const stop=end<0?source.length:end+delimiter.length
+        line+=(source.slice(m.index,stop).match(/\n/g)||[]).length
+        pattern.lastIndex=stop
+        continue
+      }
+    }
+    if (!sql && raw === '/' && (!tokens.length || ['=','(','[',',',':','return','=>','!',';','{'].includes(tokens.at(-1).v))) {
+      const regex = /\/(?:\\[^\r\n]|\[(?:\\[^\r\n]|[^\]\\\r\n])*\]|[^/\\\r\n])+\/[a-z]*/y
+      regex.lastIndex = m.index
+      const match = regex.exec(source)
+      if (match) { raw = match[0]; pattern.lastIndex = regex.lastIndex }
+    }
+    line += (raw.match(/\n/g) || []).length
+    if (/^\s|^\/\*|^\/\//.test(raw)||(sql&&raw.startsWith('--'))) continue
+    const quote = ['"', "'", '`'].includes(raw[0])
+    const literal = quote && raw.length >= 2 && raw.endsWith(raw[0]) && !raw.includes('\\') && !raw.includes('${') && raw.length <= 512
+    tokens.push({ v: quote || raw.length > 512 ? '' : raw, literal: literal ? raw.slice(1,-1) : null, quote:quote?raw[0]:null, offset: m.index, line: startLine })
+    if (tokens.length >= FULL_STACK_LIMITS.tokens) return {tokens, truncated:true}
   }
-  return results
+  return {tokens,truncated:false}
 }
-function apiCalls(source,path) {
- const out=[]
- const patterns=[
-  /\bfetch\s*\(\s*['"`]([^'"`]+)['"`]/g,
-  /\b(?:axios\s*\.\s*(get|post|put|patch|delete)|axios\s*\(\s*\{[^}]*?method\s*:\s*['"`](get|post|put|patch|delete)['"`][^}]*?url\s*:\s*['"`]([^'"`]+))/gi,
- ]
- for(const m of source.matchAll(patterns[0])) out.push({method:'GET/declared-at-runtime',url:m[1],line:lineAt(source,m.index),path})
- for(const m of source.matchAll(patterns[1])) out.push({method:(m[1]||m[2]||'request').toUpperCase(),url:m[3]||m[2]||'',line:lineAt(source,m.index),path})
- return out
-}
-function resolveUrl(url,basePath) {
- if(!url || !url.startsWith('/')) return null
- const clean=url.split('?')[0].split('#')[0].replace(/\/$/,'')||'/'
- return clean
-}
-export function analyzeFullStackArchitecture(inputFiles, options={}) {
- if(!Array.isArray(inputFiles)) throw new TypeError('inputFiles must be an array.')
- if(inputFiles.length>MAX_SOURCE_FILES) throw new RangeError('Repository exceeds the full-stack analysis file limit.')
- let totalBytes=0
- const files=[]
- for(const item of inputFiles){
-  const path=safePath(item?.path)
-  if(!path || !SOURCE_EXTENSIONS.has(extension(path)) || typeof item.content!=='string') continue
-  const bytes=typeof TextEncoder!=='undefined'?new TextEncoder().encode(item.content).length:item.content.length
-  if(bytes>2*1024*1024) continue
-  totalBytes+=bytes
-  if(totalBytes>MAX_SOURCE_BYTES) throw new RangeError('Repository exceeds the full-stack analysis source limit.')
-  files.push({path,content:item.content})
- }
- const nodes=[],edges=[],unresolved=[]
- const addNode=n=>{if(nodes.length<MAX_GRAPH_NODES && !nodes.some(x=>x.id===n.id))nodes.push(n)}
- const addEdge=e=>{if(edges.length<MAX_GRAPH_EDGES)edges.push(e)}
- const routes=[]
- for(const file of files) {
-  for(const r of routeMatches(file.content,file.path)) {
-   const id='route:'+r.method+':'+r.route
-   addNode(node(id,'backend-route',r.method+' '+r.route,r.path,r.line))
-   const handlerId='handler:'+r.path+':'+r.handler
-   addNode(node(handlerId,'backend-handler',r.handler,r.path,r.line))
-   addEdge(edge('handles:'+id+':'+handlerId,id,handlerId,'route-handles',r.path,r.line))
-   routes.push({...r,id,handlerId})
+function pairs(tokens) {
+  const stack = [], output = new Map()
+  const close = { ')':'(', ']':'[', '}':'{' }
+  for (let i=0;i<tokens.length;i++) {
+    const v=tokens[i].v
+    if (['(','[','{'].includes(v)) stack.push(i)
+    else if (Object.hasOwn(close,v)) {
+      const start=stack.pop()
+      if (start !== undefined && tokens[start].v===close[v]) output.set(start,i)
+    }
   }
- }
- for(const file of files) for(const call of apiCalls(file.content,file.path)) {
-  const normalized=resolveUrl(call.url)
-  if(!normalized) { unresolved.push({kind:'api-call',path:file.path,line:call.line,target:call.url,reason:'URL is external, dynamic, or not a root-relative literal.'});continue }
-  const matches=routes.filter(r=>r.route.replace(/:[\w]+/g,':param')===normalized.replace(/:[\w]+/g,':param') && (call.method==='GET/DECLARED-AT-RUNTIME'||r.method===call.method||call.method==='REQUEST'))
-  const id='client:'+file.path+':'+call.line
-  addNode(node(id,'api-client-call',call.method+' '+normalized,file.path,call.line))
-  if(matches.length===1) addEdge(edge('requests:'+id+':'+matches[0].id,id,matches[0].id,'client-requests-route',file.path,call.line,'verified','Literal root-relative URL matches one statically indexed backend route.'))
-  else unresolved.push({kind:'api-route-match',path:file.path,line:call.line,target:normalized,reason:matches.length?'Multiple backend routes match; relationship is ambiguous.':'No matching statically indexed backend route was found.'})
- }
- const schemaObjects=[]
- for(const file of files){
-  const patterns=[/\bCREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?["'`]?([\w.]+)["'`]?/gi,/\b(?:model|schema)\s*\.\s*(?:define|create)\s*\(\s*['"`]([^'"`]+)['"`]/gi]
-  for(const pattern of patterns) for(const m of file.content.matchAll(pattern)){
-   const id='data-object:'+m[1]
-   addNode(node(id,'database-object',m[1],file.path,lineAt(file.content,m.index)))
-   schemaObjects.push({id,name:m[1],path:file.path,line:lineAt(file.content,m.index)})
+  return output
+}
+function functionDeclarations(tokens, ends, path) {
+  const declarations=[]
+  const v=i=>tokens[i]?.v
+  for(let i=0;i<tokens.length;i++) {
+    if(v(i)!=='function'||!IDENT.test(v(i+1)||'')||v(i+2)!=='(') continue
+    const end=ends.get(i+2)
+    if(end===undefined||v(end+1)!=='{'||!ends.has(end+1)) continue
+    // Deliberately only simple named declarations with block bodies.
+    declarations.push({name:v(i+1),path,token:tokens[i],start:end+2,end:ends.get(end+1),exported:v(i-1)==='export'||(v(i-1)==='async'&&v(i-2)==='export'),id:'function:'+path+':'+tokens[i].offset})
   }
- }
- return Object.freeze({
-  schemaVersion:1,
-  kind:'full-stack-architecture',
-  generatedAt:new Date().toISOString(),
-  nodes:Object.freeze(nodes),
-  edges:Object.freeze(edges),
-  unresolved:Object.freeze(unresolved),
-  summary:Object.freeze({sourceFiles:files.length,nodes:nodes.length,edges:edges.length,unresolved:unresolved.length,routes:routes.length,databaseObjects:schemaObjects.length}),
-  limitations:Object.freeze(['First vertical slice currently detects literal root-relative fetch/axios calls and Express-style route declarations in JavaScript/TypeScript.','Handler-to-service and service-to-database call resolution is not yet implemented.','Database object discovery does not prove that a backend handler queries a discovered table.','Dynamic URLs, router composition, middleware chains, dependency injection, ORM indirection and runtime-generated routes may remain unresolved.','Static analysis is not runtime proof.']),
- })
+  return declarations
+}
+function cleanRoute(value) {
+  if(typeof value!=='string'||!value.startsWith('/')||value.startsWith('//'))return null
+  const part=value.split(/[?#]/,1)[0].replace(/\/$/,'')||'/'
+  return ROUTE.test(part)?part:null
+}
+export function analyzeFullStackArchitecture(inputFiles) {
+  if(!Array.isArray(inputFiles))throw new TypeError('inputFiles must be an array.')
+  if(inputFiles.length>FULL_STACK_LIMITS.files)throw new RangeError('Repository exceeds the full-stack analysis file limit.')
+  const files=[], seen=new Set()
+  let bytes=0, tokenCount=0, skipped=0, truncated=false
+  for(const item of inputFiles) {
+    const path=typeof item?.path==='string'?item.path.replace(/\\/g,'/'):null
+    if(!isFullStackSourcePath(path)||typeof item.content!=='string'||seen.has(path)){skipped++;continue}
+    const size=new TextEncoder().encode(item.content).length
+    if(size>FULL_STACK_LIMITS.fileBytes){skipped++;continue}
+    bytes+=size
+    if(bytes>FULL_STACK_LIMITS.totalBytes)throw new RangeError('Repository exceeds the full-stack analysis source limit.')
+    seen.add(path)
+    const sql=/\.sql$/i.test(path)
+    if(tokenCount>=FULL_STACK_LIMITS.totalTokens){skipped++;truncated=true;continue}
+    const scan=tokenize(item.content,sql)
+    if(scan.truncated||tokenCount+scan.tokens.length>FULL_STACK_LIMITS.totalTokens){skipped++;truncated=true;continue}
+    tokenCount+=scan.tokens.length
+    files.push({path,sql,tokens:scan.tokens})
+  }
+  const nodes=[], edges=[], unresolved=[], nodeIds=new Set(), edgeIds=new Set(), routes=new Map(), tables=new Map(), handlers=new Set()
+  const evidence=(path,token,status)=>createEvidenceRecord({path,lineStart:token.line,status})
+  function addNode(id,type,label,path,token,status='inferred') {
+    if(nodeIds.has(id))return id
+    if(nodes.length>=FULL_STACK_LIMITS.nodes){truncated=true;return null}
+    nodes.push({id,type,label,evidence:evidence(path,token,status)})
+    nodeIds.add(id);return id
+  }
+  function link(from,to,type,path,token,detail) {
+    if(!from||!to||!nodeIds.has(from)||!nodeIds.has(to))return
+    const id=type+':'+from+':'+to+':'+token.offset
+    if(edgeIds.has(id))return
+    if(edges.length>=FULL_STACK_LIMITS.edges){truncated=true;return}
+    edgeIds.add(id)
+    edges.push({id,from,to,type,status:'inferred',detail,evidence:evidence(path,token,'inferred')})
+  }
+  function unknown(kind,path,token,target,reason) {
+    if(unresolved.length>=FULL_STACK_LIMITS.unresolved){truncated=true;return}
+    unresolved.push({kind,path,line:token.line,target,reason})
+  }
+  const byPath=new Map(files.map(file=>[file.path,file]))
+  for(const file of files.filter(file=>!file.sql)) {
+    file.ends=pairs(file.tokens)
+    file.functions=functionDeclarations(file.tokens,file.ends,file.path)
+    file.byName=new Map()
+    for(const fn of file.functions){const list=file.byName.get(fn.name)||[];list.push(fn);file.byName.set(fn.name,list)}
+    file.imports=new Map()
+  }
+  for(const file of files.filter(file=>!file.sql)) {
+    const {tokens,path}=file
+    const v=i=>tokens[i]?.v
+    for(let i=0;i<tokens.length;i++) {
+      if(v(i)!=='import'||v(i+1)!=='{')continue
+      const end=file.ends.get(i+1)
+      if(end===undefined||v(end+1)!=='from')continue
+      const spec=tokens[end+2]?.literal
+      if(!spec?.startsWith('.'))continue
+      const parts=path.split('/').slice(0,-1)
+      let valid=true
+      for(const part of spec.split('/')) {
+        if(part==='.'||!part)continue
+        if(part==='..'){if(!parts.length){valid=false;break}parts.pop()}else parts.push(part)
+      }
+      if(!valid)continue
+      const base=parts.join('/')
+      const candidates=[base,...['.js','.jsx','.mjs','.cjs','.ts','.tsx','/index.js','/index.ts'].map(ext=>base+ext)].filter(p=>byPath.has(p))
+      if(candidates.length!==1)continue
+      const target=byPath.get(candidates[0])
+      for(let k=i+2;k<end;) {
+        const name=v(k++)
+        if(!IDENT.test(name||''))break
+        const alias=v(k)==='as'?(k++,v(k++)):name
+        if(!IDENT.test(alias||'')||k<end&&v(k)!==',')break
+        const exported=target.byName?.get(name)?.filter(fn=>fn.exported)||[]
+        const list=file.imports.get(alias)||[]
+        list.push(...exported);file.imports.set(alias,list)
+        k++
+      }
+    }
+  }
+  function candidatesFor(file,name){return [...(file.byName.get(name)||[]),...(file.imports.get(name)||[])]}
+  const queue=[]
+  for(const file of files) {
+    const {path,tokens,sql}=file
+    const v=i=>tokens[i]?.v
+    if(sql) {
+      for(let i=0;i<tokens.length;i++) {
+        if(v(i)?.toUpperCase()!=='CREATE'||v(i+1)?.toUpperCase()!=='TABLE')continue
+        let k=i+2
+        if(v(k)?.toUpperCase()==='IF'&&v(k+1)?.toUpperCase()==='NOT'&&v(k+2)?.toUpperCase()==='EXISTS')k+=3
+        const identifier=index=>v(index)||(tokens[index]?.quote==='"'||tokens[index]?.quote==='`'?tokens[index]?.literal:null)
+        let name=identifier(k)
+        if(v(k+1)==='.')name+='.'+(identifier(k+2)||'')
+        if(!TABLE.test(name||''))continue
+        const id=addNode('table:'+path+':'+tokens[i].offset,'database-object',name,path,tokens[i],'verified')
+        if(id){const list=tables.get(name)||[];list.push(id);tables.set(name,list)}
+      }
+      continue
+    }
+    for(let i=0;i<tokens.length;i++) {
+      if(!['app','router','server'].includes(v(i))||v(i+1)!=='.'||!METHODS.has(v(i+2))||v(i+3)!=='(')continue
+      const method=v(i+2).toUpperCase(), route=cleanRoute(tokens[i+4]?.literal)
+      if(!route||v(i+5)!==','){unknown('backend-route',path,tokens[i],method,'Route is dynamic or unsupported.');continue}
+      const id=addNode('route:'+path+':'+tokens[i].offset,'backend-route',method+' '+route,path,tokens[i])
+      if(!id)continue
+      const key=method+' '+route
+      const candidates=routes.get(key)||[];candidates.push(id);routes.set(key,candidates)
+      const handler=candidatesFor(file,v(i+6))
+      if(handler?.length===1&&v(i+7)===')') {
+        handlers.add(handler[0].id)
+        queue.push(handler[0])
+        const target=addNode(handler[0].id,'backend-handler',handler[0].name,handler[0].path,handler[0].token)
+        link(id,target,'route-handles',path,tokens[i],'Single named handler candidate from local declarations or explicit relative import.')
+      }else unknown('route-handler',path,tokens[i],method+' '+route,'Handler is unresolved, inline, ambiguous, or has middleware.')
+    }
+  }
+  // Trace named declarations reachable from an indexed route handler.
+  const visited=new Set(), enqueued=new Set(queue.map(fn=>fn.id))
+  for(let n=0;n<queue.length;n++) {
+    const fn=queue[n]
+    if(visited.has(fn.id))continue
+    visited.add(fn.id)
+    const file=byPath.get(fn.path),{path,tokens}=file
+    const v=i=>tokens[i]?.v
+    for(let i=fn.start;i<fn.end;i++) {
+      if(v(i)==='function') {
+        const nested=file.functions.find(other=>other.token.offset===tokens[i].offset)
+        if(nested){i=nested.end;continue}
+      }
+      if(v(i+1)==='('&&v(i-1)!=='.'&&v(i-1)!=='function') {
+        const candidates=candidatesFor(file,v(i))
+        if(candidates.length===1) {
+          const callee=candidates[0]
+          const id=addNode(callee.id,handlers.has(callee.id)?'backend-handler':'backend-service',callee.name,callee.path,callee.token)
+          link(fn.id,id,'calls-service',path,tokens[i],'Direct named function candidate; scope is not compiler-resolved.')
+          if(id&&!enqueued.has(id)){enqueued.add(id);queue.push(callee)}
+        } else if(candidates.length>1)unknown('service-call',path,tokens[i],v(i),'Multiple named declarations match.')
+      }
+      if(['db','supabase','client'].includes(v(i))&&v(i+1)==='.'&&v(i+2)==='from'&&v(i+3)==='('&&v(i+5)===')') {
+        const name=tokens[i+4]?.literal
+        const found=tables.get(name)||[]
+        if(found.length===1)link(fn.id,found[0],'references-data',path,tokens[i],'Literal .from() name matches one SQL table declaration; database binding is not proven.')
+        else unknown('database-reference',path,tokens[i],TABLE.test(name||'')?name:'dynamic table','SQL table is missing, dynamic, or ambiguous.')
+      }
+    }
+  }
+  for(const file of files) {
+    if(file.sql)continue
+    const {path,tokens}=file
+    const v=i=>tokens[i]?.v
+    for(let i=0;i<tokens.length;i++) {
+      let method,url,after
+      if(v(i)==='fetch'&&v(i+1)==='('&&v(i-1)!=='.'&&v(i-1)!=='function') {
+        method='GET';url=tokens[i+2]?.literal;after=i+3
+        if(v(after)!==')') {
+          method=null
+          if(v(after)===','&&v(after+1)==='{') {
+            let k=after+2
+            // Recognize a literal first method property, or leave unknown.
+            if(v(k)==='method'&&v(k+1)===':'&&METHODS.has(tokens[k+2]?.literal?.toLowerCase()))method=tokens[k+2].literal.toUpperCase()
+          }
+        }
+      } else if(v(i)==='axios'&&v(i+1)==='.'&&METHODS.has(v(i+2))&&v(i+3)==='(') {
+        method=v(i+2).toUpperCase();url=tokens[i+4]?.literal;after=i+5
+        if(![',',')'].includes(v(after)))url=null
+      } else continue
+      const route=cleanRoute(url)
+      if(!route||!method){unknown('api-call',path,tokens[i],'dynamic or external request','URL or method is not a supported root-relative literal.');continue}
+      const id=addNode('client:'+path+':'+tokens[i].offset,'api-client-call',method+' '+route,path,tokens[i])
+      const candidates=[...(routes.get(method+' '+route)||[]),...(method==='ALL'?[]:routes.get('ALL '+route)||[])]
+      if(candidates.length===1)link(id,candidates[0],'client-requests-route',path,tokens[i],'Literal method/path matches one indexed route; router mount and runtime behavior are not proven.')
+      else unknown('api-route-match',path,tokens[i],method+' '+route,candidates.length?'Multiple backend routes match; relationship is ambiguous.':'No exact matching statically indexed backend route was found.')
+    }
+  }
+  return {
+    schemaVersion:1,kind:'full-stack-architecture',generatedAt:new Date().toISOString(),nodes,edges,unresolved,
+    summary:{sourceFiles:files.length,skippedFiles:skipped,nodes:nodes.length,edges:edges.length,unresolved:unresolved.length,routes:nodes.filter(n=>n.type==='backend-route').length,databaseObjects:nodes.filter(n=>n.type==='database-object').length,truncated},
+    limitations:['Heuristic lexical analysis of JavaScript/TypeScript Express-style declarations, literal fetch/axios calls, named function calls and explicit relative imports and SQL CREATE TABLE declarations.','Edges are inferred, never runtime proof. Route mounting, aliasing, unsupported imports, typed or arrow-function bodies, JSX/regex/template syntax and dynamic paths can be missed or misclassified.','Literal .from() references do not identify a live database or prove a query was executed.','Non-supported languages, ignored/oversized files and capped results are not analyzed.'],
+  }
 }

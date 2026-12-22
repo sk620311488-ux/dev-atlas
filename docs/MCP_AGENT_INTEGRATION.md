@@ -51,6 +51,9 @@ Replace the example paths with the actual DevAtlas checkout and repository paths
 | Tool | Input | Result |
 |---|---|---|
 | `get_intelligence_capabilities` | none | Versioned shared-intelligence capability manifest, evidence vocabulary, and sign-in/consent policy |
+| `get_full_stack_architecture` | optional `limit` (1–2000) | Inferred cross-layer relationships from the configured local snapshot; bounded nodes, edges, and unresolved results |
+| `list_backend_providers` | none | Optional provider metadata capabilities and consent policy; no credentials |
+| `evaluate_backend_connection` | provider, project_ref, enabled, explicit_consent, credential_available | Local readiness check only; no network request or raw credentials |
 | `get_repository_summary` | none | Repository identity, index coverage, counts, limitations |
 | `refresh_repository_index` | none | Rebuild the local in-memory index |
 | `search_code` | `query`, optional `limit` | Matching indexed paths and symbols |
@@ -111,7 +114,7 @@ The Node test suite starts the MCP server as a child process against a temporary
 
 ## Implementation sequence and safety gates
 
-The detailed design and acceptance criteria for the next cross-layer and Git milestones are in [M27–M30 Implementation Plan](architecture/M27-M30-IMPLEMENTATION-PLAN.md). The plan preserves local MCP access without a DevAtlas account and requires evidence-backed, bounded, read-only analysis by default.
+The implemented first M27 slice is described in [M27 first slice](architecture/M27-FIRST-SLICE.md). The broader design and acceptance criteria for the next cross-layer and Git milestones are in [M27–M30 Implementation Plan](architecture/M27-M30-IMPLEMENTATION-PLAN.md). The plan preserves local MCP access without a DevAtlas account and requires evidence-backed, bounded, read-only analysis by default.
 
 ## Planned MCP expansion (not implemented)
 
@@ -122,3 +125,4 @@ The long-term goal is a unified, shared DevAtlas analysis engine serving the vis
 Candidate future tool names include `trace_frontend_to_database`, `explain_data_flow`, `get_api_backend_mapping`, `analyze_sql_impact`, `get_edge_function_context`, `get_git_change_timeline`, `get_commit_diff_summary`, `analyze_push_risk`, `get_cross_layer_impact`, and `compare_architecture_snapshots`. These are placeholders, not available tools.
 
 Future tools should return bounded structured results with file/line evidence and distinguish verified, inferred, unresolved, and runtime-observed relationships. New tools should be read-only by default. GitHub write operations, Git hook installation, and push blocking require separate explicit permission. Static analysis must not be presented as a guarantee of runtime correctness. Research references include CodeQL, OpenGrok, Gource, Semgrep, and Backstage; no source code is adopted without license and security review.
+

@@ -531,3 +531,29 @@ button{cursor:pointer}
   .stats-grid, .repository-import-actions { grid-template-columns: minmax(0, 1fr); }
   .repository-import-actions button:last-child:nth-child(3) { grid-column: auto; }
 }
+
+
+/* M27 — separate, bounded full-stack architecture explorer */
+.full-stack-atlas{display:grid;gap:16px;min-width:0;color:#27313d}
+.full-stack-toolbar,.full-stack-pane{background:#fff;border:1px solid #e0e4e8;border-radius:10px;padding:16px;min-width:0}
+.full-stack-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.full-stack-atlas h2,.full-stack-atlas h3,.full-stack-atlas h4{margin:0 0 8px}
+.full-stack-atlas p{margin:6px 0;line-height:1.55;font-size:13px;overflow-wrap:anywhere}
+.full-stack-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.full-stack-atlas button:disabled{opacity:.5;cursor:not-allowed}
+.full-stack-layers{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
+.full-stack-layers button{background:white;border:1px solid #e0e4e8;border-radius:9px;text-align:left;padding:12px;display:grid;gap:5px;color:#27313d;cursor:pointer}
+.full-stack-layers button strong{font-size:23px}
+.full-stack-layers button span{font-size:12px}
+.full-stack-atlas button[aria-pressed=true]{border-color:#397b72;background:#eaf6f3}
+.full-stack-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.full-stack-search{display:grid;gap:5px;font-size:12px}
+.full-stack-search input{width:100%;border:1px solid #dadfe4;border-radius:6px;padding:9px}
+.full-stack-node-list{padding:0;list-style:none;margin:12px 0;max-height:480px;overflow:auto;display:grid;gap:6px}
+.full-stack-node-list button{width:100%;display:grid;text-align:left;gap:4px;background:#f8fafb;border:1px solid #e0e4e8;padding:10px;border-radius:6px;cursor:pointer;color:inherit;overflow-wrap:anywhere}
+.full-stack-node-list small{font-size:11px;color:#54636d}
+.full-stack-pane summary{cursor:pointer;font-weight:600;overflow-wrap:anywhere}
+.full-stack-pane li{margin-bottom:5px;font-size:12px;overflow-wrap:anywhere}
+.full-stack-pane code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f6f8;padding:10px;border-radius:6px;font-size:12px}
+.full-stack-status{color:#54636d}
+@media(max-width:720px){.full-stack-columns{grid-template-columns:1fr}.full-stack-toolbar{align-items:flex-start}.full-stack-atlas .full-stack-actions{max-width:100%}}
