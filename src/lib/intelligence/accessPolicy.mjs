@@ -10,6 +10,7 @@ const FEATURE_POLICIES = Object.freeze({
 })
 
 export function getFeatureAccessPolicy(feature) {
+  if (!Object.hasOwn(FEATURE_POLICIES, feature)) throw new TypeError(`Unknown DevAtlas feature: ${String(feature)}`)
   const policy = FEATURE_POLICIES[feature]
   if (!policy) throw new TypeError(`Unknown DevAtlas feature: ${String(feature)}`)
   return Object.freeze({
@@ -35,7 +36,7 @@ export function evaluateFeatureAccess({
   const requiredActions = []
   if (!providerAuthorized) requiredActions.push('authorize-github')
   if (!accountReady) requiredActions.push('sign-in')
-  if (!consentReady) requiredActions.push('explicit-consent')
+  if (!consentReady && policy.consent !== 'explicit-authorization') requiredActions.push('explicit-consent')
 
   return Object.freeze({
     feature,
