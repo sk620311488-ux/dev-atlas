@@ -1,7 +1,7 @@
 {
   "name": "dev-atlas",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -40,6 +40,7 @@
     "files": [
       "dist/**/*",
       "electron/main.cjs",
+      "electron/assetProtocol.cjs",
       "package.json"
     ],
     "win": {
@@ -59,7 +60,8 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "DevAtlas"
-    }
+    },
+    "artifactName": "DevAtlas.Setup.${version}.${ext}"
   },
-  "description": "DevAtlas — local-first visual codebase architecture explorer with multilingual analysis and MCP intelligence."
+  "description": "DevAtlas \u2014 local-first visual codebase architecture explorer with multilingual analysis and MCP intelligence."
 }

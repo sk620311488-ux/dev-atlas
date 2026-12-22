@@ -21,9 +21,9 @@ Large codebases are difficult to understand through folders and text search alon
 - Review potentially affected files using reverse traversal of verified imports.
 - Keep unresolved imports and manifest-declared external packages separate from verified internal edges.
 
-## Planned: full-stack architecture and Git intelligence
+## Full-stack architecture and Git intelligence
 
-The following capabilities are proposed roadmap work. They are **not implemented in the current release**.
+The roadmap below describes the broader goals; bounded first slices of M27–M30 are implemented. See the individual guides for actual supported patterns and remaining acceptance gates.
 
 - **Cross-layer graph:** connect frontend components and client calls to API routes/controllers, backend services, database clients/models/tables, SQL operations, and serverless or edge functions when source evidence supports the relationship.
 - **Database and edge-function tracing:** identify likely SQL/ORM calls and the referenced database objects or edge functions, then show what the called function does by following its indexed code path. Dynamic dispatch, runtime-generated SQL, reflection, and indirect framework wiring must be labelled as unresolved or inferred rather than presented as verified.
@@ -170,7 +170,9 @@ DevAtlas also ships as a Windows x64 desktop installer. The desktop build preser
 
 - [Download the latest Windows installer from GitHub Releases](https://github.com/skdevforge/dev-atlas/releases/latest)
 - Build locally with `npm run desktop:build` after installing dependencies.
-- The versioned main-branch update publishes a matching GitHub Release automatically after the Windows build and tests pass. Maintainers can also run **Actions → Windows Desktop Release** manually.
+- A new package version on main triggers a Windows installer build, silent installation, packaged-renderer smoke test, and SHA-256 checksum. Only then does a separate publish job create the versioned GitHub Release. Existing tags and release assets are never overwritten; bump the version for a new release. Maintainers can also run **Actions → Windows Desktop Release** manually for an unreleased version from main.
+
+**Desktop upgrade:** Version 0.3.0 serves the packaged app from a restricted local application origin rather than `file://`. Existing desktop browser-storage data from older releases is not automatically migrated across origins. Export a workspace backup in the old app and import it into the new app if needed. The web app continues to use its existing GitHub Pages origin. The installer is not code-signed.
 
 ## Documentation
 
