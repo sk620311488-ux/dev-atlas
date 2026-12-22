@@ -4,6 +4,7 @@ const FEATURE_POLICIES = Object.freeze({
   'public-github-import': { authentication: 'none', consent: 'user-initiated' },
   'mcp-local-tools': { authentication: 'none', consent: 'user-configured-local-process' },
   'private-github-import': { authentication: 'github-authorization', consent: 'explicit-authorization' },
+  'optional-backend-metadata': { authentication: 'none', consent: 'explicit-opt-in' },
   'cloud-sync': { authentication: 'account', consent: 'explicit-opt-in' },
   'github-write-actions': { authentication: 'github-authorization', consent: 'per-action' },
   'pre-push-blocking': { authentication: 'none', consent: 'explicit-opt-in' },
