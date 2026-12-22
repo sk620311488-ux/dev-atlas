@@ -24,6 +24,7 @@ test('evidence records normalize repository-relative paths and preserve provenan
 
 test('evidence rejects unsafe paths and invalid line ranges', () => {
   assert.throws(() => createEvidenceRecord({ path: '../secrets.txt', lineStart: 1 }), /repository-relative/)
+  assert.throws(() => createEvidenceRecord({ path: 'C:../outside.txt', lineStart: 1 }), /repository-relative/)
   assert.throws(() => createEvidenceRecord({ path: 'src/a.ts', lineStart: 8, lineEnd: 3 }), /cannot be before/)
   assert.throws(() => createEvidenceRecord({ path: 'src/a.ts', lineStart: 0 }), /positive integer/)
 })
@@ -48,4 +49,5 @@ test('analysis envelopes carry a version, timestamp, evidence and limitations', 
   assert.equal(result.evidence[0].status, 'verified')
   assert.equal(result.data.edgeCount, 1)
   assert.equal(Object.isFrozen(result.evidence), true)
+  assert.throws(() => createAnalysisEnvelope({ kind: 'missing-data' }), /Analysis data is required/)
 })
