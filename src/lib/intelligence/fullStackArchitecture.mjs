@@ -236,9 +236,14 @@ export function analyzeFullStackArchitecture(inputFiles) {
         if(v(after)!==')') {
           method=null
           if(v(after)===','&&v(after+1)==='{') {
-            let k=after+2
-            // Recognize a literal first method property, or leave unknown.
-            if(v(k)==='method'&&v(k+1)===':'&&METHODS.has(tokens[k+2]?.literal?.toLowerCase()))method=tokens[k+2].literal.toUpperCase()
+            const k=after+2
+            // Only accept a complete single-property literal: spreads, duplicate
+            // keys, computed properties and getters could override the method.
+            const end=file.ends.get(after+1)
+            if(v(k)==='method'&&v(k+1)===':'&&METHODS.has(tokens[k+2]?.literal?.toLowerCase()) &&
+              (end===k+3 || (end===k+4 && v(k+3)===',')) && v(end+1)===')') {
+              method=tokens[k+2].literal.toUpperCase()
+            }
           }
         }
       } else if(v(i)==='axios'&&v(i+1)==='.'&&METHODS.has(v(i+2))&&v(i+3)==='(') {

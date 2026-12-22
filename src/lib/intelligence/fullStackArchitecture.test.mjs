@@ -110,3 +110,14 @@ test('does not index SQL inside PostgreSQL dollar-quoted bodies or match empty c
  assert.equal(result.edges.filter(x=>x.type==='client-requests-route').length,0)
  assert.doesNotMatch(JSON.stringify(result),/secret/)
 })
+
+test('fetch method overrides and spreads remain unresolved',()=>{
+ const result=analyzeFullStackArchitecture([
+  {path:'api/app.js',content:"app.get('/users', read); app.post('/users', write); function read(){} function write(){}"},
+  {path:'web/app.js',content:"fetch('/users', {method:'GET', ...options}); fetch('/users', {method:'GET', method:'POST'}); fetch('/users', {method:'POST',});"},
+ ])
+ const edges=result.edges.filter(e=>e.type==='client-requests-route')
+ assert.equal(edges.length,1)
+ assert.equal(result.nodes.find(n=>n.id===edges[0].to).label,'POST /users')
+ assert.equal(result.unresolved.filter(u=>u.kind==='api-call').length,2)
+})
