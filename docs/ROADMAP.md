@@ -351,6 +351,7 @@ The current milestone exposes the detailed function graph through MCP. A dedicat
 - [ ] Add optional Git timeline, commit diff summary, architecture snapshot comparison, and pre-push risk tools after local Git history and cross-layer graph foundations are implemented.
 - [ ] Add GitHub repository discovery/import tools only after least-privilege authorization and secure credential storage are complete.
 - [ ] Verify compatibility with multiple MCP clients/IDEs, including cancellation, bounded output, stale-index handling, and error reporting.
+- [x] Establish no-mandatory-sign-in policy for local core features, with explicit opt-in for local Git history/pre-push blocking and provider authorization only for private GitHub access.
 - [ ] Keep new tools read-only by default; separately permission any future write or push-blocking action.
 - [ ] Add end-to-end fixtures spanning UI → API → backend → database/edge function and tests for unresolved/dynamic paths.
 
