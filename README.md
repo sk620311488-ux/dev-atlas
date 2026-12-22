@@ -178,6 +178,7 @@ DevAtlas also ships as a Windows x64 desktop installer. The desktop build preser
 - [Product scope](docs/PRODUCT_SCOPE.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Architecture decisions](docs/architecture/DECISIONS.md)
+- [M27–M30 implementation plan and safety gates](docs/architecture/M27-M30-IMPLEMENTATION-PLAN.md)
 - [Contribution guide](CONTRIBUTING.md)
 - [Project status](PROJECT_STATUS.md)
 - [Development log](docs/DEVELOPMENT_LOG.md)
