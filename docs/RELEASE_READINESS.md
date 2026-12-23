@@ -46,3 +46,18 @@ or machine configurations work. For distribution, use a small open source
 test repo first, then your own repo in a separate test workspace. Never use
 production database credentials for a first test. No paid hosting or code
 signing introduced. Existing releases are not replaced.
+
+## Post-release audit (2026-12-23)
+
+The deployed DevAtlas waitlist's isolated Supabase table has RLS enabled,
+anonymous SELECT/INSERT and RPC execution denied, and the server role is
+permitted to execute its signup RPC. Its Edge Function is active with JWT
+verification enabled. This verifies the deployed access controls, not email
+delivery. Email confirmation, unsubscribe and updates must remain inactive
+until a legitimate verified sender and tested consent flow exist. No changes
+were made to the shared Supabase Auth configuration or other product tables.
+
+The public repository and immutable Windows release are available. See
+[code signing readiness](CODE_SIGNING.md) for the independent published
+installer checksum/signature verifier and the conditions to enable a future
+trusted signing process. The currently released installer is unsigned.
