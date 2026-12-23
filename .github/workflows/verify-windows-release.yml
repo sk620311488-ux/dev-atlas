@@ -1,0 +1,71 @@
+name: Verify published Windows release
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - scripts/verify-windows-release.ps1
+      - .github/workflows/verify-windows-release.yml
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Released version (for example 0.3.2)
+        required: true
+        type: string
+        default: '0.3.2'
+      require_signature:
+        description: Require a valid Authenticode signature and timestamp
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    env:
+      RELEASE_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.version || '0.3.2' }}
+      REQUIRE_SIGNATURE: ${{ github.event_name == 'workflow_dispatch' && inputs.require_signature || false }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download official release without executing it
+        shell: pwsh
+        run: |
+          if ($env:RELEASE_VERSION -notmatch '^\d+\.\d+\.\d+$') { throw 'Expected a numeric release version.' }
+          $dir = Join-Path $env:RUNNER_TEMP 'published-release'
+          New-Item -ItemType Directory -Path $dir -Force | Out-Null
+          gh release download "v$env:RELEASE_VERSION" --repo $env:GITHUB_REPOSITORY --dir $dir --pattern "DevAtlas.Setup.$env:RELEASE_VERSION.exe" --pattern 'SHA256SUMS.txt'
+          if ($LASTEXITCODE -ne 0) { throw 'Official release download failed.' }
+      - name: Check checksum and Authenticode publisher
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'published-release'
+          $installer = Join-Path $dir "DevAtlas.Setup.$env:RELEASE_VERSION.exe"
+          $manifest = Join-Path $dir 'SHA256SUMS.txt'
+          $require = $env:REQUIRE_SIGNATURE -eq 'true'
+          $result = ./scripts/verify-windows-release.ps1 -InstallerPath $installer -ChecksumPath $manifest -RequireSignature:$require
+          $result | Tee-Object -FilePath (Join-Path $dir 'verification.json')
+          # Negative test: a false checksum must be rejected before signature inspection.
+          $bad = Join-Path $dir 'incorrect-checksum.txt'
+          ('0' * 64) + "  DevAtlas.Setup.$env:RELEASE_VERSION.exe" | Set-Content -LiteralPath $bad
+          $rejected = $false
+          try { ./scripts/verify-windows-release.ps1 -InstallerPath $installer -ChecksumPath $bad -RequireSignature:$require | Out-Null }
+          catch { if ($_.Exception.Message -notmatch 'checksum mismatch') { throw }; $rejected = $true }
+          if (-not $rejected) { throw 'Incorrect checksum was accepted.' }
+          if (!$require -and (ConvertFrom-Json $result).signatureStatus -eq 'NotSigned') {
+            $rejected = $false
+            try { ./scripts/verify-windows-release.ps1 -InstallerPath $installer -ChecksumPath $manifest -RequireSignature | Out-Null }
+            catch { if ($_.Exception.Message -notmatch 'NotSigned') { throw }; $rejected = $true }
+            if (-not $rejected) { throw 'An unsigned installer passed the required-signature gate.' }
+          }
+      - name: Retain verification report
+        uses: actions/upload-artifact@v4
+        with:
+          name: published-installer-verification
+          path: ${{ runner.temp }}/published-release/verification.json

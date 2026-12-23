@@ -14,7 +14,7 @@ Download [DevAtlas.Setup.0.3.2.exe](https://github.com/skdevforge/dev-atlas/rele
 Get-FileHash .\DevAtlas.Setup.0.3.2.exe -Algorithm SHA256
 ```
 
-The Windows installer is currently unsigned. SmartScreen can warn when a publisher is unknown. A matching checksum confirms integrity relative to the published checksum but does not establish publisher reputation, signing or safety. Keep Windows security enabled; if your OS or organization blocks the installer, use the browser or Node.js option instead.
+The Windows installer is currently unsigned. SmartScreen can warn when a publisher is unknown. A matching checksum confirms integrity relative to the published checksum but does not establish publisher reputation, signing or safety. Keep Windows security enabled; if your OS or organization blocks the installer, use the browser or Node.js option instead. See [code signing readiness and independent release verification](CODE_SIGNING.md).
 
 ## Terminal — Node.js 22 or newer
 
