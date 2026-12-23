@@ -14,7 +14,7 @@ export function WebGithubConnectPanel({onGraph,onResetGraph}:{onGraph:(graph:Aut
  const [session,setSession]=useState<WebGithubDiscovery|OAuthGithubDiscovery|null>(null)
  const [repository,setRepository]=useState(''),[branch,setBranch]=useState(''),[consent,setConsent]=useState(false)
  const [busy,setBusy]=useState(false),[message,setMessage]=useState('')
- const [tokenPresent,setTokenPresent]=useState(false),[advanced,setAdvanced]=useState(false)
+ const [tokenPresent,setTokenPresent]=useState(false),[advanced,setAdvanced]=useState(false),[oauthPending,setOAuthPending]=useState(false)
  const tokenInput=useRef<HTMLInputElement>(null),sessionToken=useRef<string|null>(null),expiry=useRef(0),request=useRef<AbortController|null>(null)
  useEffect(()=>()=>{request.current?.abort();sessionToken.current=null;void bridge?.githubDisconnect().catch(()=>{})},[bridge])
  function disconnect(){
@@ -22,7 +22,7 @@ export function WebGithubConnectPanel({onGraph,onResetGraph}:{onGraph:(graph:Aut
   if(tokenInput.current)tokenInput.current.value='';setTokenPresent(false)
  }
  async function connect(){
-  if(busy||!consent||!tokenInput.current?.value)return
+  if(oauthPending||busy||!consent||!tokenInput.current?.value)return
   const token=tokenInput.current.value
   tokenInput.current.value='';setTokenPresent(false)
   const controller=new AbortController();request.current=controller
@@ -34,8 +34,11 @@ export function WebGithubConnectPanel({onGraph,onResetGraph}:{onGraph:(graph:Aut
   }catch(error){if(!controller.signal.aborted){sessionToken.current=null;setMessage(error instanceof Error?error.message:'GitHub connection failed.')}}
   finally{if(!controller.signal.aborted){request.current=null;setBusy(false);setConsent(false)}}
  }
- async function connectOAuth(grant:OAuthGrant){
+ async function connectOAuth(grant:OAuthGrant,signal:AbortSignal){
   const controller=new AbortController();request.current=controller
+  const cancelDiscovery=()=>{controller.abort();void bridge?.githubDisconnect().catch(()=>{});setBusy(false);request.current=null}
+  signal.addEventListener('abort',cancelDiscovery,{once:true})
+  if(signal.aborted){cancelDiscovery();return}
   setBusy(true);setMessage('Discovering repositories from eligible read-only GitHub App installations…')
   try{
    const result=bridge?await bridge.oauthGithubDiscover({token:grant.accessToken,consent:true}):await discoverOAuthGithub({token:grant.accessToken,signal:controller.signal})
@@ -43,7 +46,7 @@ export function WebGithubConnectPanel({onGraph,onResetGraph}:{onGraph:(graph:Aut
    sessionToken.current=grant.accessToken;expiry.current=Date.now()+grant.expiresIn*1000;setSession(result)
    setMessage(result.repositories.length?'Account authorized. Select a repository.':'Account authorized, but no eligible repositories. Install DevAtlas GitHub App on the repository first.')
   }catch{if(!controller.signal.aborted)setMessage('GitHub App discovery failed. Check the installation and read-only Contents/Metadata permissions.')}
-  finally{if(!controller.signal.aborted){request.current=null;setBusy(false);setConsent(false)}}
+  finally{signal.removeEventListener('abort',cancelDiscovery);if(!controller.signal.aborted){request.current=null;setBusy(false);setConsent(false)}}
  }
  async function importRepo(){
   const token=sessionToken.current
@@ -67,14 +70,14 @@ export function WebGithubConnectPanel({onGraph,onResetGraph}:{onGraph:(graph:Aut
  }
  return <div className="full-stack-pane connection-panel" aria-label="GitHub web connection">
   {!session?<><h3>1. Authorize GitHub</h3>
-  <ProviderOAuthButton provider="github" disabled={busy} onGrant={connectOAuth}/>
+  <ProviderOAuthButton provider="github" disabled={busy} onPending={setOAuthPending} onGrant={connectOAuth}/>
   <a href="https://github.com/settings/installations" target="_blank" rel="noopener noreferrer">Manage GitHub App repository access ↗</a>
   <details className="oauth-advanced" open={advanced} onToggle={e=>setAdvanced(e.currentTarget.open)}><summary>Advanced: connect using an access token</summary>
   <div className="oauth-advanced-fields"><p>Use a short-lived fine-grained access token with read-only Contents and Metadata permissions for the repositories you choose. Never enter your password or a classic token.</p>
   <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Create a fine-grained token ↗</a>
-  <label className="full-stack-search">Fine-grained GitHub access token<input ref={tokenInput} onChange={e=>setTokenPresent(Boolean(e.target.value))} disabled={busy} type="password" autoComplete="off" maxLength={300} placeholder="github_pat_…"/></label>
+  <label className="full-stack-search">Fine-grained GitHub access token<input ref={tokenInput} onChange={e=>setTokenPresent(Boolean(e.target.value))} disabled={busy||oauthPending} type="password" autoComplete="off" maxLength={300} placeholder="github_pat_…"/></label>
   <label className="connection-consent"><input type="checkbox" disabled={busy} checked={consent} onChange={e=>setConsent(e.target.checked)}/> I authorize read-only discovery of repositories available to this token. Source is not downloaded yet.</label>
-  <button className="primary-button" disabled={busy||!consent||!tokenPresent} onClick={()=>void connect()}>{busy?'Authorizing…':'Authorize & list repositories'}</button></div></details></>:<>
+  <button className="primary-button" disabled={busy||oauthPending||!consent||!tokenPresent} onClick={()=>void connect()}>{busy?'Authorizing…':'Authorize & list repositories'}</button></div></details></>:<>
   <p className="connection-connected">Connected as {session.account}</p>
   <h3>2. Select a repository</h3>
   {session.truncated&&<p role="status">Showing a bounded discovery list (up to 500 repositories).</p>}

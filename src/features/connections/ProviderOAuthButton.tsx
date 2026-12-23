@@ -3,7 +3,7 @@ import {getDesktopConnections} from '../../lib/desktopConnections'
 import {authorizationUrl,exchangeOAuthCode,getOAuthConfiguration,newOauthVerifier,oauthChallenge,oauthState,validAuthorizationCode} from '../../lib/intelligence/oauthProtocol.mjs'
 import type {OAuthProvider,OAuthGrant} from '../../lib/intelligence/oauthProtocol.mjs'
 const labels={github:'Continue with GitHub',supabase:'Connect Supabase',firebase:'Continue with Google'}
-export function ProviderOAuthButton({provider,onGrant,disabled=false}:{provider:OAuthProvider;onGrant:(grant:OAuthGrant)=>void|Promise<void>;disabled?:boolean}){
+export function ProviderOAuthButton({provider,onGrant,onPending,disabled=false}:{provider:OAuthProvider;onGrant:(grant:OAuthGrant,signal:AbortSignal)=>void|Promise<void>;onPending?:(pending:boolean)=>void;disabled?:boolean}){
  const bridge=getDesktopConnections()
  const [config,setConfig]=useState<{clientId:string;installUrl?:string}|null>(null),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[message,setMessage]=useState('')
  const request=useRef<AbortController|null>(null),popup=useRef<Window|null>(null)
@@ -16,12 +16,12 @@ export function ProviderOAuthButton({provider,onGrant,disabled=false}:{provider:
    const settings=bridge?await bridge.oauthConfig():await getOAuthConfiguration({signal:controller.signal})
    if(alive)setConfig(settings[provider])
   }catch{if(alive)setMessage('Direct authorization is temporarily unavailable.')}finally{if(alive)setLoading(false)}})()
-  return()=>{alive=false;controller.abort();request.current?.abort();popup.current?.close();if(request.current)void bridge?.oauthCancel().catch(()=>{})}
+  return()=>{alive=false;controller.abort();request.current?.abort();popup.current?.close();if(request.current)void bridge?.oauthCancel().catch(()=>{});onPending?.(false)}
  },[provider,bridge,supported])
- function cancel(){request.current?.abort();request.current=null;popup.current?.close();popup.current=null;void bridge?.oauthCancel().catch(()=>{});setBusy(false);setMessage('Authorization canceled.')}
+ function cancel(){request.current?.abort();request.current=null;popup.current?.close();popup.current=null;void bridge?.oauthCancel().catch(()=>{});setBusy(false);onPending?.(false);setMessage('Authorization canceled.')}
  async function connect(){
   if(busy||disabled||!config)return
-  const controller=new AbortController();request.current=controller;setBusy(true);setMessage('Complete the account authorization in your browser.')
+  const controller=new AbortController();request.current=controller;setBusy(true);onPending?.(true);setMessage('Complete the account authorization in your browser.')
   let channel:BroadcastChannel|null=null,timer:number|undefined,messageListener:((event:MessageEvent)=>void)|null=null
   try{
    let grant:OAuthGrant
@@ -47,10 +47,10 @@ export function ProviderOAuthButton({provider,onGrant,disabled=false}:{provider:
     grant=await exchangeOAuthCode(provider,code,verifier,{signal:controller.signal})
    }
    if(controller.signal.aborted)return
-   await onGrant(grant)
+   await onGrant(grant,controller.signal)
    if(!controller.signal.aborted)setMessage('')
   }catch{if(!controller.signal.aborted)setMessage('Authorization did not complete. Check popup, consent, provider setup and network.')}
-  finally{if(timer!==undefined)clearTimeout(timer);channel?.close();if(messageListener)window.removeEventListener('message',messageListener);popup.current?.close();popup.current=null;if(!controller.signal.aborted){setBusy(false);request.current=null}}
+  finally{if(timer!==undefined)clearTimeout(timer);channel?.close();if(messageListener)window.removeEventListener('message',messageListener);popup.current?.close();popup.current=null;if(!controller.signal.aborted){setBusy(false);request.current=null;onPending?.(false)}}
  }
  return <div className="oauth-primary">
   <div className="oauth-primary-copy"><strong>Connect your account</strong><p>Authorize read-only access using the provider’s own sign-in page. DevAtlas never asks for your account password.</p></div>

@@ -32,7 +32,9 @@ try{
   const code='mock-'+provider+'-code'
   codes.set(code,u.searchParams.get('code_challenge'))
   const callback=new URL(OAUTH_CALLBACK);callback.searchParams.set('state',u.searchParams.get('state'));callback.searchParams.set('code',code)
-  await route.fulfill({status:302,headers:{location:callback.href}})
+  // A scripted mock authorization page makes a fresh navigation, so Playwright
+  // intercepts the hosted callback assets (redirect chains can bypass routing).
+  await route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><script>location.replace('+JSON.stringify(callback.href)+')</script>'})
  })
  await context.route(OAUTH_BROKER,async route=>{
   const req=route.request()
