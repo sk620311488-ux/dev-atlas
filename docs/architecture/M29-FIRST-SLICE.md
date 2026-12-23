@@ -10,7 +10,7 @@ DevAtlas checks the installation's reported permissions and rejects any installa
 
 ## Desktop device authorization and import
 
-In the Windows desktop **Authorized GitHub** screen, enter the public client ID of the read-only GitHub App you registered. Choose consent, click **Sign in with GitHub**, open the fixed verification page in your system browser, and enter the displayed one-time code. Review the provider's permissions. After GitHub authorization, choose an eligible installation, repository and branch, explicitly consent to reading source, and import the graph. The Windows bridge exposes only status and metadata, not credentials. Disconnect or leave the screen to clear the local session; separately clear the imported graph if you no longer need it. The static web build cannot perform provider credential exchange; it supports local graph file import.
+In the Windows desktop **Authorized GitHub** screen, enter the public client ID of the read-only GitHub App you registered. Choose consent, click **Sign in with GitHub**, open the fixed verification page in your system browser, and enter the displayed one-time code. Review the provider's permissions. After GitHub authorization, choose an eligible installation, repository and branch, explicitly consent to reading source, and import the graph. The Windows bridge exposes only status and metadata, not credentials. Disconnect or leave the screen to clear the local session; separately clear the imported graph if you no longer need it. The web build supports direct read-only fine-grained PAT import and local graph file import; provider OAuth exchange remains desktop-only until a secure registered web callback is configured.
 
 ## Local CLI device authorization and import
 
