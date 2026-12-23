@@ -26,14 +26,14 @@ export function WebGithubConnectPanel({onGraph}:{onGraph:(graph:AuthorizedGithub
   finally{if(!controller.signal.aborted){request.current=null;setBusy(false);setConsent(false)}}
  }
  return <div className="full-stack-pane connection-panel" aria-label="GitHub web connection">
-  <h3>Connect GitHub · Web</h3>
+  <h3>Authorize GitHub with token</h3>
   <p>Import a private repository with a short-lived fine-grained access token. Select only the intended repository and grant Contents and Metadata read access. Never enter your GitHub password or a classic token.</p>
   <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Create a fine-grained token ↗</a>
   <label className="full-stack-search">Repository<input disabled={busy} value={repository} onChange={e=>{setRepository(e.target.value);setConsent(false)}} placeholder="owner/repository" maxLength={140} autoComplete="off"/></label>
   <label className="full-stack-search">Branch (optional)<input disabled={busy} value={branch} onChange={e=>{setBranch(e.target.value);setConsent(false)}} placeholder="Default branch" maxLength={256} autoComplete="off"/></label>
   <label className="full-stack-search">Fine-grained GitHub access token<input ref={tokenInput} onChange={e=>setTokenPresent(Boolean(e.target.value))} disabled={busy} type="password" autoComplete="off" maxLength={300} placeholder="github_pat_…"/></label>
   <label className="connection-consent"><input type="checkbox" disabled={busy} checked={consent} onChange={e=>setConsent(e.target.checked)}/> I authorize DevAtlas to read this repository's supported source and analyze it in my browser.</label>
-  <button className="primary-button" disabled={busy||!consent||!tokenPresent||!repository.trim()} onClick={()=>void connect()}>{busy?'Connecting…':'Connect & import graph'}</button>
+  <button className="primary-button" disabled={busy||!consent||!tokenPresent||!repository.trim()} onClick={()=>void connect()}>{busy?'Authorizing…':'Authorize & build graph'}</button>
   {busy&&<button className="secondary-button" onClick={cancel}>Cancel request</button>}
   {message&&<p role="status" className="full-stack-status">{message}</p>}
   <p>Requests go directly to GitHub; tokens are never saved. Use only restricted disposable tokens. OAuth account sign-in remains available through the desktop device flow with a registered GitHub App.</p>

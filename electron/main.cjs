@@ -75,7 +75,7 @@ function createWindow() {
 }
 
 async function verifyRenderer(window) {
-  const required=['Overview','Projects','Code Atlas','Full-stack Atlas','Atlas Graph','Git History','Pre-push Risk','Authorized GitHub','Backend Access','Knowledge Library','Technology Tracker','Timeline','Storage Health']
+  const required=['Overview','Projects','Code Atlas','Full-stack Atlas','Atlas Graph','Git History','Pre-push Risk','Connections','Knowledge Library','Technology Tracker','Timeline','Storage Health']
   const deadline=Date.now()+20000
   while(Date.now()<deadline){
     const ready=await window.webContents.executeJavaScript(`Boolean(document.querySelector('[data-nav="Overview"]')) && Array.from(document.styleSheets).some(s=>s.href?.includes('/assets/'))`)
@@ -96,6 +96,19 @@ async function verifyRenderer(window) {
           await new Promise(resolve=>setTimeout(resolve,100))
         }
         if(!found)throw new Error('Screen did not render: '+id)
+      }
+      // Verify all three authorization options open the real provider form.
+      await window.webContents.executeJavaScript(`document.querySelector('[data-nav="Connections"]').click()`)
+      async function waitForSelector(selector){
+        const until=Date.now()+5000
+        while(Date.now()<until){if(await window.webContents.executeJavaScript(`Boolean(document.querySelector(${JSON.stringify(selector)}))`))return;await new Promise(resolve=>setTimeout(resolve,100))}
+        throw new Error('Missing provider UI: '+selector)
+      }
+      for(const [provider,selector] of [['github','[aria-label="GitHub connection"]'],['supabase','[aria-label="Backend access"]'],['firebase','[aria-label="Backend access"]']]){
+        await waitForSelector('[data-provider="'+provider+'"] .provider-authorize')
+        await window.webContents.executeJavaScript(`document.querySelector(${JSON.stringify('[data-provider="'+provider+'"] .provider-authorize')}).click()`)
+        await waitForSelector(selector)
+        await window.webContents.executeJavaScript(`document.querySelector('.provider-heading button').click()`)
       }
       return
     }

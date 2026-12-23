@@ -6,13 +6,19 @@ New workspaces start empty; existing workspace records remain intact.
 
 ## Workspace UX
 - Four primary destinations: Overview, Projects, Code Atlas, Full-stack Atlas.
-- Nine additional tools grouped within More tools. Mobile navigation collapses
+- Eight additional tools grouped within More tools. Mobile navigation collapses
   after choosing a destination; the desktop sidebar remains available.
 - Backup and restore live under Storage & backup. Public downloads and waitlist
   remain on the product landing page, not repeated inside the workspace.
 - Local Code Atlas and Full-stack Atlas views retain their analysis during
   navigation; Full-stack analysis itself is session-only (reload requires another
   import). Provider screens unmount on navigation and remain optional.
+- One Connections hub presents GitHub, Supabase and Firebase with separate
+  Authorize buttons. GitHub supports device flow on desktop and scoped token
+  import on web or desktop. Supabase/Firebase use scoped one-shot tokens;
+  the graph is generated only after a successful read-only provider response.
+  Returning to the hub clears the graph and connection. Firebase graph is
+  project metadata, not a Firestore schema.
 - Multilingual Code Atlas relationships are persisted only with a matching
   repository index generation; older incomplete caches ask for a rescan.
 - Invalid records pause automatic writes rather than silently dropping data.
@@ -29,11 +35,11 @@ New workspaces start empty; existing workspace records remain intact.
 | Full-stack Atlas | Worker analysis fixture and layer path UI; static analyzer and MCP query tests | Real React/Flutter + API + SQL repo, dynamic routing, authentication and SDK patterns; inferred relationships are advisory |
 | Git History / Pre-push Risk | Local fixtures and report validation; installed renderer navigation | Test actual repo with several commits and a staged change; advisory does not block pushes |
 | GitHub public import | Mocked API behavior, import limits and parsing | Real repo subject to GitHub API availability/rate limits |
-| Authorized GitHub | Mocked device flow, consent/validation and read-only graph handling; desktop bridge smoke | Live owner-configured GitHub app device login and private-repo permission |
-| Supabase / Firebase | Mocked provider authorization and read-only metadata, SDK request validation | Live authorized project, scoped credentials, network/CORS; no database rows or modification |
+| Authorized GitHub | Mocked device flow, consent/validation and browser graph import with synthetic API responses; desktop bridge smoke | Live owner-configured GitHub app device login and private-repo permission |
+| Supabase / Firebase | Mocked provider authorization and read-only metadata, browser graph selection and credential discard | Live authorized project, scoped credentials, network/CORS; no database rows or modification |
 | MCP / CLI | Protocol/tool, input/limits, read-only fixtures; fresh CLI archive install and command smoke | Test a preferred MCP client against a real repo |
 | Waitlist | Local input and request-handling tests | One consented real submission and email delivery/notification workflow; not an account login |
-| Windows installer | CI builds x64 NSIS installer, installs to temporary directory and launches packaged renderer, checks all 13 navigation destinations and bridge; SHA-256 verified before publication | Actual Windows PC and SmartScreen behavior; unsigned installer |
+| Windows installer | CI builds x64 NSIS installer, installs to temporary directory and launches packaged renderer, checks all 12 navigation destinations, three authorization forms and bridge; SHA-256 verified before publication | Actual Windows PC and SmartScreen behavior; unsigned installer |
  
 Passing automated checks does not certify that all language patterns, providers,
 or machine configurations work. For distribution, use a small open source

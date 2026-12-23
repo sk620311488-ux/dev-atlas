@@ -1,0 +1,27 @@
+import {useState} from 'react'
+import {AuthorizedGithubAtlas} from '../authorized-github/AuthorizedGithubAtlas'
+import {BackendAccess} from '../backend/BackendAccess'
+import {getDesktopConnections} from '../../lib/desktopConnections'
+
+const providers=[
+ {id:'github',name:'GitHub',mark:'GH',description:'Map files, verified imports and architecture in a selected repository.',method:'Repository access'},
+ {id:'supabase',name:'Supabase',mark:'S',description:'Map API-exposed schema objects and their columns.',method:'Scoped management token'},
+ {id:'firebase',name:'Firebase',mark:'F',description:'Inspect authorized project metadata and state.',method:'Read-only OAuth token'},
+] as const
+type Provider=typeof providers[number]['id']
+export function Connections(){
+ const [selected,setSelected]=useState<Provider|null>(null)
+ const provider=providers.find(item=>item.id===selected)
+ return <section className="connections-workspace" aria-label="Provider connections">
+  {!provider?<><div className="connections-intro"><span className="connection-lock" aria-hidden="true">◈</span><div><h2>Connect only what you need</h2><p>Choose one provider to authorize and build a read-only graph. Nothing is connected by default.</p></div></div>
+   <div className="provider-grid">{providers.map(item=><article className="provider-card" data-provider={item.id} key={item.id}>
+    <div className="provider-card-header"><span className="provider-mark" aria-hidden="true">{item.mark}</span><span className="provider-method">Read-only</span></div>
+    <h3>{item.name}</h3><p>{item.description}</p><small>{item.id==='github'?(getDesktopConnections()?'Device flow or scoped token':'Scoped repository token'):item.method}</small>
+    <button className="primary-button provider-authorize" onClick={()=>setSelected(item.id)}>Authorize {item.name}<span aria-hidden="true">→</span></button>
+   </article>)}</div>
+   <div className="connection-privacy"><strong>Local &amp; optional</strong><p>Credentials are never saved in the workspace. Returning to this screen clears the selected connection and graph. You must authorize access to your own repository or project.</p></div></>:
+   <><div className="provider-heading"><button className="secondary-button" onClick={()=>setSelected(null)}>← All connections</button><span className="provider-context" data-provider={provider.id}><span className="provider-mark" aria-hidden="true">{provider.mark}</span>{provider.name}</span></div>
+    {provider.id==='github'?<AuthorizedGithubAtlas/>:<BackendAccess key={provider.id} fixedProvider={provider.id}/>}
+   </>}
+ </section>
+}

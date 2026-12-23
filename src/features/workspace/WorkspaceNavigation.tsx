@@ -13,8 +13,7 @@ const toolGroups = [
   {label:'Git & connections',tools:[
     {id:'Git History',label:'Git history',icon:'◷'},
     {id:'Pre-push Risk',label:'Pre-push risk',icon:'↗'},
-    {id:'Authorized GitHub',label:'GitHub access',icon:'◇'},
-    {id:'Backend Access',label:'Backend access',icon:'▤'},
+    {id:'Connections',label:'Connections',icon:'◇'},
   ]},
   {label:'Workspace',tools:[
     {id:'Knowledge Library',label:'Knowledge library',icon:'▤'},

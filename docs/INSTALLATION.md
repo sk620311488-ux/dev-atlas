@@ -47,3 +47,7 @@ npm run dev
 ```
 
 Maintainers can build the terminal archive with `npm run build` then `node scripts/package-cli.mjs` (Linux CI). The Pages workflow builds and publishes the tarball and checksum with the site. Bump the terminal distribution version when changing its published content. No package registry publishing or custom domain is configured.
+
+### Connect a provider
+
+In the workspace, choose **More tools → Connections** (or the Overview connection shortcut). Select **Authorize GitHub**, **Authorize Supabase**, or **Authorize Firebase**. Use a registered GitHub App device flow on Windows or a narrowly scoped, short-lived token where supported. Explicitly consent to the one-repository or one-project read. Successful authorization generates a local metadata graph; returning to Connections clears it. Supabase can show OpenAPI-exposed objects and columns, while Firebase only exposes project ID and state in this release. No shared OAuth clients, service-role keys, or automatic access to project data. Browser provider requests may need the Windows fallback if blocked by CORS.

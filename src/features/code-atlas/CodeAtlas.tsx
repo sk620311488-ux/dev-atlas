@@ -416,7 +416,7 @@ export function CodeAtlas() {
             <input value={githubBranch} onChange={(event) => setGithubBranch(event.target.value)} placeholder="Branch (optional; default branch if blank)" aria-label="GitHub branch" />
             <button type="button" onClick={importFromGitHub} disabled={busy || !githubUrl.trim()}>{isImportingGitHub ? 'Importing…' : 'Import GitHub repo'}</button>
           </div>
-          <p className="github-import-note">Public repositories need no token · GitHub API rate limits apply · for private repositories, use the separate Authorized GitHub workspace.</p>
+          <p className="github-import-note">Public repositories need no token · GitHub API rate limits apply · for private repositories, open More tools → Connections → GitHub.</p>
         </details>
         <div className="repository-import-heading">
           <div>

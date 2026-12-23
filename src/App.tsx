@@ -10,8 +10,7 @@ import { TechnologyTracker } from './features/technologies/TechnologyTracker'
 import { Timeline } from './features/timeline/Timeline'
 import { WorkspaceHealth } from './features/recovery/WorkspaceHealth'
 import { PrePushAtlas } from './features/pre-push/PrePushAtlas'
-import { BackendAccess } from './features/backend/BackendAccess'
-import { AuthorizedGithubAtlas } from './features/authorized-github/AuthorizedGithubAtlas'
+import { Connections } from './features/connections/Connections'
 import { GitHistoryAtlas } from './features/git-history/GitHistoryAtlas'
 import { FullStackAtlas } from './features/full-stack/FullStackAtlas'
 import { CodeAtlas } from './features/code-atlas/CodeAtlas'
@@ -123,8 +122,7 @@ function Workspace({onHome}: {onHome?: () => void}) {
     'Code Atlas': 'Explore your software visually.',
     'Full-stack Atlas': 'Trace your application layers.',
     'Git History': 'Explore local repository history.',
-    'Authorized GitHub': 'Inspect an authorized repository.',
-    'Backend Access': 'Connect a backend provider.',
+    Connections: 'Connect your tools.',
     'Pre-push Risk': 'Review potential changes before pushing.',
     'Knowledge Library': 'Your knowledge, organised.',
     'Technology Tracker': 'Your technology stack, mapped.',
@@ -138,8 +136,7 @@ function Workspace({onHome}: {onHome?: () => void}) {
     'Code Atlas': 'A Blueprint-inspired canvas for understanding code architecture.',
     'Full-stack Atlas': 'Inspect source-backed API, service and data relationships.',
     'Git History': 'Inspect locally captured commits and observed reference changes.',
-    'Authorized GitHub': 'Connect or open a local authorized GitHub graph.',
-    'Backend Access': 'Optional read-only provider metadata.',
+    Connections: 'Authorize GitHub, Supabase or Firebase on demand.',
     'Pre-push Risk': 'Open an explicitly generated local advisory.',
     'Knowledge Library': 'Collect technical notes and connect them to your projects.',
     'Technology Tracker': 'Explore technologies across all your projects.',
@@ -177,6 +174,7 @@ function Workspace({onHome}: {onHome?: () => void}) {
               <button className="workspace-start-card workspace-start-primary" data-quick="Code Atlas" onClick={()=>navigate('Code Atlas')}><span className="start-icon" aria-hidden="true">⌘</span><div><strong>Explore a repository</strong><p>Import files or a public GitHub repository, then inspect verified imports.</p></div><span className="start-arrow" aria-hidden="true">→</span></button>
               <button className="workspace-start-card" data-quick="Full-stack Atlas" onClick={()=>navigate('Full-stack Atlas')}><span className="start-icon" aria-hidden="true">⇄</span><div><strong>Trace application layers</strong><p>Follow supported frontend, API, service and database connections.</p></div><span className="start-arrow" aria-hidden="true">→</span></button>
             </section>
+            <button type="button" className="workspace-connections-link" onClick={()=>navigate('Connections')}><span aria-hidden="true">◇</span><span>Connect GitHub, Supabase or Firebase</span><span aria-hidden="true">→</span></button>
             <section className="stats-grid workspace-stats" aria-label="Workspace summary">
               <article className="stat-card"><span>Total projects</span><strong>{projects.length}</strong></article>
               <article className="stat-card"><span>In progress</span><strong>{inProgressCount}</strong></article>
@@ -192,10 +190,8 @@ function Workspace({onHome}: {onHome?: () => void}) {
             null
           ) : activeNav === 'Git History' ? (
             <GitHistoryAtlas />
-          ) : activeNav === 'Authorized GitHub' ? (
-            <AuthorizedGithubAtlas />
-          ) : activeNav === 'Backend Access' ? (
-            <BackendAccess />
+          ) : activeNav === 'Connections' ? (
+            <Connections />
           ) : activeNav === 'Pre-push Risk' ? (
             <PrePushAtlas />
           ) : activeNav === 'Knowledge Library' ? (
