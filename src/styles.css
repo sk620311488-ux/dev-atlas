@@ -807,3 +807,19 @@ button{cursor:pointer}
 .app-shell[data-theme=dark] :is(.full-stack-node-list button,.full-stack-layers button)[data-layer]{border-left-color:var(--layer-accent);background:color-mix(in srgb,var(--layer-accent) 10%,#1c2935)}
 .app-shell[data-theme=dark] .connection-panel a{color:#9bcbf0}
 @media(max-width:680px){.workspace-theme{padding:4px 6px}.workspace-theme select{font-size:12px}.workspace-data-button{display:none}.main-panel .topbar{gap:8px}.main-panel .breadcrumb{min-width:0;overflow-wrap:anywhere}.repository-layer-grid{gap:6px}.repository-layer-card{padding:9px}.repository-layer-card strong{font-size:21px}.repository-layer-card span{font-size:12px}.repository-relation{grid-template-columns:minmax(0,1fr);gap:4px}.repository-relation-arrow{display:flex;justify-content:center;align-items:center;gap:8px}.repository-relation-arrow b{transform:rotate(90deg)}.repository-attached{padding:7px}.repository-architecture{min-width:0}}
+
+/* Provider sign-in is primary; manual credentials stay in a collapsed advanced control. */
+.oauth-primary{display:grid;gap:12px;padding:15px;border:1px solid var(--workspace-border);border-radius:10px;background:color-mix(in srgb,var(--workspace-surface) 95%,#88aa74);min-width:0}
+.oauth-primary-copy{display:grid;gap:5px}.oauth-primary-copy strong{font-size:16px;color:var(--workspace-ink)}
+.oauth-action{min-height:44px;max-width:320px;justify-content:space-between;gap:20px}
+.oauth-unavailable{font-size:12px;color:var(--workspace-muted)}
+.oauth-advanced{margin:8px 0;border:1px solid var(--workspace-border);border-radius:8px;padding:12px;min-width:0}
+.oauth-advanced>summary{cursor:pointer;font-weight:650;font-size:13px;color:var(--workspace-ink)}
+.oauth-advanced[open]>summary{margin-bottom:12px}
+.oauth-advanced-fields{display:grid;gap:12px;min-width:0}
+.app-shell[data-theme=dark] .connection-auth-details>summary{color:#c3d2df}
+.app-shell[data-theme=dark] .oauth-advanced>summary{color:#d8e4ee}
+.app-shell[data-theme=dark] .oauth-primary{background:#22313e}
+.app-shell[data-theme=dark] .connection-panel input::placeholder{color:#96a9ba}
+.app-shell[data-theme=dark] .connection-connected{color:#b9d9a5}
+@media(max-width:680px){.oauth-action{width:100%;max-width:none}.oauth-primary{padding:12px}.oauth-advanced{padding:10px}}

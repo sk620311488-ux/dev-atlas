@@ -1,6 +1,6 @@
-# DevAtlas 0.3.3 — release readiness
+# DevAtlas 0.3.4 — release readiness
 
-This release adds guided repository discovery, application-layer classification, optional associated backend metadata and an app-wide theme preference. Web,
+This release adds provider-account OAuth implementation with an explicit owner-configuration gate, advanced token fallback and improved dark-mode authorization contrast. Existing guided discovery, graph and theme features remain. Web,
 local terminal and packaged Windows use the same production React workspace.
 New workspaces start empty; existing workspace records remain intact.
 
@@ -61,3 +61,7 @@ The public repository and immutable Windows release are available. See
 [code signing readiness](CODE_SIGNING.md) for the independent published
 installer checksum/signature verifier and the conditions to enable a future
 trusted signing process. The currently released installer is unsigned.
+
+## OAuth activation gate
+
+The primary buttons stay disabled until the corresponding registered provider is enabled in the isolated OAuth function. Mocked tests are not real-provider sign-in certification. See [owner setup](OAUTH_SETUP.md).

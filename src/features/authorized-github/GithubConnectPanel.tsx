@@ -7,7 +7,7 @@ import type {AuthorizedGithubGraph} from '../../lib/intelligence/authorizedGithu
 
 export function GithubConnectPanel({onGraph,onResetGraph}:{onGraph:(graph:AuthorizedGithubGraph)=>void;onResetGraph:()=>void}){
  const bridge=getDesktopConnections()
- const [tokenMode,setTokenMode]=useState(false)
+ const [tokenMode,setTokenMode]=useState(true)
  const [state,setState]=useState<GithubConnectionState|null>(null)
  const [clientId,setClientId]=useState(''),[consent,setConsent]=useState(false)
  const [repo,setRepo]=useState(''),[branch,setBranch]=useState(''),[importConsent,setImportConsent]=useState(false)
@@ -41,7 +41,7 @@ export function GithubConnectPanel({onGraph,onResetGraph}:{onGraph:(graph:Author
  }
  const busy=working||Boolean(state?.busy)
  if(!bridge)return <WebGithubConnectPanel onGraph={onGraph} onResetGraph={onResetGraph}/>
- if(tokenMode)return <><div className="connection-mode"><button className="secondary-button" onClick={()=>{onResetGraph();setTokenMode(false)}}>Use GitHub device flow instead</button></div><WebGithubConnectPanel onGraph={onGraph} onResetGraph={onResetGraph}/></>
+ if(tokenMode)return <div aria-label="GitHub connection"><WebGithubConnectPanel onGraph={onGraph} onResetGraph={onResetGraph}/><details className="oauth-advanced"><summary>Advanced: GitHub App device authorization</summary><button className="secondary-button" onClick={()=>{onResetGraph();setTokenMode(false)}}>Use device flow with a registered app</button></details></div>
  return <div className="full-stack-pane connection-panel" aria-label="GitHub connection">
   <h3>1. Authorize GitHub</h3>
   <p>Authorize a GitHub App with device flow enabled and read-only Contents and Metadata access. GitHub credentials stay in the desktop main process.</p>
@@ -49,7 +49,7 @@ export function GithubConnectPanel({onGraph,onResetGraph}:{onGraph:(graph:Author
    <label className="full-stack-search">GitHub App client ID<input value={clientId} onChange={e=>setClientId(e.target.value)} placeholder="Iv1… or Ov23…" maxLength={100} autoComplete="off"/></label>
    <label className="connection-consent"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/> I consent to read-only repository authorization.</label>
    <button className="primary-button" disabled={busy||!consent||clientId.trim().length<6} onClick={()=>void action(()=>bridge.githubStart({clientId:clientId.trim(),consent:true}),setState)}>Authorize GitHub device flow</button>
-   <button className="secondary-button" disabled={busy} onClick={()=>setTokenMode(true)}>Use access token instead</button>
+   <button className="secondary-button" disabled={busy} onClick={()=>setTokenMode(true)}>Back to account authorization</button>
   </>}
   {state?.phase==='authorizing'&&<p role="status">Requesting a device code…</p>}
   {state?.phase==='waiting'&&state.code&&<div className="connection-device"><p>Enter this one-time code on GitHub. Do not share it.</p><code>{state.code.userCode}</code><button className="primary-button" onClick={()=>void action(()=>bridge.githubOpenVerification(),()=>setMessage('GitHub verification opened in your system browser.'))}>Open GitHub verification</button><p>Waiting for your authorization…</p></div>}

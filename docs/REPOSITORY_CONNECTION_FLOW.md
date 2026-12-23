@@ -3,9 +3,7 @@
 DevAtlas uses the same workspace on GitHub Pages, the terminal-hosted UI and Windows.
 
 1. Open **Connections → Authorize GitHub**.
-2. Web: enter your own short-lived fine-grained GitHub token with read-only
-   Contents and Metadata access to selected repositories. Desktop additionally
-   offers device authorization for a registered read-only GitHub App.
+2. Choose Continue with GitHub when the owner has configured the registered GitHub App. The advanced section retains short-lived fine-grained tokens and desktop device authorization. See [OAuth owner setup](OAUTH_SETUP.md).
 3. Explicitly authorize **repository discovery**. The token flow lists at most
    500 accessible repositories in up to five metadata requests; the desktop
    device flow lists repositories in the selected eligible installation. Search
@@ -20,8 +18,7 @@ DevAtlas uses the same workspace on GitHub Pages, the terminal-hosted UI and Win
    evidence for both layers; architecture classifications are path and
    analyzer heuristics, not a complete compiler or runtime trace.
 6. Optionally select **Authorize Supabase** or **Authorize Firebase** within the
-   repository architecture view. Enter the project reference and appropriately
-   scoped short-lived provider token in the app. The project graph is displayed
+   repository architecture view. Choose a project after account authorization, or enter the project reference and scoped token from the advanced section. The project graph is displayed
    alongside the repository graph as an explicitly user-associated observation,
    not an asserted source-to-live-project binding. Supabase reads API-exposed
    schema metadata; Firebase reads project identity and state only. The

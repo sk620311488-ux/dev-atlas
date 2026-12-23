@@ -1,4 +1,4 @@
-import {allowsReadOnlyInstallation} from './githubDeviceAuthorization.mjs'
+import {allowsReadOnlyInstallation} from '../src/lib/intelligence/githubAppSession.mjs'
 
 import {isGithubFullName} from '../src/lib/intelligence/authorizedGithubContract.mjs'
 import {validBranch,scanAuthorizedRepository} from '../src/lib/intelligence/authorizedGithubScan.mjs'
