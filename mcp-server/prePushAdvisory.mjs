@@ -20,7 +20,7 @@ function parseIds(raw,length){
  if(!list.every(id=>isCommitId(id)&&id.length===length&&!zero(id)))throw new Error('Invalid local commit list.')
  return list
 }
-async function readTree(run,commit,deadline){
+export async function readTree(run,commit,deadline){
  const raw=await run(['ls-tree','-r','-z','-l',commit])
  const source=[];let incomplete=false,bytes=0,eligible=0
  for(const row of raw.split('\0').filter(Boolean)){
@@ -41,7 +41,7 @@ async function readTree(run,commit,deadline){
  }
  return {source,incomplete,eligible}
 }
-function graphFor(source){
+export function graphFor(source){
  const manifest=source.find(f=>f.path==='pubspec.yaml')
  const packageName=manifest?.content.match(/^name:\s*([A-Za-z0-9_]+)/m)?.[1]??''
  const goModules=source.filter(f=>f.path.split('/').at(-1)==='go.mod').flatMap(f=>{const module=f.content.match(/^module\s+([^\s]+)/m)?.[1];return module?[{module,directory:f.path.split('/').slice(0,-1).join('/')}]:[]})
@@ -58,7 +58,7 @@ function graphFor(source){
    return a&&b?[{from:a.evidence.path,to:b.evidence.path,type:e.type,status:e.status,path:e.evidence.path,line:e.evidence.lineStart,fromType:a.type,toType:b.type}]:[]
   })
  ]
- return {files:new Set(files.map(f=>f.path)),nodes:stack.nodes.map(n=>({type:n.type,path:n.evidence.path,line:n.evidence.lineStart,status:n.evidence.status})),relationships,unresolved:{architecture:stack.unresolved.length,imports:primary.unresolved.length+additional.unresolved.length},truncated:stack.summary.truncated}
+ return {architecture:stack,files:new Set(files.map(f=>f.path)),nodes:stack.nodes.map(n=>({type:n.type,path:n.evidence.path,line:n.evidence.lineStart,status:n.evidence.status})),relationships,unresolved:{architecture:stack.unresolved.length,imports:primary.unresolved.length+additional.unresolved.length},truncated:stack.summary.truncated}
 }
 function impact(graph,seeds){
  const matched=seeds.filter(p=>graph.files.has(p)),seedSet=new Set(matched)

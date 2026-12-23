@@ -56,6 +56,7 @@ test('MCP stdio server initializes and exposes repository and function-graph too
 
     const listed = await request(2, 'tools/list')
     const names = listed.result.tools.map((tool) => tool.name)
+    assert.equal(names.length,27)
     assert.ok(names.includes('get_repository_summary'))
     assert.ok(names.includes('get_intelligence_capabilities'))
     assert.ok(names.includes('get_full_stack_architecture'))
@@ -88,6 +89,29 @@ test('MCP stdio server initializes and exposes repository and function-graph too
     assert.equal(advisoryReport.status,'unavailable')
     assert.equal(advisoryReport.blocking,false)
     assert.match(advisoryReport.reasons[0],/opt-in/)
+    const queries=[
+      ['trace_frontend_to_database',{file_path:'client.js'}],
+      ['explain_data_flow',{file_path:'client.js'}],
+      ['get_api_backend_mapping',{}],
+      ['analyze_sql_impact',{table_name:'users'}],
+      ['get_edge_function_context',{function_name:'not-found'}],
+      ['get_cross_layer_impact',{file_path:'backend.js'}],
+    ]
+    for(const [i,[name,args]] of queries.entries()){
+      assert.ok(names.includes(name))
+      const response=await request(10+i,'tools/call',{name,arguments:args})
+      assert.equal(response.error,undefined)
+      assert.notEqual(response.result.isError,true,response.result.content[0].text)
+      const envelope=JSON.parse(response.result.content[0].text)
+      assert.equal(envelope.schemaVersion,1)
+      if(i===0)assert.equal(envelope.data.paths.length,1)
+    }
+    for(const [i,[name,args]] of [['get_commit_diff_summary',{commit_id:'1'.repeat(40)}],['compare_architecture_snapshots',{old_commit:'1'.repeat(40),new_commit:'2'.repeat(40)}]].entries()){
+      assert.ok(names.includes(name))
+      const response=await request(20+i,'tools/call',{name,arguments:args})
+      assert.equal(response.result.isError,true)
+      assert.match(response.result.content[0].text,/opt-in/)
+    }
     assert.match(stderr, /DevAtlas MCP server connected over stdio\./)
   } finally {
     if (child && child.exitCode === null) {

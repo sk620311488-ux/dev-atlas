@@ -46,7 +46,7 @@ A generic MCP configuration uses a command and argument list:
 
 Replace the example paths with the actual DevAtlas checkout and repository paths on the same computer. Restart the MCP client after changing its configuration. Configuration-file locations differ between MCP clients; follow the host application's current instructions.
 
-## Tool reference
+## Tool reference (27 registered tools)
 
 | Tool | Input | Result |
 |---|---|---|
@@ -69,6 +69,15 @@ Replace the example paths with the actual DevAtlas checkout and repository paths
 | `list_modules` | none | Module list and cross-module relationships |
 | `get_module` | `module_id` | Module files and relationships |
 | `get_file` | `file_path`, optional line range | A source excerpt of at most 200 lines |
+
+| `trace_frontend_to_database` | node_id or file_path; optional max_depth, limit | Candidate client → route/Edge Function → handler/service → SQL paths |
+| `explain_data_flow` | node_id or file_path; optional target_node_id, max_depth, limit | Ordered candidate steps and downstream context, with evidence |
+| `get_api_backend_mapping` | optional file_path, limit | Literal HTTP calls, route/handler candidates and unmatched calls |
+| `analyze_sql_impact` | table_name; optional max_depth, limit | Potential upstream/downstream context for a single declared SQL table |
+| `get_edge_function_context` | function_name; optional max_depth, limit | Local Edge Function invocations, entry handlers and data references |
+| `get_commit_diff_summary` | commit_id; optional limit | Opt-in first-parent/root path/status metadata; no patch bodies |
+| `get_cross_layer_impact` | node_id or file_path; optional max_depth, limit | Potential upstream affected nodes and downstream context |
+| `compare_architecture_snapshots` | old_commit, new_commit; optional limit | Opt-in immutable local commit architecture and verified import comparison |
 
 ## Shared intelligence contract and access policy
 
@@ -113,23 +122,22 @@ The inspector is an optional development utility; it is not required for normal 
 
 ## Automated protocol smoke test
 
-The Node test suite starts the MCP server as a child process against a temporary repository, performs the MCP initialize handshake, checks the registered tools (including the function-graph tools), and calls `get_file` to confirm that an indexed source excerpt is returned. This verifies the stdio protocol path in CI; host-specific configuration still needs a manual check in the target MCP client.
+The Node test suite starts the MCP server as a child process against a temporary repository, performs the MCP initialize handshake, checks all 27 registered tools, invokes the new cross-layer and commit query endpoints (including opt-in denial), and calls `get_file` to confirm that an indexed source excerpt is returned. This verifies the stdio protocol path in CI; host-specific configuration still needs a manual check in the target MCP client.
 
 
 ## Implementation sequence and safety gates
 
 The implemented first M27 slice is described in [M27 first slice](architecture/M27-FIRST-SLICE.md). The M28 opt-in history setup and limits are in [M28 first slice](architecture/M28-FIRST-SLICE.md). Set DEVATLAS_GIT_HISTORY=1 in the local MCP process environment to enable history queries, and configure DEVATLAS_GIT_HISTORY_STORE only for saved snapshot queries. See [M29 optional authorization](architecture/M29-FIRST-SLICE.md) for the local GitHub App device flow and opt-in snapshot query. The broader design and acceptance criteria for the next cross-layer and Git milestones are in [M27–M30 Implementation Plan](architecture/M27-M30-IMPLEMENTATION-PLAN.md). The plan preserves local MCP access without a DevAtlas account and requires evidence-backed, bounded, read-only analysis by default.
 
-## Planned MCP expansion (not implemented)
+## M31 cross-layer and commit intelligence
 
-The current MCP server exposes only the tools listed earlier in this document. The following is a roadmap direction; candidate tools below are not registered in the current server.
+All ten named M31 roadmap tools are now registered (eight added in M31; timeline and push advisory already existed). Call `get_intelligence_capabilities` or MCP `tools/list` to discover the 27 tools.
 
-The long-term goal is a unified, shared DevAtlas analysis engine serving the visual workspace, desktop app, and compatible IDEs/coding agents through MCP. Proposed capability groups are architecture intelligence; full-stack frontend/API/backend/SQL/database/edge-function tracing; data-flow explanation; optional local Git history; pre-push change-risk analysis; and authorized GitHub repository discovery/import.
+Cross-layer queries use the full cached bounded snapshot, not a truncated display response. Select exactly one current `node_id` (from the architecture graph) or exact repository-relative `file_path` where required. The trace and explanation tools accept at most 30 paths; other query limits are 1–100, and traversal depth is 1–12. Read the `data.truncated`, `data.sourcePartial`, unresolved entries, coverage and evidence fields. An empty path is not proof that a relationship does not exist. Refresh after source changes.
 
-Candidate future tool names include `trace_frontend_to_database`, `explain_data_flow`, `get_api_backend_mapping`, `analyze_sql_impact`, `get_edge_function_context`, `get_git_change_timeline`, `get_commit_diff_summary`, `analyze_push_risk`, `get_cross_layer_impact`, and `compare_architecture_snapshots`. These are placeholders, not available tools.
+Commit queries require full nonzero local commit hashes and explicit `DEVATLAS_GIT_HISTORY=1` in the owner-controlled process environment. Snapshot comparison includes verified local file imports and inferred cross-layer relationships; it does not check out commits, fetch objects, write Git data, or expose patch bodies. See [M31 intelligence contract](architecture/M31-INTELLIGENCE-CONTRACT.md).
 
-Future tools should return bounded structured results with file/line evidence and distinguish verified, inferred, unresolved, and runtime-observed relationships. New tools should be read-only by default. GitHub write operations, Git hook installation, and push blocking require separate explicit permission. Static analysis must not be presented as a guarantee of runtime correctness. Research references include CodeQL, OpenGrok, Gource, Semgrep, and Backstage; no source code is adopted without license and security review.
-
+Current coverage is bounded lexical analysis: JS/TS literal fetch/axios, Express-style routes and simple named handlers/services; simple literal SDK table and Edge Function calls (including Dart), conventional Supabase function entries, and SQL CREATE TABLE declarations. Unsupported/dynamic constructs may remain unresolved. No remote runtime observation, broad framework-level tracing, live GitHub discovery/import through MCP, or automatic Git hooks are claimed. GitHub authorization and optional backend metadata remain separate consented workflows.
 
 ### M30 pre-push advisory
 

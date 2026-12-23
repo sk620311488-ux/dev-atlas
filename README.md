@@ -41,7 +41,7 @@ DevAtlas does not require a DevAtlas account to use its core features. Local rep
 
 DevAtlas includes a local, read-only Model Context Protocol (MCP) server. MCP-compatible coding assistants can call DevAtlas tools against a repository on the developer's own machine.
 
-### Available tools
+### Available tools (27)
 
 | Tool | What the agent can do |
 |---|---|
@@ -57,6 +57,21 @@ DevAtlas includes a local, read-only Model Context Protocol (MCP) server. MCP-co
 | `list_modules` | List modules and verified cross-module relationships |
 | `get_module` | Inspect a module and its files |
 | `get_file` | Read a bounded source excerpt with line numbers |
+| `get_full_stack_architecture` | Inspect the bounded current cross-layer graph |
+| `get_git_change_timeline` | Inspect opt-in local commit timeline |
+| `get_git_commit_context` | Match changed paths to the current architecture snapshot |
+| `get_authorized_github_graph` | Read an explicitly configured authorized graph snapshot |
+| `analyze_push_risk` | Analyze immutable commits as a local dry-run advisory |
+| `list_backend_providers` | List optional backend provider capabilities |
+| `evaluate_backend_connection` | Check provider readiness without accepting credentials |
+| `trace_frontend_to_database` | Candidate client → route/Edge Function → handler/service → SQL paths |
+| `explain_data_flow` | Ordered candidate steps and downstream context, with evidence |
+| `get_api_backend_mapping` | Literal HTTP calls, route/handler candidates and unmatched calls |
+| `analyze_sql_impact` | Potential upstream/downstream context for a single declared SQL table |
+| `get_edge_function_context` | Local Edge Function invocations, entry handlers and data references |
+| `get_commit_diff_summary` | Opt-in first-parent/root path/status metadata; no patch bodies |
+| `get_cross_layer_impact` | Potential upstream affected nodes and downstream context |
+| `compare_architecture_snapshots` | Opt-in immutable local commit architecture and verified import comparison |
 
 The server uses the official MCP TypeScript server SDK and communicates over stdio. It does not require an API key or send repository source to a hosted AI service. The connected AI application still controls its own model and privacy settings.
 
@@ -217,14 +232,11 @@ The Windows desktop **Backend Access** screen accepts a scoped Supabase Manageme
 
 Run the local manual advisory before a push and open the JSON in **Pre-push Risk**. The tool compares the explicit old and new commit hashes, reports changed paths and potential upstream/downstream relationships, and is always advisory. Optional MCP exposes `analyze_push_risk`. See [M30 usage, safety and limits](docs/architecture/M30-FIRST-SLICE.md). Automatic hooks and blocking are not implemented.
 
-## Planned: broader unified DevAtlas MCP intelligence
+## Unified DevAtlas MCP intelligence (M31)
 
-The roadmap proposes making MCP the common agent-facing interface to DevAtlas analysis, so compatible IDEs and coding agents can query the same evidence-backed intelligence used by the visual workspace. Broader proposed capability groups: architecture intelligence; full-stack frontend → API → backend → SQL/database/edge-function tracing; data-flow explanation; optional local Git history; pre-push change-risk analysis; and authorized GitHub repository discovery/import. Existing MCP tools remain the implemented baseline.
+The local MCP server now registers **27 tools**, including every named M31 roadmap tool: frontend-to-database tracing, data-flow explanation, API/backend mapping, SQL impact, Edge Function context, commit diff summaries, cross-layer impact, architecture snapshot comparisons, Git timeline and pre-push advisory. The eight new tools have versioned evidence envelopes. See [complete tool reference](docs/MCP_AGENT_INTEGRATION.md) and [M31 contract](docs/architecture/M31-INTELLIGENCE-CONTRACT.md).
 
-Candidate future MCP tools include `trace_frontend_to_database`, `explain_data_flow`, `get_api_backend_mapping`, `analyze_sql_impact`, `get_edge_function_context`, `get_git_change_timeline`, `get_commit_diff_summary`, `analyze_push_risk`, `get_cross_layer_impact`, and `compare_architecture_snapshots`. These names are proposals and are not registered tools today.
-
-The intended architecture is a shared analysis engine with separate browser, desktop, and MCP interfaces. Existing tools and graph views remain available. Every relationship must carry source provenance and a status such as verified, inferred, unresolved, or runtime-observed. Static analysis cannot guarantee runtime behaviour. Research references include CodeQL, OpenGrok, Gource, Semgrep, and Backstage; these are research candidates, not bundled dependencies or copied code. Review license, provenance, maintenance, security, and compatibility before reuse.
-
+Local core queries require no account. Commit tools require explicit `DEVATLAS_GIT_HISTORY=1` and local immutable commit hashes. Results are bounded and static; dynamic runtime dispatch, broader framework support, live GitHub discovery/import through MCP and multi-client manual validation remain incomplete.
 
 ### Desktop download and DevAtlas waitlist
 

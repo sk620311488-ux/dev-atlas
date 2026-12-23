@@ -149,22 +149,19 @@ M27 and M28 first slices are merged. M29 implements optional GitHub App device a
 - Commit-pinned target and baseline graphs, changed paths, inferred cross-layer evidence, upstream impact/downstream context, and unresolved/partial flags.
 - Local JSON viewer and opt-in MCP tool. [M30 guide](docs/architecture/M30-FIRST-SLICE.md). Automatic hooks and blocking remain unimplemented.
 
-## M31 — Shared intelligence foundation (first implementation slice)
+## M31 — Shared intelligence foundation and named MCP tools
 
 - Added `src/lib/intelligence/contracts.mjs` with versioned analysis envelopes and validated evidence records (repository-relative paths, line ranges, analysis method, and verified/inferred/unresolved/runtime-observed statuses).
 - Added `src/lib/intelligence/accessPolicy.mjs` to make feature authentication and consent requirements explicit and testable.
 - Added the read-only MCP tool `get_intelligence_capabilities` so clients can discover the shared schema and access policy.
 - DevAtlas sign-in is not mandatory for local repository analysis, visual/local workflows, local MCP tools, or public GitHub import. Private GitHub access requires GitHub authorization only when explicitly requested. Optional cloud sync may require an account. Local Git history and pre-push blocking require opt-in.
-- Existing MCP tool result shapes remain unchanged for compatibility; complete analyzer refactoring and broad cross-layer tracing are not yet implemented.
-- Unit and protocol tests have been added; CI verification is pending.
+- Existing MCP tool result shapes remain unchanged for compatibility; the eight new named cross-layer/commit query tools use versioned envelopes. Broader framework-level tracing and complete analyzer migration are still incomplete.
+- Unit and stdio protocol tests cover the new query tools, including local Git opt-in and commit comparison.
 - Design record: [M31 intelligence contract](docs/architecture/M31-INTELLIGENCE-CONTRACT.md).
 
-## Unified MCP intelligence direction (planning only; not implemented)
+## Unified MCP intelligence implementation
 
-The proposed direction is to make MCP the common interface through which compatible IDEs and coding agents access DevAtlas intelligence, backed by a shared analysis engine also used by browser and desktop interfaces. Planned capability groups include architecture, full-stack frontend-to-database tracing, data-flow explanation, local Git history, pre-push change-risk analysis, and authorized GitHub repository discovery. Candidate tool names are design placeholders, not currently registered MCP tools. Existing MCP tools remain the implemented baseline.
-
-Potential research references: CodeQL, OpenGrok, Gource, Semgrep, and Backstage. No wholesale repository merge or third-party code adoption is implied; license, provenance, security, maintenance, and compatibility review are required before reuse.
-
+27 registered tools, including all ten named M31 roadmap tools. The new six architecture queries use the shared full-stack analyzer, including literal Supabase Edge Function/SQL references in JS/TS and Dart. Two new opt-in Git queries summarize first-parent/root changes and compare bounded immutable commit architectures. See [tool reference](docs/MCP_AGENT_INTEGRATION.md). Optional live GitHub discovery/import through MCP, cross-framework/runtime tracing and manual IDE integration verification remain future work.
 
 ## v0.3.0 release hardening
 

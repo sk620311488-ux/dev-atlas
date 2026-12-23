@@ -4,7 +4,10 @@ import type { FullStackFile, FullStackResult } from '../../lib/intelligence/full
 
 const layers = [
   ['api-client-call','API clients'],
+  ['edge-function-call','Edge invocations'],
+  ['database-client-call','Database clients'],
   ['backend-route','Routes'],
+  ['edge-function','Edge Functions'],
   ['backend-handler','Handlers'],
   ['backend-service','Services'],
   ['database-object','SQL objects'],
@@ -58,7 +61,7 @@ export function FullStackAtlas() {
         catch {skipped++}
       }
       if(generation!==run.current)return
-      if(!sources.length){setBusy(false);setMessage('No supported JavaScript, TypeScript or SQL files could be read.');return}
+      if(!sources.length){setBusy(false);setMessage('No supported JavaScript, TypeScript, Dart or SQL files could be read.');return}
       setMessage('Analyzing source relationships…')
       const worker=new Worker(new URL('./fullStack.worker.ts',import.meta.url),{type:'module'})
       activeWorker.current=worker
