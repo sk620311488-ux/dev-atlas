@@ -1,11 +1,13 @@
 import { createEvidenceRecord } from './contracts.mjs'
 
 export const FULL_STACK_LIMITS = Object.freeze({ files: 5000, fileBytes: 2 * 1024 * 1024, totalBytes: 100 * 1024 * 1024, nodes: 10000, edges: 20000, unresolved: 5000, tokens: 150000, totalTokens: 750000 })
-const SOURCE = /\.(?:[cm]?js|jsx|ts|tsx|sql)$/i
+const SOURCE = /\.(?:[cm]?js|jsx|ts|tsx|sql|dart)$/i
 const IGNORED = /(?:^|\/)(?:\.[^/]+|node_modules|dist|build|coverage|vendor|target|venv)(?:\/|$)/i
 const METHODS = new Set(['get','post','put','patch','delete','head','options','all'])
 const IDENT = /^[A-Za-z_$][\w$]*$/
 const TABLE = /^[A-Za-z_][\w]*(?:\.[A-Za-z_][\w]*)?$/
+const EDGE_NAME = /^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/
+const EDGE_ENTRY = /(?:^|\/)supabase\/functions\/([A-Za-z0-9][A-Za-z0-9_-]{0,79})\/index\.(?:[cm]?js|ts)$/i
 const ROUTE = /^\/(?!\/)[\w/:.-]{0,250}$/
 export function isFullStackSourcePath(path) {
   return typeof path === 'string' && path.length <= 1024 && !path.startsWith('/') && !/^[A-Za-z]:/.test(path) && !path.includes('\\') && !path.split('/').some(p => p === '..' || p === '.') && !IGNORED.test(path) && SOURCE.test(path)
@@ -97,9 +99,9 @@ export function analyzeFullStackArchitecture(inputFiles) {
     const scan=tokenize(item.content,sql)
     if(scan.truncated||tokenCount+scan.tokens.length>FULL_STACK_LIMITS.totalTokens){skipped++;truncated=true;continue}
     tokenCount+=scan.tokens.length
-    files.push({path,sql,tokens:scan.tokens})
+    files.push({path,sql,dart:/\.dart$/i.test(path),tokens:scan.tokens})
   }
-  const nodes=[], edges=[], unresolved=[], nodeIds=new Set(), edgeIds=new Set(), routes=new Map(), tables=new Map(), handlers=new Set()
+  const nodes=[], edges=[], unresolved=[], nodeIds=new Set(), edgeIds=new Set(), routes=new Map(), tables=new Map(), handlers=new Set(), edgeFunctions=new Map(), coveredOperations=new Set()
   const evidence=(path,token,status)=>createEvidenceRecord({path,lineStart:token.line,status})
   function addNode(id,type,label,path,token,status='inferred') {
     if(nodeIds.has(id))return id
@@ -160,7 +162,81 @@ export function analyzeFullStackArchitecture(inputFiles) {
     }
   }
   function candidatesFor(file,name){return [...(file.byName.get(name)||[]),...(file.imports.get(name)||[])]}
-  const queue=[]
+  const queue=[], bareTables=new Map()
+  const operationKey=(path,token)=>path+':'+token.offset
+  function tableMatches(name){
+    if(!TABLE.test(name||''))return []
+    // A bare name can refer to a qualified declaration only if there is one
+    // candidate across all schemas. Never assume a runtime search_path.
+    if(name.includes('.'))return tables.get(name)||[]
+    return bareTables.get(name)||[]
+  }
+  function dataOperation(file,i,owner){
+    const {tokens,path}=file, v=k=>tokens[k]?.v
+    if(!['db','supabase','client'].includes(v(i))||v(i-1)==='.'||v(i+1)!=='.')return
+    const token=tokens[i], key=operationKey(path,token)
+    if(coveredOperations.has(key))return
+    // A fixed SDK invocation only; do not resolve dynamically constructed names.
+    if(v(i+2)==='functions'&&v(i+3)==='.'&&v(i+4)==='invoke'&&v(i+5)==='('){
+      coveredOperations.add(key)
+      const name=tokens[i+6]?.literal
+      if(!EDGE_NAME.test(name||'')||![')',','].includes(v(i+7))){unknown('edge-function-call',path,token,'dynamic function','Function name is not a supported literal.');return}
+      const from=owner||addNode('edge-client:'+path+':'+token.offset,'edge-function-call',name,path,token)
+      const found=edgeFunctions.get(name)||[]
+      if(found.length===1)link(from,found[0],'invokes-edge-function',path,token,'Literal SDK name matches a single local Supabase function entry; deployment is not proven.')
+      else unknown('edge-function-match',path,token,name,found.length?'Multiple local function entries match.':'No local Supabase function entry matches.')
+      return
+    }
+    if(!['from','query'].includes(v(i+2))||v(i+3)!=='(')return
+    coveredOperations.add(key)
+    let name=tokens[i+4]?.literal, operation=v(i+2)==='from'?'table reference':'SQL query'
+    if(v(i+2)==='query'){
+      // Recognize a single static table target, not SQL text, parameters or
+      // dynamic expressions. Joins/subqueries/CTEs/multiple statements remain unknown.
+      const literal=name
+      const match=typeof literal==='string'&&!/\b(?:join|union|with|select\s+.*select)\b/i.test(literal)&&!/[;'"\x60]|--|\/\*/.test(literal)?
+        literal.match(/^\s*(?:select\s+[^()]+?\s+from\s+|insert\s+into\s+|update\s+|delete\s+from\s+)([A-Za-z_][\w]*(?:\.[A-Za-z_][\w]*)?)(?=\s|\(|$)/i):null
+      name=match?.[1]
+    }
+    if(!TABLE.test(name||'')||!(v(i+2)==='from'?v(i+5)===')':[')',','].includes(v(i+5)))){unknown('database-reference',path,token,'dynamic table','Table or query is dynamic or unsupported.');return}
+    const from=owner||addNode('data-client:'+path+':'+token.offset,'database-client-call',name,path,token)
+    const found=tableMatches(name)
+    if(found.length===1)link(from,found[0],'references-data',path,token,'Literal '+operation+' matches one SQL table declaration; database binding is not proven.')
+    else unknown('database-reference',path,token,name,'SQL table is missing, dynamic, or ambiguous.')
+  }
+  // Supabase's conventional function directory provides a candidate, never a
+  // claim that a function is deployed or that a named handler actually runs.
+  for(const file of files){
+    const name=EDGE_ENTRY.exec(file.path)?.[1]
+    if(!name||!file.tokens.length)continue
+    const id=addNode('edge-function:'+file.path,'edge-function',name,file.path,file.tokens[0])
+    if(!id)continue
+    const names=edgeFunctions.get(name)||[];names.push(id);edgeFunctions.set(name,names)
+    const v=i=>file.tokens[i]?.v
+    let found=false
+    for(let i=0;i<file.tokens.length;i++){
+      const opening=v(i)==='Deno'&&v(i+1)==='.'&&v(i+2)==='serve'&&v(i+3)==='('?i+3:v(i)==='serve'&&v(i-1)!=='.'&&v(i-1)!=='function'&&v(i+1)==='('?i+1:null
+      if(opening===null)continue
+      const end=file.ends.get(opening)
+      if(end===undefined)continue
+      const handler=candidatesFor(file,v(opening+1))
+      if(handler.length===1&&v(opening+2)===')'){
+        const fn=handler[0];handlers.add(fn.id);queue.push(fn)
+        const target=addNode(fn.id,'backend-handler',fn.name,fn.path,fn.token)
+        link(id,target,'edge-handles',file.path,file.tokens[i],'Single named entry handler candidate.');found=true;continue
+      }
+      let k=opening+1
+      if(v(k)==='async')k++
+      if(v(k)==='('&&file.ends.has(k))k=file.ends.get(k)+1
+      else if(IDENT.test(v(k)||''))k++
+      if(v(k)==='=>'&&v(k+1)==='{'&&file.ends.has(k+1)&&file.ends.get(k+1)===end-1){
+        const block=file.ends.get(k+1)
+        const inlineId=addNode('edge-handler:'+file.path+':'+file.tokens[k].offset,'backend-handler',name+' handler',file.path,file.tokens[k])
+        if(inlineId){queue.push({id:inlineId,path:file.path,start:k+2,end:block});link(id,inlineId,'edge-handles',file.path,file.tokens[i],'Literal block-bodied edge handler candidate.');found=true}
+      }
+    }
+    if(!found)unknown('edge-handler',file.path,file.tokens[0],name,'No supported literal serve handler matched.')
+  }
   for(const file of files) {
     const {path,tokens,sql}=file
     const v=i=>tokens[i]?.v
@@ -178,6 +254,7 @@ export function analyzeFullStackArchitecture(inputFiles) {
       }
       continue
     }
+    if(file.dart)continue
     for(let i=0;i<tokens.length;i++) {
       if(!['app','router','server'].includes(v(i))||v(i+1)!=='.'||!METHODS.has(v(i+2))||v(i+3)!=='(')continue
       const method=v(i+2).toUpperCase(), route=cleanRoute(tokens[i+4]?.literal)
@@ -195,6 +272,7 @@ export function analyzeFullStackArchitecture(inputFiles) {
       }else unknown('route-handler',path,tokens[i],method+' '+route,'Handler is unresolved, inline, ambiguous, or has middleware.')
     }
   }
+  for(const [name,ids] of tables){const bare=name.split('.').at(-1),list=bareTables.get(bare)||[];list.push(...ids);bareTables.set(bare,list)}
   // Trace named declarations reachable from an indexed route handler.
   const visited=new Set(), enqueued=new Set(queue.map(fn=>fn.id))
   for(let n=0;n<queue.length;n++) {
@@ -217,12 +295,7 @@ export function analyzeFullStackArchitecture(inputFiles) {
           if(id&&!enqueued.has(id)){enqueued.add(id);queue.push(callee)}
         } else if(candidates.length>1)unknown('service-call',path,tokens[i],v(i),'Multiple named declarations match.')
       }
-      if(['db','supabase','client'].includes(v(i))&&v(i+1)==='.'&&v(i+2)==='from'&&v(i+3)==='('&&v(i+5)===')') {
-        const name=tokens[i+4]?.literal
-        const found=tables.get(name)||[]
-        if(found.length===1)link(fn.id,found[0],'references-data',path,tokens[i],'Literal .from() name matches one SQL table declaration; database binding is not proven.')
-        else unknown('database-reference',path,tokens[i],TABLE.test(name||'')?name:'dynamic table','SQL table is missing, dynamic, or ambiguous.')
-      }
+      dataOperation(file,i,fn.id)
     }
   }
   for(const file of files) {
@@ -230,6 +303,8 @@ export function analyzeFullStackArchitecture(inputFiles) {
     const {path,tokens}=file
     const v=i=>tokens[i]?.v
     for(let i=0;i<tokens.length;i++) {
+      dataOperation(file,i,null)
+      if(file.dart)continue
       let method,url,after
       if(v(i)==='fetch'&&v(i+1)==='('&&v(i-1)!=='.'&&v(i-1)!=='function') {
         method='GET';url=tokens[i+2]?.literal;after=i+3
@@ -261,6 +336,6 @@ export function analyzeFullStackArchitecture(inputFiles) {
   return {
     schemaVersion:1,kind:'full-stack-architecture',generatedAt:new Date().toISOString(),nodes,edges,unresolved,
     summary:{sourceFiles:files.length,skippedFiles:skipped,nodes:nodes.length,edges:edges.length,unresolved:unresolved.length,routes:nodes.filter(n=>n.type==='backend-route').length,databaseObjects:nodes.filter(n=>n.type==='database-object').length,truncated},
-    limitations:['Heuristic lexical analysis of JavaScript/TypeScript Express-style declarations, literal fetch/axios calls, named function calls and explicit relative imports and SQL CREATE TABLE declarations.','Edges are inferred, never runtime proof. Route mounting, aliasing, unsupported imports, typed or arrow-function bodies, JSX/regex/template syntax and dynamic paths can be missed or misclassified.','Literal .from() references do not identify a live database or prove a query was executed.','Non-supported languages, ignored/oversized files and capped results are not analyzed.'],
+    limitations:['Heuristic lexical analysis of JavaScript/TypeScript Express-style declarations, literal fetch/axios calls, named function calls and explicit relative imports, literal Supabase Edge Function invocations/entry conventions, simple literal SQL query calls and SQL CREATE TABLE declarations. Dart is limited to literal SDK table/function references.','Edges are inferred, never runtime proof. Route mounting, aliasing, unsupported imports, typed or general arrow-function bodies, JSX/regex/template syntax and dynamic paths can be missed or misclassified.','Literal .from() references do not identify a live database or prove a query was executed.','Non-supported languages, ignored/oversized files and capped results are not analyzed.'],
   }
 }

@@ -125,5 +125,5 @@ Every milestone uses its own feature branch and PR; includes focused unit and fi
 
 ## Current implementation boundary
 
-M31 provides the first shared intelligence/evidence contract and access-policy module. M27–M30 have incremental first slices documented in their respective guides; these designs are still broader than implemented features. Live provider validation, advanced history, runtime analysis, and hook integration remain future work.
+M31 provides the shared intelligence/evidence contract, access-policy module and all ten named roadmap MCP tools; see [M31 intelligence contract](M31-INTELLIGENCE-CONTRACT.md). M27–M30 have incremental first slices documented in their respective guides; these designs are still broader than implemented features. Live provider validation, advanced history, runtime analysis, and hook integration remain future work.
 

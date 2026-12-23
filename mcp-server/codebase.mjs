@@ -6,6 +6,7 @@ import { buildDependencyGraph } from '../src/lib/dependencyGraph.mjs'
 import { buildHierarchicalGraph } from '../src/lib/hierarchicalGraph.mjs'
 import { parseExternalDependencies } from '../src/lib/externalDependencies.mjs'
 import { languageForPath, extractAdditionalSymbols, buildAdditionalDependencyGraph } from './languageSupport.mjs'
+import { createArchitectureQueries } from '../src/lib/intelligence/architectureQueries.mjs'
 import { analyzeFullStackArchitecture, isFullStackSourcePath, FULL_STACK_LIMITS } from '../src/lib/intelligence/fullStackArchitecture.mjs'
 import { buildFunctionCallGraph, analyzeFunctionImpact } from './functionCallGraph.mjs'
 
@@ -70,6 +71,7 @@ export async function createCodebaseService(repositoryPath) {
 
   let snapshot = null
   let fullStackCache = null
+  let architectureQueryCache = null
 
   async function refresh() {
     const descriptors = await walk(root)
@@ -133,6 +135,7 @@ export async function createCodebaseService(repositoryPath) {
     const external = parseExternalDependencies(manifests)
 
     fullStackCache = null
+    architectureQueryCache = null
     snapshot = {
       repository: { name: path.basename(root), path: root, indexedAt: new Date().toISOString(), projectType: repositoryIndex.projectType },
       files: repositoryIndex.files,
@@ -174,6 +177,19 @@ export async function createCodebaseService(repositoryPath) {
     const unresolved = graph.unresolved.slice(0, limit)
     return { ...graph, nodes, edges, unresolved, indexCoverage: data.coverage,
       resultTruncated: eligible.length > FULL_STACK_LIMITS.files || nodes.length < graph.nodes.length || edges.length < graph.edges.length || unresolved.length < graph.unresolved.length }
+  }
+
+  function queryArchitecture(method, options) {
+    const data = requireSnapshot()
+    const eligible = data.sourceFiles.filter(file => isFullStackSourcePath(file.path))
+    const graph = fullStackCache ??= analyzeFullStackArchitecture(eligible.slice(0, FULL_STACK_LIMITS.files))
+    const queries = architectureQueryCache ??= createArchitectureQueries(graph, {
+      indexedAt: data.repository.indexedAt,
+      indexCoverage: data.coverage,
+      partial: eligible.length > FULL_STACK_LIMITS.files,
+    })
+    if (!Object.hasOwn(queries, method)) throw new Error('Unsupported architecture query.')
+    return queries[method](options)
   }
 
   function getSummary() {
@@ -330,6 +346,7 @@ export async function createCodebaseService(repositoryPath) {
     refresh,
     getSummary,
     getFullStackArchitecture,
+    queryArchitecture,
     searchCode,
     getSymbolContext,
     getFunctionCallGraph,
