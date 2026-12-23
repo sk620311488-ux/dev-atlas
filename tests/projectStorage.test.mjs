@@ -86,3 +86,13 @@ test('storage write failures are reported instead of being silently treated as s
   assert.equal(loadProjects().length, 0)
   assert.equal(hasStoredWorkspace(), null)
 })
+
+
+test('partial project collection pauses automatic persistence and preserves originals', () => {
+  const raw=JSON.stringify([sampleProject,{id:'invalid',name:'Recovered later'}])
+  const read=useStorage(raw)
+  const initial=loadInitialWorkspace([])
+  assert.equal(initial.storageAvailable,false)
+  assert.deepEqual(initial.projects,[sampleProject])
+  assert.equal(read(),raw)
+})

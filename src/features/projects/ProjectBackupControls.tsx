@@ -7,15 +7,17 @@ import type { Project } from '../../types/project'
 
 interface ProjectBackupControlsProps {
   projects: Project[]
+  projectStorageAvailable?: boolean
   onRestore: (projects: Project[]) => void
 }
 
-export function ProjectBackupControls({ projects, onRestore }: ProjectBackupControlsProps) {
+export function ProjectBackupControls({ projects, onRestore, projectStorageAvailable=true }: ProjectBackupControlsProps) {
   const fileInput = useRef<HTMLInputElement>(null)
   const [message, setMessage] = useState('')
 
   function exportBackup() {
     try {
+      if(!projectStorageAvailable)throw new Error("Backup stopped: projects could not be read safely. Original stored records were not changed.")
       const noteData = loadInitialKnowledgeNotes()
       const milestoneData = loadInitialMilestones()
       if (!noteData.storageAvailable || !milestoneData.storageAvailable) {
@@ -82,3 +84,4 @@ export function ProjectBackupControls({ projects, onRestore }: ProjectBackupCont
     </div>
   )
 }
+

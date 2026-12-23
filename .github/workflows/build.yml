@@ -23,6 +23,17 @@ jobs:
       - name: Type-check and build
         run: npm run build
 
+      - name: Install Chromium for workspace UI tests
+        run: npx playwright install --with-deps chromium
+      - name: Verify desktop-size and mobile workspace
+        run: node scripts/smoke-workspace.mjs
+      - name: Retain workspace screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: workspace-ui-screenshots
+          path: test-artifacts/
+          if-no-files-found: ignore
       - name: Verify installable terminal archive
         run: |
           node scripts/package-cli.mjs

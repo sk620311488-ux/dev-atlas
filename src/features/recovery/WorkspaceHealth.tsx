@@ -39,7 +39,7 @@ export function WorkspaceHealth({ projects, projectStorageAvailable }: Workspace
       <div className={hasProblem ? 'health-summary attention' : 'health-summary'}>
         <strong>{hasProblem ? 'Some data needs attention' : 'No storage problems detected'}</strong>
         <p>{hasProblem
-          ? 'Do not clear browser data. Export any readable data first, then use a known-good backup if recovery is needed.'
+          ? 'Do not clear browser data. Try exporting a backup first. If the backup is blocked by corrupt records, keep the original browser data and restore only from a known-good backup.'
           : 'Your saved collections can be read. Keep a backup somewhere outside this browser.'}</p>
       </div>
       <div className="health-list" key={refreshKey}>
@@ -53,7 +53,7 @@ export function WorkspaceHealth({ projects, projectStorageAvailable }: Workspace
       <div className="health-guidance">
         <h3>Safe recovery steps</h3>
         <ol>
-          <li>Use <strong>Export</strong> in the top bar to save a copy of any data that is still readable.</li>
+          <li>Use <strong>Export</strong> in Workspace backup to save a copy of any data that is still readable.</li>
           <li>If you have a recent DevAtlas JSON backup, use <strong>Import</strong> to restore it after reviewing the replacement confirmation.</li>
           <li>If a collection is marked partial or corrupt, avoid editing that collection until a backup has been secured.</li>
         </ol>
@@ -62,3 +62,4 @@ export function WorkspaceHealth({ projects, projectStorageAvailable }: Workspace
     </section>
   )
 }
+

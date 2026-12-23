@@ -2,7 +2,7 @@ const { app, BrowserWindow, shell, protocol, ipcMain } = require('electron')
 const path = require('node:path')
 const fs = require('node:fs')
 const os = require('node:os')
-const { APP_ORIGIN, serveAppAsset } = require('./assetProtocol.cjs')
+const { APP_ORIGIN, serveAppAsset, isTrustedRendererUrl } = require('./assetProtocol.cjs')
 
 const smoke = process.argv.includes('--devatlas-smoke-test')
 const entry = APP_ORIGIN + '/index.html'
@@ -18,7 +18,7 @@ function registerConnectionHandlers(){
   for(const [channel,method] of Object.entries(commands)){
     ipcMain.handle('connections:'+channel,async(event,data)=>{
       const frame=event.senderFrame
-      if(!frame||frame!==event.sender.mainFrame||frame.url!==entry||!connections.has(event.sender.id))
+      if(!frame||frame!==event.sender.mainFrame||!isTrustedRendererUrl(frame.url)||!connections.has(event.sender.id))
         throw new Error('Connection request denied.')
       const service=connections.get(event.sender.id)
       return service[method](data)
@@ -54,11 +54,11 @@ function createWindow() {
   window.webContents.on('render-process-gone',()=>closeConnections(id))
   window.webContents.on('did-start-navigation',(_event,url,isInPlace,isMainFrame)=>{
     // Reloading revokes the current session and cancels in-flight requests.
-    if(isMainFrame&&!isInPlace&&url===entry)connections.get(id)?.close()
+    if(isMainFrame&&!isInPlace&&isTrustedRendererUrl(url))connections.get(id)?.close()
   })
   if (!smoke) window.once('ready-to-show', () => window.show())
   window.webContents.on('will-navigate', (event, url) => {
-    if (url !== entry) event.preventDefault()
+    if (!isTrustedRendererUrl(url)) event.preventDefault()
   })
   window.webContents.setWindowOpenHandler(({ url }) => {
     if (!smoke) {
@@ -75,44 +75,33 @@ function createWindow() {
 }
 
 async function verifyRenderer(window) {
-  const required = ['Full-stack Atlas', 'Git History', 'Authorized GitHub', 'Backend Access', 'Pre-push Risk']
-  const deadline = Date.now() + 20_000
-  while (Date.now() < deadline) {
-    const state = await window.webContents.executeJavaScript(`({
-      buttons: Array.from(document.querySelectorAll('button')).map(button => button.textContent),
-      hasCss: Array.from(document.styleSheets).some(sheet => Boolean(sheet.href) && sheet.href.includes('/assets/')),
-      storage: (() => { try { localStorage.setItem('__devatlas_smoke__', 'ok'); const good = localStorage.getItem('__devatlas_smoke__') === 'ok'; localStorage.removeItem('__devatlas_smoke__'); return good } catch { return false } })()
-    })`)
-    if (state.hasCss && state.storage && required.every(name => state.buttons.some(label => label.includes(name)))) {
-      const bridge=await window.webContents.executeJavaScript("window.devAtlasConnections.githubStatus()")
+  const required=['Overview','Projects','Code Atlas','Full-stack Atlas','Atlas Graph','Git History','Pre-push Risk','Authorized GitHub','Backend Access','Knowledge Library','Technology Tracker','Timeline','Storage Health']
+  const deadline=Date.now()+20000
+  while(Date.now()<deadline){
+    const ready=await window.webContents.executeJavaScript(`Boolean(document.querySelector('[data-nav="Overview"]')) && Array.from(document.styleSheets).some(s=>s.href?.includes('/assets/'))`)
+    if(ready){
+      const storage=await window.webContents.executeJavaScript(`(()=>{localStorage.setItem('__devatlas_smoke__','ok');const good=localStorage.getItem('__devatlas_smoke__')==='ok';localStorage.removeItem('__devatlas_smoke__');return good})()`)
+      if(!storage)throw new Error('Desktop browser storage unavailable')
+      const bridge=await window.webContents.executeJavaScript(`window.devAtlasConnections.githubStatus()`)
       if(bridge?.phase!=='idle')throw new Error('Desktop connection bridge failed')
-      for(const [buttonLabel,selector] of [['Authorized GitHub','[aria-label="GitHub connection"]'],['Backend Access','[aria-label="Backend access"]']]){
-        const clicked=await window.webContents.executeJavaScript(`(() => { const b=Array.from(document.querySelectorAll('button')).find(el=>el.textContent.includes(${JSON.stringify(buttonLabel)})); if(!b)return false;b.click();return true })()`)
-        if(!clicked)throw new Error('Connection navigation missing')
+      await window.webContents.executeJavaScript(`location.hash='workspace'`)
+      if((await window.webContents.executeJavaScript(`window.devAtlasConnections.githubStatus()`))?.phase!=='idle')throw new Error('Desktop hash navigation broke connection bridge')
+      for(const id of required){
+        const clicked=await window.webContents.executeJavaScript(`(()=>{const b=Array.from(document.querySelectorAll('[data-nav]')).find(el=>el.dataset.nav===${JSON.stringify(id)});if(!b)return false;const more=document.querySelector('.nav-more');if(b.closest('[hidden]')&&more)more.click();b.click();return true})()`)
+        if(!clicked)throw new Error('Missing navigation: '+id)
         const until=Date.now()+5000
         let found=false
         while(Date.now()<until){
-          if(await window.webContents.executeJavaScript(`Boolean(document.querySelector(${JSON.stringify(selector)}))`)){found=true;break}
-          await new Promise(resolve=>setTimeout(resolve,200))
+          if(await window.webContents.executeJavaScript(`document.querySelector('.breadcrumb strong')?.textContent===${JSON.stringify(id)} && document.querySelector('[data-nav][aria-current="page"]')?.dataset.nav===${JSON.stringify(id)} && Boolean(document.querySelector('main h1'))`)){found=true;break}
+          await new Promise(resolve=>setTimeout(resolve,100))
         }
-        if(!found)throw new Error('Connection screen did not render')
+        if(!found)throw new Error('Screen did not render: '+id)
       }
-      // Visit the latest viewer to catch a broken React navigation, not merely a loaded HTML shell.
-      const opened = await window.webContents.executeJavaScript(`(() => {
-        const button = Array.from(document.querySelectorAll('button')).find(el => el.textContent.includes('Pre-push Risk'));
-        if (!button) return false; button.click(); return true
-      })()`)
-      if (!opened) throw new Error('Pre-push navigation missing')
-      const viewDeadline = Date.now() + 5000
-      while (Date.now() < viewDeadline) {
-        if (await window.webContents.executeJavaScript("Boolean(document.querySelector('[aria-label=\"Pre-push risk advisory\"]'))")) return
-        await new Promise(resolve => setTimeout(resolve, 200))
-      }
-      throw new Error('Pre-push viewer did not render')
+      return
     }
-    await new Promise(resolve => setTimeout(resolve, 200))
+    await new Promise(resolve=>setTimeout(resolve,200))
   }
-  throw new Error('Renderer assets, storage, or navigation did not initialize')
+  throw new Error('Renderer assets or navigation did not initialize')
 }
 
 function fail(error) {

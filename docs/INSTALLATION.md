@@ -8,10 +8,10 @@ Open https://skdevforge.github.io/dev-atlas/ and choose **Try in browser**. Proj
 
 ## Windows desktop (x64)
 
-Download [DevAtlas.Setup.0.3.0.exe](https://github.com/skdevforge/dev-atlas/releases/download/v0.3.0/DevAtlas.Setup.0.3.0.exe) from [GitHub Releases](https://github.com/skdevforge/dev-atlas/releases/tag/v0.3.0). Download the accompanying [SHA256SUMS.txt](https://github.com/skdevforge/dev-atlas/releases/download/v0.3.0/SHA256SUMS.txt) and verify the downloaded file:
+Download [DevAtlas.Setup.0.3.2.exe](https://github.com/skdevforge/dev-atlas/releases/download/v0.3.2/DevAtlas.Setup.0.3.2.exe) from [GitHub Releases](https://github.com/skdevforge/dev-atlas/releases/tag/v0.3.2). Download the accompanying [SHA256SUMS.txt](https://github.com/skdevforge/dev-atlas/releases/download/v0.3.2/SHA256SUMS.txt) and verify the downloaded file:
 
 ```powershell
-Get-FileHash .\DevAtlas.Setup.0.3.0.exe -Algorithm SHA256
+Get-FileHash .\DevAtlas.Setup.0.3.2.exe -Algorithm SHA256
 ```
 
 The Windows installer is currently unsigned. SmartScreen can warn when a publisher is unknown. A matching checksum confirms integrity relative to the published checksum but does not establish publisher reputation, signing or safety. Keep Windows security enabled; if your OS or organization blocks the installer, use the browser or Node.js option instead.
@@ -21,7 +21,7 @@ The Windows installer is currently unsigned. SmartScreen can warn when a publish
 GitHub Pages builds and hosts the versioned npm tarball for the **local web workspace and MCP server**. This is not a package published to the public npm registry and it does not install Electron or the native desktop-only provider flows.
 
 ```sh
-npm install -g https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.1.tgz
+npm install -g https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.2.tgz
 devatlas --version
 devatlas web
 devatlas mcp "D:/YourProject"
@@ -32,10 +32,10 @@ The web server binds only to loopback (127.0.0.1:4173) and serves bundled static
 Run with npm exec (no global installation):
 
 ```sh
-npx --yes --package=https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.1.tgz devatlas web
+npx --yes --package=https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.2.tgz devatlas web
 ```
 
-[Tarball](https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.1.tgz) · [SHA-256 checksum](https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.1.tgz.sha256). If installing a downloaded archive, verify its checksum before using `npm install -g ./devatlas-cli-0.3.1.tgz`. Installing npm packages still runs trusted code on your machine: review source and dependencies. The existing Windows installer is still v0.3.0; the terminal distribution version is 0.3.1.
+[Tarball](https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.2.tgz) · [SHA-256 checksum](https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.2.tgz.sha256). If installing a downloaded archive, verify its checksum before using `npm install -g ./devatlas-cli-0.3.2.tgz`. Installing npm packages still runs trusted code on your machine: review source and dependencies. Both installers use version 0.3.2.
 
 ## From source
 

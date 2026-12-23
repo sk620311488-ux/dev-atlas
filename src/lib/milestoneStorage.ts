@@ -29,7 +29,8 @@ export function loadInitialMilestones(): { milestones: Milestone[]; storageAvail
     if (raw === null) return { milestones: [], storageAvailable: true }
     const parsed: unknown = JSON.parse(raw)
     if (!Array.isArray(parsed)) return { milestones: [], storageAvailable: false }
-    return { milestones: parsed.filter(isMilestone), storageAvailable: true }
+    const valid = parsed.filter(isMilestone)
+    return { milestones: valid, storageAvailable: valid.length === parsed.length }
   } catch {
     return { milestones: [], storageAvailable: false }
   }
@@ -53,3 +54,4 @@ export function createMilestone(input: NewMilestone): Milestone {
     updatedAt: now,
   }
 }
+

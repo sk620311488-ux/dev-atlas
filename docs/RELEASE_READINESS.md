@@ -1,0 +1,42 @@
+# DevAtlas 0.3.2 — release readiness
+
+This release focuses on usability and reliability, not new features. Web,
+local terminal and packaged Windows use the same production React workspace.
+New workspaces start empty; existing workspace records remain intact.
+
+## Workspace UX
+- Four primary destinations: Overview, Projects, Code Atlas, Full-stack Atlas.
+- Nine additional tools grouped within More tools. Mobile navigation collapses
+  after choosing a destination; the desktop sidebar remains available.
+- Backup and restore live under Storage & backup. Public downloads and waitlist
+  remain on the product landing page, not repeated inside the workspace.
+- Local Code Atlas and Full-stack Atlas views retain their analysis during
+  navigation; Full-stack analysis itself is session-only (reload requires another
+  import). Provider screens unmount on navigation and remain optional.
+- Multilingual Code Atlas relationships are persisted only with a matching
+  repository index generation; older incomplete caches ask for a rescan.
+- Invalid records pause automatic writes rather than silently dropping data.
+  Use a known-good backup to restore; do not overwrite the original without
+  reviewing it.
+
+## Verification and limitations
+
+| Area | Automated coverage / release gate | Remaining real-world verification |
+|---|---|---|
+| Shared workspace | Production Chromium smoke: desktop and mobile viewport, navigation, projects, modal, reload, storage preservation | Real phone touch / browser; actual Windows hardware, high DPI |
+| Projects, knowledge, timeline, storage | Unit tests for valid and corrupted records, backup validation and restore | Back up valuable workspace first and verify restore in a separate profile |
+| Code Atlas | Local fixture import, multilingual relationship snapshot, symbol/dependency unit tests | Large and mixed framework repositories; dynamic/alias imports are not guaranteed; analysis limits apply |
+| Full-stack Atlas | Worker analysis fixture and layer path UI; static analyzer and MCP query tests | Real React/Flutter + API + SQL repo, dynamic routing, authentication and SDK patterns; inferred relationships are advisory |
+| Git History / Pre-push Risk | Local fixtures and report validation; installed renderer navigation | Test actual repo with several commits and a staged change; advisory does not block pushes |
+| GitHub public import | Mocked API behavior, import limits and parsing | Real repo subject to GitHub API availability/rate limits |
+| Authorized GitHub | Mocked device flow, consent/validation and read-only graph handling; desktop bridge smoke | Live owner-configured GitHub app device login and private-repo permission |
+| Supabase / Firebase | Mocked provider authorization and read-only metadata, SDK request validation | Live authorized project, scoped credentials, network/CORS; no database rows or modification |
+| MCP / CLI | Protocol/tool, input/limits, read-only fixtures; fresh CLI archive install and command smoke | Test a preferred MCP client against a real repo |
+| Waitlist | Local input and request-handling tests | One consented real submission and email delivery/notification workflow; not an account login |
+| Windows installer | CI builds x64 NSIS installer, installs to temporary directory and launches packaged renderer, checks all 13 navigation destinations and bridge; SHA-256 verified before publication | Actual Windows PC and SmartScreen behavior; unsigned installer |
+ 
+Passing automated checks does not certify that all language patterns, providers,
+or machine configurations work. For distribution, use a small open source
+test repo first, then your own repo in a separate test workspace. Never use
+production database credentials for a first test. No paid hosting or code
+signing introduced. Existing releases are not replaced.
