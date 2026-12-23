@@ -10,6 +10,7 @@ if(!match||(!error&&!validCode)||match[1]==='web'&&match[3]||match[1]==='desktop
  status.textContent='Invalid or expired authorization response. Return to DevAtlas and try again.'
 }else if(match[1]==='web'){
  const payload={state,code:error?null:code,error:error?'access_denied':null}
+ if(window.opener)window.opener.postMessage(payload,location.origin)
  const channel=new BroadcastChannel('devatlas-oauth-'+match[2]);channel.postMessage(payload);channel.close()
  status.textContent='Return to the DevAtlas tab. You may close this window.'
 }else{

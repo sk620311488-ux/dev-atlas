@@ -12,11 +12,13 @@ let browser
 try{
  browser=await chromium.launch({headless:true})
  const context=await browser.newContext({viewport:{width:1440,height:940}})
- const codes=new Map(),exchanges=[],requests=[],errors=[]
+ const codes=new Map(),exchanges=[],requests=[],errors=[],callbackLoads=[]
+ context.on('page',popup=>{popup.on('pageerror',e=>errors.push(e.message));popup.on('requestfailed',req=>{const url=new URL(req.url());if(url.origin==='https://skdevforge.github.io'&&url.pathname.includes('oauth-callback'))errors.push('Callback request failed: '+url.pathname+' '+req.failure()?.errorText)})})
  const token={github:'ghu_'+'a'.repeat(40),supabase:'sbp_'+'a'.repeat(40),firebase:'ya29.'+'a'.repeat(40)}
  await context.route(site+'**',async route=>{
   const u=new URL(route.request().url())
   const path=u.pathname.slice('/dev-atlas'.length)
+  if(path.includes('oauth-callback'))callbackLoads.push(path)
   const response=await fetch(localOrigin+(path||'/'))
   await route.fulfill({status:response.status,contentType:response.headers.get('content-type')??'text/plain',body:Buffer.from(await response.arrayBuffer())})
  })
@@ -45,7 +47,6 @@ try{
  await context.route('https://api.supabase.com/v1/projects**',async route=>{const req=route.request();if(req.method()==='OPTIONS')return route.fulfill({status:204,headers:allowedHeaders});const path=new URL(req.url()).pathname;return route.fulfill({json:path==='/v1/projects'?[{ref:'abcdefghijklmnopqrst',name:'Demo'}]:{definitions:{items:{properties:{id:{}}}}},headers:allowedHeaders})})
  await context.route('https://firebase.googleapis.com/**',async route=>{const req=route.request();if(req.method()==='OPTIONS')return route.fulfill({status:204,headers:allowedHeaders});const path=new URL(req.url()).pathname;return route.fulfill({json:path==='/v1beta1/projects'?{results:[{projectId:'demo-project',displayName:'Demo'}]}:{projectId:'demo-project',state:'ACTIVE'},headers:allowedHeaders})})
  const page=await context.newPage()
- page.on('pageerror',e=>errors.push(e.message))
  page.setDefaultTimeout(15000)
  await page.goto(site+'#workspace')
  await page.locator('.nav-more').click()
@@ -53,7 +54,10 @@ try{
  await page.getByRole('button',{name:'Authorize GitHub'}).click()
  assert.equal(await page.getByLabel('Fine-grained GitHub access token').isVisible(),false)
  await page.getByRole('button',{name:'Continue with GitHub'}).click()
- await page.getByText('Connected as owner',{exact:true}).waitFor()
+ await page.getByText('Connected as owner',{exact:true}).waitFor().catch(async error=>{
+  console.error('OAuth diagnostic',JSON.stringify({callbacks:callbackLoads,codes:[...codes.keys()],exchanges,requests,errors,sessionStatus:await page.locator('.connection-panel [role=status]').allTextContents(),tabs:context.pages().map(p=>{const u=new URL(p.url());return u.origin+u.pathname})}))
+  throw error
+ })
  assert.ok(requests.every(x=>!x.startsWith('/repos/')))
  await page.getByLabel('Repository',{exact:true}).selectOption(repo)
  await page.getByRole('checkbox').check()

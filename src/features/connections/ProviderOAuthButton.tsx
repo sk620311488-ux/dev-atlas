@@ -22,7 +22,7 @@ export function ProviderOAuthButton({provider,onGrant,disabled=false}:{provider:
  async function connect(){
   if(busy||disabled||!config)return
   const controller=new AbortController();request.current=controller;setBusy(true);setMessage('Complete the account authorization in your browser.')
-  let channel:BroadcastChannel|null=null,timer:number|undefined
+  let channel:BroadcastChannel|null=null,timer:number|undefined,messageListener:((event:MessageEvent)=>void)|null=null
   try{
    let grant:OAuthGrant
    if(bridge)grant=await bridge.oauthAuthorize({provider,consent:true})
@@ -34,7 +34,10 @@ export function ProviderOAuthButton({provider,onGrant,disabled=false}:{provider:
     const verifier=newOauthVerifier(),nonce=newOauthVerifier(),state=oauthState(nonce)
     channel=new BroadcastChannel('devatlas-oauth-'+nonce)
     const received=new Promise<string>((resolve,reject)=>{
-     channel!.onmessage=event=>{const data=event.data;if(data?.state!==state)return;if(data.error||!validAuthorizationCode(data.code))reject(Error('Authorization declined.'));else resolve(data.code)}
+     const accept=(data:{state?:string;error?:string;code?:string})=>{if(data?.state!==state)return;if(data.error||!validAuthorizationCode(data.code))reject(Error('Authorization declined.'));else resolve(data.code!)}
+     channel!.onmessage=event=>accept(event.data)
+     messageListener=event=>{if(event.origin===location.origin&&event.source===win)accept(event.data)}
+     window.addEventListener('message',messageListener)
      controller.signal.addEventListener('abort',()=>reject(Error('Authorization canceled.')),{once:true})
      timer=window.setTimeout(()=>reject(Error('Authorization expired.')),180000)
     });received.catch(()=>{})
@@ -47,7 +50,7 @@ export function ProviderOAuthButton({provider,onGrant,disabled=false}:{provider:
    await onGrant(grant)
    if(!controller.signal.aborted)setMessage('')
   }catch{if(!controller.signal.aborted)setMessage('Authorization did not complete. Check popup, consent, provider setup and network.')}
-  finally{if(timer!==undefined)clearTimeout(timer);channel?.close();popup.current?.close();popup.current=null;if(!controller.signal.aborted){setBusy(false);request.current=null}}
+  finally{if(timer!==undefined)clearTimeout(timer);channel?.close();if(messageListener)window.removeEventListener('message',messageListener);popup.current?.close();popup.current=null;if(!controller.signal.aborted){setBusy(false);request.current=null}}
  }
  return <div className="oauth-primary">
   <div className="oauth-primary-copy"><strong>Connect your account</strong><p>Authorize read-only access using the provider’s own sign-in page. DevAtlas never asks for your account password.</p></div>
@@ -55,6 +58,7 @@ export function ProviderOAuthButton({provider,onGrant,disabled=false}:{provider:
   {config?.installUrl&&<a href={config.installUrl} target="_blank" rel="noopener noreferrer">Install DevAtlas GitHub App on selected repositories ↗</a>}
   {busy&&<button className="secondary-button" onClick={cancel}>Cancel authorization</button>}
   {!config&&!loading&&<p className="oauth-unavailable">{supported?'Direct authorization is not configured or is unavailable. Use advanced access below.':'Direct authorization is available on the hosted workspace or Windows app. Use advanced access for local web sessions.'}</p>}
+  {!config&&!loading&&supported&&<a href="https://github.com/skdevforge/dev-atlas/blob/main/docs/OAUTH_SETUP.md" target="_blank" rel="noopener noreferrer">Owner setup &amp; activation ↗</a>}
   {message&&<p role="status" className="full-stack-status">{message}</p>}
  </div>
 }
