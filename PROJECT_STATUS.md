@@ -184,3 +184,10 @@ Potential research references: CodeQL, OpenGrok, Gource, Semgrep, and Backstage.
 - GitHub web import accepts a fine-grained PAT only, verifies the account and selected repository, then reads pinned tree/blob data through the shared bounded graph importer. No token or source body is persisted by this flow.
 - Supabase and Firebase offer one-shot project metadata token forms in web and desktop. Browser access depends on provider CORS. Scope is user-selected; DevAtlas requests GET only, and cannot infer the privileges of a supplied token.
 - Production CSP restricts scripts and connection origins. No OAuth client secret is bundled. True browser OAuth sign-in remains pending registration and a secure callback; no live private repository or backend authorization has been tested.
+
+## Desktop download and launch waitlist
+
+- Responsive footer with verified v0.3.0 Windows x64 download and GitHub release links.
+- Optional email signup with explicit consent, separate restricted Supabase table and server endpoint (no modifications to the master backend or existing tables).
+- Database consent, duplicate handling, RLS/grant isolation verified with a rolled-back synthetic signup; new signups remain unverified until a separate confirmation and unsubscribe system is configured.
+- Existing and new frontend tests: 178 passing; production build succeeds. No automatic email delivery.
