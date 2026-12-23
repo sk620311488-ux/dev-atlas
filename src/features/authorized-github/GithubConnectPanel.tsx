@@ -1,3 +1,4 @@
+import {WebGithubConnectPanel} from './WebGithubConnectPanel'
 import {useEffect,useRef,useState} from 'react'
 import {getDesktopConnections} from '../../lib/desktopConnections'
 import type {GithubConnectionState} from '../../lib/desktopConnections'
@@ -29,7 +30,7 @@ export function GithubConnectPanel({onGraph}:{onGraph:(graph:AuthorizedGithubGra
   if(bridge)void action(()=>bridge.githubDisconnect(),setState)
  }
  const busy=working||Boolean(state?.busy)
- if(!bridge)return <div className="full-stack-pane"><h3>GitHub private repository login</h3><p>Secure device authorization is available in the Windows desktop application. The static web build cannot exchange or retain provider credentials. You can still open an authorized graph JSON locally here, or use the Node.js CLI.</p><code>node mcp-server/github-authorized-cli.mjs APP_CLIENT_ID "ABSOLUTE_NEW_GRAPH.json" --consent</code><p>No DevAtlas account is required.</p></div>
+ if(!bridge)return <WebGithubConnectPanel onGraph={onGraph}/>
  return <div className="full-stack-pane connection-panel" aria-label="GitHub connection">
   <h3>Connect GitHub</h3>
   <p>Authorize a GitHub App with device flow enabled and read-only Contents and Metadata access. GitHub credentials stay in the desktop main process.</p>

@@ -200,7 +200,7 @@ function App() {
             <span className="local-dot" />
             <div><strong>Local workspace</strong><small>Your projects stay in this browser</small></div>
           </div>
-          <div className="sidebar-version">DEVATLAS <span>v0.2.0</span></div>
+          <div className="sidebar-version">DEVATLAS <span>v0.3.0</span></div>
         </div>
       </aside>
 
@@ -220,6 +220,7 @@ function App() {
             {!hideNewProject && <button className="primary-button" onClick={openCreate}><span>＋</span> New project</button>}
           </section>
 
+          {activeNav === 'Overview' && <div className="full-stack-actions" aria-label="Provider connections"><button className="secondary-button" onClick={()=>setActiveNav('Authorized GitHub')}>Connect GitHub</button><button className="secondary-button" onClick={()=>setActiveNav('Backend Access')}>Connect Supabase / Firebase</button></div>}
           <section className="stats-grid" aria-label="Workspace summary">
             <article className="stat-card"><div className="stat-top"><span>Total projects</span><span className="stat-symbol">▦</span></div><strong>{projects.length.toString().padStart(2, '0')}</strong><small>Across your workspace</small></article>
             <article className="stat-card"><div className="stat-top"><span>In progress</span><span className="stat-symbol green">↗</span></div><strong>{inProgressCount.toString().padStart(2, '0')}</strong><small>Projects being built</small></article>

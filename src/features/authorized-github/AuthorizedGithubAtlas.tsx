@@ -27,7 +27,7 @@ export function AuthorizedGithubAtlas(){
  const map=useMemo(()=>new Map(graph?.nodes.map(n=>[n.id,n])??[]),[graph])
  const related=graph?.edges.filter(e=>map.get(e.from)?.path===selected||map.get(e.to)?.path===selected)??[]
  return <section className="full-stack-atlas" aria-label="Authorized GitHub graphs">
-  <div className="full-stack-toolbar"><div><h2>Authorized GitHub</h2><p>Optional private-repository graph import using a local GitHub App session.</p></div><div className="full-stack-actions"><input ref={input} hidden type="file" accept=".json,application/json" onChange={event=>{void load(event.target.files?.[0]);event.target.value=''}}/><button type="button" className="primary-button" onClick={()=>input.current?.click()}>Open authorized graph</button>{graph&&<button type="button" className="secondary-button" onClick={clear}>Clear graph</button>}</div></div>
+  <div className="full-stack-toolbar"><div><h2>Authorized GitHub</h2><p>Optional authorized private-repository import. Web access token or desktop GitHub App session.</p></div><div className="full-stack-actions"><input ref={input} hidden type="file" accept=".json,application/json" onChange={event=>{void load(event.target.files?.[0]);event.target.value=''}}/><button type="button" className="primary-button" onClick={()=>input.current?.click()}>Open authorized graph</button>{graph&&<button type="button" className="secondary-button" onClick={clear}>Clear graph</button>}</div></div>
   {notice&&<p role="status" className="full-stack-status">{notice}</p>}
   <GithubConnectPanel onGraph={result=>{clear();setGraph(result);setSelected(result.files[0]?.path??'');setNotice('Graph imported from an authorized repository; source and token are not included.')}}/>
   {!graph?null:<>

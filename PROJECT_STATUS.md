@@ -177,3 +177,10 @@ Potential research references: CodeQL, OpenGrok, Gource, Semgrep, and Backstage.
 - Actual optional GitHub App device authorization in **Authorized GitHub**: public client-ID entry, user code and official verification page, authorized installation/repository selection, branch confirmation, in-memory graph and disconnect. Access tokens stay in the main-process session; leaving the view cancels and disconnects.
 - **Backend Access** supports one explicit scoped-token metadata read for Supabase/Firebase; no token persistence, writes or data rows. Provider OAuth with confidential app secrets is not embedded. Browser remains local snapshot/CLI-only for credentials.
 - Restricted preload and IPC bound to the packaged main frame. Mocked connection and cancellation tests; Windows smoke tests open both provider screens and verify the main-process bridge. Neither a registered shared GitHub App nor a live provider credential is supplied.
+
+## Web provider connections
+
+- Overview shortcuts expose GitHub and Backend Access on desktop and mobile; the sidebar version matches 0.3.0.
+- GitHub web import accepts a fine-grained PAT only, verifies the account and selected repository, then reads pinned tree/blob data through the shared bounded graph importer. No token or source body is persisted by this flow.
+- Supabase and Firebase offer one-shot project metadata token forms in web and desktop. Browser access depends on provider CORS. Scope is user-selected; DevAtlas requests GET only, and cannot infer the privileges of a supplied token.
+- Production CSP restricts scripts and connection origins. No OAuth client secret is bundled. True browser OAuth sign-in remains pending registration and a secure callback; no live private repository or backend authorization has been tested.

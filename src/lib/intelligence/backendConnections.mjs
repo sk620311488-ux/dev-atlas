@@ -67,7 +67,7 @@ export async function readBackendMetadata(descriptor,{explicitConsent=false,toke
     :'https://firebase.googleapis.com/v1beta1/projects/'+projectRef
   let response,data
   try {
-    response=await fetchImpl(url,{method:'GET',headers:{Authorization:'Bearer '+token,Accept:'application/json'},redirect:'error',cache:'no-store',signal:signal?AbortSignal.any([signal,AbortSignal.timeout(15000)]):AbortSignal.timeout(15000)})
+    response=await fetchImpl(url,{method:'GET',headers:{Authorization:'Bearer '+token,Accept:'application/json'},redirect:'error',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:signal?AbortSignal.any([signal,AbortSignal.timeout(15000)]):AbortSignal.timeout(15000)})
     if(!response.ok) {
       await response.body?.cancel()
       throw new Error('Provider rejected the request.')
