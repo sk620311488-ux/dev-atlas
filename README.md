@@ -225,3 +225,7 @@ Candidate future MCP tools include `trace_frontend_to_database`, `explain_data_f
 
 The intended architecture is a shared analysis engine with separate browser, desktop, and MCP interfaces. Existing tools and graph views remain available. Every relationship must carry source provenance and a status such as verified, inferred, unresolved, or runtime-observed. Static analysis cannot guarantee runtime behaviour. Research references include CodeQL, OpenGrok, Gource, Semgrep, and Backstage; these are research candidates, not bundled dependencies or copied code. Review license, provenance, maintenance, security, and compatibility before reuse.
 
+
+### Desktop download and DevAtlas waitlist
+
+The web footer links to the Windows installer and offers an optional launch-update email waitlist. Emails are stored in an isolated Supabase waitlist table, not in the local workspace. Email verification and sending/unsubscribe configuration are still pending; no emails are sent automatically. See [waitlist implementation and privacy constraints](backend/devatlas-waitlist/README.md).

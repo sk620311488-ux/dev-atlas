@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { DownloadAndWaitlist } from './features/waitlist/DownloadAndWaitlist'
 import { ProjectCard } from './features/projects/ProjectCard'
 import { ProjectFormModal } from './features/projects/ProjectFormModal'
 import { ProjectBackupControls } from './features/projects/ProjectBackupControls'
@@ -276,6 +277,7 @@ function App() {
             </section>
           )}
 
+          {!window.devAtlasConnections && <DownloadAndWaitlist />}
           <footer className="page-footer"><span>DEVATLAS — BUILT FOR THE WAY YOU BUILD.</span><span>LOCAL-FIRST <b>·</b> NO AI DEPENDENCY</span></footer>
         </div>
       </main>
