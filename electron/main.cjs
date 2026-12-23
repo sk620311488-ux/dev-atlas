@@ -13,7 +13,7 @@ function registerConnectionHandlers(){
   const commands={
     'github-status':'status','github-start':'start','github-open':'open',
     'github-repositories':'repositories','github-import':'graph','github-disconnect':'disconnect',
-    'backend-read':'backend','backend-cancel':'cancelBackend',
+    'backend-read':'backend','backend-projects':'backendProjects','backend-cancel':'cancelBackend','oauth-config':'oauthConfig','oauth-authorize':'oauthAuthorize','oauth-cancel':'oauthCancel','oauth-github-discover':'oauthGithubDiscover','oauth-github-import':'oauthGithubImport',
   }
   for(const [channel,method] of Object.entries(commands)){
     ipcMain.handle('connections:'+channel,async(event,data)=>{
@@ -49,6 +49,11 @@ function createWindow() {
   const id=window.webContents.id
   connections.set(id,createConnectionService({openVerification:async url=>{
     if(!smoke&&url==='https://github.com/login/device')await shell.openExternal(url)
+  },openOAuthExternal:async url=>{
+    const target=new URL(url)
+    const allowed=['https://github.com/login/oauth/authorize','https://api.supabase.com/v1/oauth/authorize','https://accounts.google.com/o/oauth2/v2/auth']
+    if(!allowed.includes(target.origin+target.pathname)||smoke)throw Error('OAuth browser request denied.')
+    await shell.openExternal(url)
   }}))
   window.webContents.once('destroyed',()=>closeConnections(id))
   window.webContents.on('render-process-gone',()=>closeConnections(id))

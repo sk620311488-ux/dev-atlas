@@ -8,10 +8,10 @@ Open https://skdevforge.github.io/dev-atlas/ and choose **Try in browser**. Proj
 
 ## Windows desktop (x64)
 
-Download [DevAtlas.Setup.0.3.3.exe](https://github.com/skdevforge/dev-atlas/releases/download/v0.3.3/DevAtlas.Setup.0.3.3.exe) from [GitHub Releases](https://github.com/skdevforge/dev-atlas/releases/tag/v0.3.3). Download the accompanying [SHA256SUMS.txt](https://github.com/skdevforge/dev-atlas/releases/download/v0.3.3/SHA256SUMS.txt) and verify the downloaded file:
+Download [DevAtlas.Setup.0.3.4.exe](https://github.com/skdevforge/dev-atlas/releases/download/v0.3.4/DevAtlas.Setup.0.3.4.exe) from [GitHub Releases](https://github.com/skdevforge/dev-atlas/releases/tag/v0.3.4). Download the accompanying [SHA256SUMS.txt](https://github.com/skdevforge/dev-atlas/releases/download/v0.3.4/SHA256SUMS.txt) and verify the downloaded file:
 
 ```powershell
-Get-FileHash .\DevAtlas.Setup.0.3.3.exe -Algorithm SHA256
+Get-FileHash .\DevAtlas.Setup.0.3.4.exe -Algorithm SHA256
 ```
 
 The Windows installer is currently unsigned. SmartScreen can warn when a publisher is unknown. A matching checksum confirms integrity relative to the published checksum but does not establish publisher reputation, signing or safety. Keep Windows security enabled; if your OS or organization blocks the installer, use the browser or Node.js option instead. See [code signing readiness and independent release verification](CODE_SIGNING.md).
@@ -21,7 +21,7 @@ The Windows installer is currently unsigned. SmartScreen can warn when a publish
 GitHub Pages builds and hosts the versioned npm tarball for the **local web workspace and MCP server**. This is not a package published to the public npm registry and it does not install Electron or the native desktop-only provider flows.
 
 ```sh
-npm install -g https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.3.tgz
+npm install -g https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.4.tgz
 devatlas --version
 devatlas web
 devatlas mcp "D:/YourProject"
@@ -32,10 +32,10 @@ The web server binds only to loopback (127.0.0.1:4173) and serves bundled static
 Run with npm exec (no global installation):
 
 ```sh
-npx --yes --package=https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.3.tgz devatlas web
+npx --yes --package=https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.4.tgz devatlas web
 ```
 
-[Tarball](https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.3.tgz) · [SHA-256 checksum](https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.3.tgz.sha256). If installing a downloaded archive, verify its checksum before using `npm install -g ./devatlas-cli-0.3.3.tgz`. Installing npm packages still runs trusted code on your machine: review source and dependencies. Both installers use version 0.3.3.
+[Tarball](https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.4.tgz) · [SHA-256 checksum](https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.4.tgz.sha256). If installing a downloaded archive, verify its checksum before using `npm install -g ./devatlas-cli-0.3.4.tgz`. Installing npm packages still runs trusted code on your machine: review source and dependencies. Both installers use version 0.3.4.
 
 ## From source
 
@@ -51,3 +51,7 @@ Maintainers can build the terminal archive with `npm run build` then `node scrip
 ### Connect a provider
 
 In the workspace, choose **More tools → Connections** (or the Overview connection shortcut). Select **Authorize GitHub**, **Authorize Supabase**, or **Authorize Firebase**. Use a registered GitHub App device flow on Windows or a narrowly scoped, short-lived token where supported. Explicitly consent to the one-repository or one-project read. Successful authorization generates a local metadata graph; returning to Connections clears it. Supabase can show OpenAPI-exposed objects and columns, while Firebase only exposes project ID and state in this release. No shared OAuth clients, service-role keys, or automatic access to project data. Browser provider requests may need the Windows fallback if blocked by CORS.
+
+## Account authorization
+
+Primary account OAuth is available after the owner enables the registered providers. Manual credentials live in Advanced. See [OAuth owner setup](OAUTH_SETUP.md) for the current activation gates.

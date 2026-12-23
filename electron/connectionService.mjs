@@ -1,3 +1,6 @@
+import {discoverOAuthGithub,importOAuthGithub} from '../src/lib/intelligence/oauthGithub.mjs'
+import {discoverOAuthBackendProjects} from '../src/lib/intelligence/oauthBackend.mjs'
+import {createDesktopOAuth} from './oauthDesktop.mjs'
 import { authorizeGithubDevice } from '../mcp-server/githubDeviceAuthorization.mjs'
 import { discoverGithubInstallations, discoverInstallationRepositories, importAuthorizedGithubGraph } from '../mcp-server/authorizedGithubImport.mjs'
 import { createBackendConnectionDescriptor, readBackendMetadata } from '../src/lib/intelligence/backendConnections.mjs'
@@ -9,11 +12,14 @@ const empty=()=>({phase:'idle',code:null,account:null,installations:[],repositor
 // and transient verification codes leave the main process, never GitHub tokens.
 export function createConnectionService({
  authorize=authorizeGithubDevice,discover=discoverGithubInstallations,list=discoverInstallationRepositories,
- importGraph=importAuthorizedGithubGraph,readMetadata=readBackendMetadata,openVerification=async()=>{},clock=Date.now,
+ importGraph=importAuthorizedGithubGraph,readMetadata=readBackendMetadata,openVerification=async()=>{},openOAuthExternal=async()=>{},clock=Date.now,
 }={}){
+ const oauth=createDesktopOAuth({openExternal:openOAuthExternal})
+ let oauthGithubController=null
  let state=empty(),operation=null,session=null,sessionUntil=0,epoch=0,busy=false,backendController=null
  const snapshot=()=>structuredClone({...state,busy})
  function disconnect(){
+  oauthGithubController?.abort();oauthGithubController=null
   epoch++;operation?.abort();operation=null;session?.disconnect();session=null;sessionUntil=0;busy=false;state=empty()
   return snapshot()
  }
@@ -93,7 +99,19 @@ export function createConnectionService({
    return result
   }finally{token=null;if(backendController===controller)backendController=null}
  }
+ async function oauthGithubRead(options={},mode){
+  if(oauthGithubController||options.consent!==true)throw Error('OAuth repository request denied.')
+  const controller=new AbortController();oauthGithubController=controller
+  try{return mode==='discover'?await discoverOAuthGithub({token:options.token,signal:controller.signal}):await importOAuthGithub({token:options.token,repository:options.repository,installationId:options.installationId,branch:options.branch,consent:true,signal:controller.signal})}
+  finally{if(oauthGithubController===controller)oauthGithubController=null}
+ }
+ async function backendProjects({provider,token,consent}={}){
+  if(consent!==true||backendController)throw Error('Project discovery is unavailable.')
+  const controller=new AbortController();backendController=controller
+  try{return await discoverOAuthBackendProjects({provider,token,signal:controller.signal})}
+  finally{token=null;if(backendController===controller)backendController=null}
+ }
  function cancelBackend(){backendController?.abort();backendController=null;return true}
- function close(){disconnect();cancelBackend()}
- return Object.freeze({status,start,open,repositories,graph,disconnect,backend,cancelBackend,close})
+ function close(){disconnect();cancelBackend();oauth.cancel()}
+ return Object.freeze({status,start,open,repositories,graph,disconnect,backend,backendProjects,cancelBackend,oauthGithubDiscover:options=>oauthGithubRead(options,'discover'),oauthGithubImport:options=>oauthGithubRead(options,'import'),oauthConfig:oauth.config,oauthAuthorize:oauth.authorize,oauthCancel:oauth.cancel,close})
 }

@@ -1,7 +1,7 @@
 {
   "name": "dev-atlas",
   "private": true,
-  "version": "0.3.3",
+  "version": "0.3.4",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -44,6 +44,7 @@
       "electron/assetProtocol.cjs",
       "electron/preload.cjs",
       "electron/connectionService.mjs",
+      "electron/oauthDesktop.mjs",
       "mcp-server/githubDeviceAuthorization.mjs",
       "mcp-server/authorizedGithubImport.mjs",
       "src/lib/**/*.mjs",
