@@ -8,7 +8,22 @@ DevAtlas is a visual code-intelligence workspace for exploring repository archit
 
 ## 🎬 DevAtlas in action
 
-![DevAtlas animated product demo](DevAtlas-README-Demo.gif)
+![DevAtlas animated source-backed architecture demo](public/demo/devatlas-dark-demo.gif)
+
+*Illustrated sample path generated from the real DevAtlas analyzer; not a screen recording.*
+
+## Install
+
+[Try in browser](https://skdevforge.github.io/dev-atlas/) · [Windows installer v0.3.0](https://github.com/skdevforge/dev-atlas/releases/tag/v0.3.0) · [Installation guide](docs/INSTALLATION.md).
+
+Node.js 22+ terminal option (local web workspace and 27-tool MCP server, not Electron):
+
+```sh
+npm install -g https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.1.tgz
+devatlas web
+```
+
+The Windows installer is unsigned; verify the release checksum and keep OS security enabled. The npm tarball is built and hosted on GitHub Pages (not the npm registry).
 
 ## Why DevAtlas?
 

@@ -1,0 +1,49 @@
+# Install DevAtlas
+
+DevAtlas is hosted on GitHub Pages; no separate DevAtlas hosting or account is required for local core features.
+
+## Browser
+
+Open https://skdevforge.github.io/dev-atlas/ and choose **Try in browser**. Projects and imported source stay in the browser's local workspace. The optional waitlist and optional provider connections remain separate.
+
+## Windows desktop (x64)
+
+Download [DevAtlas.Setup.0.3.0.exe](https://github.com/skdevforge/dev-atlas/releases/download/v0.3.0/DevAtlas.Setup.0.3.0.exe) from [GitHub Releases](https://github.com/skdevforge/dev-atlas/releases/tag/v0.3.0). Download the accompanying [SHA256SUMS.txt](https://github.com/skdevforge/dev-atlas/releases/download/v0.3.0/SHA256SUMS.txt) and verify the downloaded file:
+
+```powershell
+Get-FileHash .\DevAtlas.Setup.0.3.0.exe -Algorithm SHA256
+```
+
+The Windows installer is currently unsigned. SmartScreen can warn when a publisher is unknown. A matching checksum confirms integrity relative to the published checksum but does not establish publisher reputation, signing or safety. Keep Windows security enabled; if your OS or organization blocks the installer, use the browser or Node.js option instead.
+
+## Terminal — Node.js 22 or newer
+
+GitHub Pages builds and hosts the versioned npm tarball for the **local web workspace and MCP server**. This is not a package published to the public npm registry and it does not install Electron or the native desktop-only provider flows.
+
+```sh
+npm install -g https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.1.tgz
+devatlas --version
+devatlas web
+devatlas mcp "D:/YourProject"
+```
+
+The web server binds only to loopback (127.0.0.1:4173) and serves bundled static assets. If the port is occupied, use `devatlas web --port 4180`. Stop with Ctrl+C. MCP uses stdio and requires an explicit absolute local repository path; optional local Git history requires owner-controlled DEVATLAS_GIT_HISTORY=1. See the [MCP reference](MCP_AGENT_INTEGRATION.md).
+
+Run with npm exec (no global installation):
+
+```sh
+npx --yes --package=https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.1.tgz devatlas web
+```
+
+[Tarball](https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.1.tgz) · [SHA-256 checksum](https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.1.tgz.sha256). If installing a downloaded archive, verify its checksum before using `npm install -g ./devatlas-cli-0.3.1.tgz`. Installing npm packages still runs trusted code on your machine: review source and dependencies. The existing Windows installer is still v0.3.0; the terminal distribution version is 0.3.1.
+
+## From source
+
+```sh
+git clone https://github.com/skdevforge/dev-atlas.git
+cd dev-atlas
+npm install
+npm run dev
+```
+
+Maintainers can build the terminal archive with `npm run build` then `node scripts/package-cli.mjs` (Linux CI). The Pages workflow builds and publishes the tarball and checksum with the site. Bump the terminal distribution version when changing its published content. No package registry publishing or custom domain is configured.

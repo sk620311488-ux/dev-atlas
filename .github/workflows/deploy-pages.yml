@@ -30,6 +30,12 @@ jobs:
         run: npm test
       - name: Build site
         run: npm run build
+      - name: Package and smoke-test terminal distribution
+        run: node scripts/package-cli.mjs
+      - name: Install terminal archive and verify packaged CLI
+        run: |
+          npm install -g --prefix "$RUNNER_TEMP/devatlas-cli-test" --ignore-scripts ./dist/downloads/devatlas-cli-0.3.1.tgz
+          node scripts/smoke-cli.mjs "$RUNNER_TEMP/devatlas-cli-test/bin/devatlas"
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
