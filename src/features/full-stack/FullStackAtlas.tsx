@@ -14,8 +14,7 @@ const layers = [
   ['database-object','SQL objects'],
 ] as const
 
-export function FullStackAtlas() {
-  const [dark,setDark] = useState(false)
+export function FullStackAtlas({dark=false}:{dark?:boolean}) {
   const [result,setResult] = useState<FullStackResult|null>(null)
   const [busy,setBusy] = useState(false)
   const [message,setMessage] = useState('')
@@ -93,7 +92,6 @@ export function FullStackAtlas() {
         <div className="full-stack-actions">
           <input ref={directoryInput} type="file" multiple hidden onChange={event=>{void analyze(event.target.files);event.target.value=''}} />
           <input ref={filesInput} type="file" multiple accept=".js,.jsx,.mjs,.cjs,.ts,.tsx,.dart,.sql" hidden onChange={event=>{void analyze(event.target.files);event.target.value=''}} />
-          <button type="button" className="secondary-button theme-toggle" aria-pressed={dark} onClick={()=>setDark(v=>!v)}>{dark?"Light view":"Dark view"}</button>
           <button type="button" className="primary-button" disabled={busy} onClick={()=>directoryInput.current?.click()}>Choose repository folder</button>
           <button type="button" className="secondary-button" disabled={busy} onClick={()=>filesInput.current?.click()}>Choose files</button>
           {(busy||result)&&<button type="button" className="secondary-button" onClick={clear}>{busy?'Cancel':'Clear analysis'}</button>}

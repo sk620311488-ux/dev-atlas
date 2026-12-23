@@ -1,6 +1,6 @@
-# DevAtlas 0.3.2 — release readiness
+# DevAtlas 0.3.3 — release readiness
 
-This release focuses on usability and reliability, not new features. Web,
+This release adds guided repository discovery, application-layer classification, optional associated backend metadata and an app-wide theme preference. Web,
 local terminal and packaged Windows use the same production React workspace.
 New workspaces start empty; existing workspace records remain intact.
 
@@ -15,10 +15,10 @@ New workspaces start empty; existing workspace records remain intact.
   import). Provider screens unmount on navigation and remain optional.
 - One Connections hub presents GitHub, Supabase and Firebase with separate
   Authorize buttons. GitHub supports device flow on desktop and scoped token
-  import on web or desktop. Supabase/Firebase use scoped one-shot tokens;
+  discovery and selected repository import on web or desktop. Supabase/Firebase use scoped one-shot tokens;
   the graph is generated only after a successful read-only provider response.
   Returning to the hub clears the graph and connection. Firebase graph is
-  project metadata, not a Firestore schema.
+  project metadata, not a Firestore schema. See [connection flow](REPOSITORY_CONNECTION_FLOW.md).
 - Multilingual Code Atlas relationships are persisted only with a matching
   repository index generation; older incomplete caches ask for a rescan.
 - Invalid records pause automatic writes rather than silently dropping data.

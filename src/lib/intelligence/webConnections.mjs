@@ -19,6 +19,38 @@ async function jsonWithin(response,limit){
   return JSON.parse(text+decoder.decode())
  }finally{reader.releaseLock()}
 }
+// Metadata-only discovery. Never follow provider-supplied URLs or read source here.
+export async function discoverWebGithubRepositories({token,consent,signal,fetchImpl=globalThis.fetch}={}){
+ if(consent!==true)throw new Error('Explicit repository discovery consent required.')
+ if(typeof token!=='string'||!/^github_pat_[A-Za-z0-9_]{20,250}$/.test(token))throw new Error('A fine-grained GitHub personal access token is required.')
+ async function get(path,params,limit){
+  if(signal?.aborted)throw new Error('GitHub discovery canceled.')
+  const url=new URL('https://api.github.com'+path)
+  for(const [key,value] of Object.entries(params))url.searchParams.set(key,String(value))
+  try{
+   const response=await fetchImpl(url.href,{method:'GET',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'},credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:signal?AbortSignal.any([signal,AbortSignal.timeout(15000)]):AbortSignal.timeout(15000)})
+   if(!response.ok){await response.body?.cancel();throw new Error('Provider rejected request.')}
+   return await jsonWithin(response,limit)
+  }catch{throw new Error('GitHub discovery failed. Check token scope, expiry, network and rate limit.')}
+ }
+ const account=await get('/user',{},128*1024)
+ if(!LOGIN.test(account?.login??''))throw new Error('GitHub account could not be verified.')
+ const repositories=new Map()
+ let truncated=false
+ for(let page=1;page<=5;page++){
+  const items=await get('/user/repos',{per_page:100,page,sort:'updated',direction:'desc',affiliation:'owner,collaborator,organization_member'},8*1024*1024)
+  if(!Array.isArray(items)||items.length>100)throw new Error('GitHub returned an unexpected repository list.')
+  for(const item of items){
+   if(!isGithubFullName(item?.full_name)||!validBranch(item.default_branch)||typeof item.private!=='boolean'||item.permissions?.pull===false)continue
+   repositories.set(item.full_name.toLowerCase(),{name:item.full_name,branch:item.default_branch,private:item.private})
+  }
+  if(items.length<100)break
+  if(page===5)truncated=true
+ }
+ if(signal?.aborted)throw new Error('GitHub discovery canceled.')
+ return {account:account.login,repositories:[...repositories.values()],truncated}
+}
+
 // One-shot, GET-only browser access; the token is never returned, stored or
 // sent to a DevAtlas server. The request paths are generated internally.
 export async function importWebGithubGraph({repository,branch='',token,consent,signal,fetchImpl=globalThis.fetch}={}){

@@ -62,7 +62,11 @@ try{
  await full.locator('.full-stack-node-list button[data-layer="api-client-call"]').first().click()
  await full.locator('.layer-path-scroll').waitFor()
  assert.ok(await full.locator('.layer-path-scroll button').count()>=2)
- await full.getByRole('button',{name:'Dark view'}).click()
+ await page.getByLabel('Color theme').selectOption('dark')
+ assert.equal(await page.locator('.app-shell').getAttribute('data-theme'),'dark')
+ await page.getByLabel('Color theme').selectOption('system')
+ await page.emulateMedia({colorScheme:'dark'})
+ await page.waitForFunction(()=>document.querySelector('.app-shell')?.getAttribute('data-theme')==='dark')
  assert.ok(await full.evaluate(el=>el.classList.contains('full-stack-dark')))
  await page.screenshot({path:'test-artifacts/desktop-full-stack.png'})
  await go('Overview');await go('Full-stack Atlas')
@@ -72,22 +76,25 @@ try{
  // credentials or actual projects are requested.
  await go('Connections')
  const githubRepo='owner/smoke-repo', commit='1'.repeat(40), tree='2'.repeat(40)
- const blobs=[['app.py','import helper\n'],['helper.py','def helper(): return 1\n']].map(([path,source])=>{
+ const blobs=[['frontend/app.ts',"import {helper} from './helper'\nexport async function load(){return fetch('/api/users')}"],['frontend/helper.ts','export function helper(){return 1}'],['backend/routes.ts',"app.get('/api/users', getUsers)\nfunction getUsers(req,res){res.json([])}"]].map(([path,source])=>{
   const bytes=Buffer.from(source),sha=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex')
   return {path,sha,bytes}
  })
  const fixtures={
   '/user':{login:'owner'},
+  '/user/repos':[{full_name:githubRepo,private:true,default_branch:'main'},{full_name:'owner/another-repo',private:false,default_branch:'main'}],
   ['/repos/'+githubRepo]:{full_name:githubRepo,private:true,default_branch:'main'},
   ['/repos/'+githubRepo+'/branches/main']:{commit:{sha:commit,commit:{tree:{sha:tree}}}},
   ['/repos/'+githubRepo+'/git/trees/'+tree]:{sha:tree,tree:blobs.map(b=>({path:b.path,sha:b.sha,type:'blob',mode:'100644',size:b.bytes.length}))},
   ...Object.fromEntries(blobs.map(b=>['/repos/'+githubRepo+'/git/blobs/'+b.sha,{sha:b.sha,encoding:'base64',size:b.bytes.length,content:b.bytes.toString('base64')}]))
  }
  const headers={'access-control-allow-origin':'*','access-control-allow-headers':'authorization,accept','access-control-allow-methods':'GET,OPTIONS'}
+ const githubRequests=[]
  await page.route('https://api.github.com/**',async route=>{
    const req=route.request()
    if(req.method()==='OPTIONS')return route.fulfill({status:204,headers})
    assert.equal(req.method(),'GET')
+   githubRequests.push(new URL(req.url()).pathname)
    const body=fixtures[new URL(req.url()).pathname]
    assert.ok(body,'Unexpected GitHub request')
    return route.fulfill({json:body,headers})
@@ -108,15 +115,36 @@ try{
  assert.equal(await page.locator('.provider-authorize').count(),3)
  await page.screenshot({path:'test-artifacts/connections.png'})
  await authorize('GitHub')
- await page.getByLabel('Repository',{exact:true}).fill(githubRepo)
  await page.getByLabel('Fine-grained GitHub access token').fill('github_pat_'+'A'.repeat(30))
- assert.equal(await page.getByRole('button',{name:'Authorize & build graph'}).isDisabled(),true)
+ assert.equal(await page.getByRole('button',{name:'Authorize & list repositories'}).isDisabled(),true)
  await page.getByRole('checkbox').check()
- await page.getByRole('button',{name:'Authorize & build graph'}).click()
+ await page.getByRole('button',{name:'Authorize & list repositories'}).click()
+ await page.getByLabel('Repository',{exact:true}).waitFor()
+ assert.deepEqual(githubRequests,['/user','/user/repos'])
+ await page.getByLabel('Repository',{exact:true}).selectOption(githubRepo)
+ assert.equal(await page.getByRole('button',{name:'Build repository graph'}).isDisabled(),true)
+ await page.getByRole('checkbox').check()
+ await page.getByRole('button',{name:'Build repository graph'}).click()
  const githubGraph=page.getByRole('region',{name:'Authorized repository graph'})
  await githubGraph.waitFor()
- assert.ok(await githubGraph.getByText('app.py',{exact:true}).isVisible())
- assert.ok(await githubGraph.getByText(/helper.py/).isVisible())
+ await page.getByRole('button',{name:/frontend\/app.ts/}).first().click()
+ assert.ok(await githubGraph.getByText('frontend/app.ts',{exact:true}).isVisible())
+ assert.ok(await githubGraph.getByText(/helper.ts/).isVisible())
+ const architecture=page.getByRole('region',{name:'Repository application layers'})
+ await architecture.waitFor()
+ assert.ok(await architecture.getByText('Full-stack detected',{exact:true}).isVisible())
+ assert.ok(await architecture.getByText('Source-derived relationships',{exact:true}).isVisible())
+ await architecture.getByRole('button',{name:'Authorize Supabase'}).click()
+ await page.getByLabel('Supabase project reference').fill('abcdefghijklmnopqrst')
+ await page.getByLabel('Provider access token').fill('sbp_'+'a'.repeat(32))
+ await architecture.getByRole('checkbox').check()
+ await architecture.getByRole('button',{name:'Authorize & build graph'}).click()
+ await architecture.getByRole('region',{name:'Supabase metadata graph'}).waitFor()
+ assert.ok(await githubGraph.isVisible())
+ await page.getByRole('button',{name:'Remove association'}).click()
+ await page.locator('.connection-auth-details summary').click()
+ await page.getByRole('button',{name:'Disconnect GitHub'}).click()
+ await githubGraph.waitFor({state:'detached'})
  await page.getByRole('button',{name:'All connections'}).click()
  await githubGraph.waitFor({state:'detached'})
  await authorize('Supabase')
@@ -146,7 +174,9 @@ try{
  // Corrupt-record regression: a valid record is displayed without destroying
  // the unreadable record, and creating another project must not overwrite it.
  const raw=await page.evaluate(key=>{const entries=JSON.parse(localStorage.getItem(key));entries.push({id:'broken'});const raw=JSON.stringify(entries);localStorage.setItem(key,raw);return raw},projectKey)
+ await page.getByLabel('Color theme').selectOption('dark')
  await page.reload()
+ assert.equal(await page.getByLabel('Color theme').inputValue(),'dark')
  await page.getByText(/Automatic saving is paused/).waitFor()
  assert.equal(await page.evaluate(key=>localStorage.getItem(key),projectKey),raw)
  await go('Projects')
@@ -172,6 +202,9 @@ try{
  await mobile.getByRole('button',{name:'All connections'}).click()
  await mobile.getByRole('button',{name:'Open navigation'}).click()
  await mobile.locator('[data-nav="Overview"]').click()
+ assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+ await mobile.getByLabel('Color theme').selectOption('dark')
+ assert.equal(await mobile.locator('.app-shell').getAttribute('data-theme'),'dark')
  assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
  await mobile.screenshot({path:'test-artifacts/mobile-overview.png'})
  assert.deepEqual(errors,[])

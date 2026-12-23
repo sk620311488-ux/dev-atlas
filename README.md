@@ -14,12 +14,12 @@ DevAtlas is a visual code-intelligence workspace for exploring repository archit
 
 ## Install
 
-[Try in browser](https://skdevforge.github.io/dev-atlas/) · [Windows installer v0.3.2](https://github.com/skdevforge/dev-atlas/releases/tag/v0.3.2) · [Installation guide](docs/INSTALLATION.md) · [Release readiness](docs/RELEASE_READINESS.md).
+[Try in browser](https://skdevforge.github.io/dev-atlas/) · [Windows installer v0.3.3](https://github.com/skdevforge/dev-atlas/releases/tag/v0.3.3) · [Installation guide](docs/INSTALLATION.md) · [Release readiness](docs/RELEASE_READINESS.md) · [Connection workflow](docs/REPOSITORY_CONNECTION_FLOW.md).
 
 Node.js 22+ terminal option (local web workspace and 27-tool MCP server, not Electron):
 
 ```sh
-npm install -g https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.2.tgz
+npm install -g https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.3.tgz
 devatlas web
 ```
 
