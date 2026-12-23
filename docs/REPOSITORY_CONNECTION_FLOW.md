@@ -1,0 +1,54 @@
+# Repository connections and application layers
+
+DevAtlas uses the same workspace on GitHub Pages, the terminal-hosted UI and Windows.
+
+1. Open **Connections → Authorize GitHub**.
+2. Web: enter your own short-lived fine-grained GitHub token with read-only
+   Contents and Metadata access to selected repositories. Desktop additionally
+   offers device authorization for a registered read-only GitHub App.
+3. Explicitly authorize **repository discovery**. The token flow lists at most
+   500 accessible repositories in up to five metadata requests; the desktop
+   device flow lists repositories in the selected eligible installation. Search
+   the list and choose a repository and branch.
+4. Explicitly authorize **source import** for the selected repository. DevAtlas
+   fetches supported source blobs for a pinned commit, checks blob hashes,
+   resolves imports and analyzes source-supported architecture. It does not
+   automatically download all private repositories. Scan limits apply and
+   unsupported/oversized files are skipped.
+5. Explore the layer summary, filter files by frontend/backend/unclassified,
+   select files and inspect source-derived relationship edges. A file can have
+   evidence for both layers; architecture classifications are path and
+   analyzer heuristics, not a complete compiler or runtime trace.
+6. Optionally select **Authorize Supabase** or **Authorize Firebase** within the
+   repository architecture view. Enter the project reference and appropriately
+   scoped short-lived provider token in the app. The project graph is displayed
+   alongside the repository graph as an explicitly user-associated observation,
+   not an asserted source-to-live-project binding. Supabase reads API-exposed
+   schema metadata; Firebase reads project identity and state only. The
+   providers can also be accessed independently from Connections.
+7. Disconnect GitHub or leave Connections to discard in-memory credentials,
+   repository results and attached metadata. Switching repositories clears
+   the old graph and backend association, but retains the GitHub session.
+
+No provider password, API key, service-role key, service account private key,
+or token should be posted to chat, logs, screenshots, or committed to Git. The
+web token is held in memory during the discovery/import session. Backend token
+use is one-shot. Requests are GET-only and go directly to authorized provider
+endpoints; browser CORS or provider permissions may reject them. No DevAtlas
+authentication server is required. Real-account tests must use a disposable
+test repository/project authorized by its owner, not production credentials.
+
+## Theme
+
+The topbar's Color theme control offers System, Light and Dark. System follows
+the operating system color scheme and reacts to changes. Only the theme
+preference is persisted. The public marketing landing page and intentionally
+dark graph canvas keep their existing visual identity.
+
+## Verification
+
+Unit tests cover metadata-only discovery, pagination, scope format checks,
+cancellation, bounded scanning and layer heuristics. Production browser smoke
+covers the guided flow with synthetic GitHub/Supabase/Firebase responses, and
+theme persistence/system changes. Windows packages the same renderer; real
+provider permissions and physical-device behavior still need manual checks.

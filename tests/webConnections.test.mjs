@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
-import {importWebGithubGraph,readWebBackendMetadata} from '../src/lib/intelligence/webConnections.mjs'
+import {discoverWebGithubRepositories,importWebGithubGraph,readWebBackendMetadata} from '../src/lib/intelligence/webConnections.mjs'
 const token='github_pat_'+'A'.repeat(30)
 const commit='1'.repeat(40),tree='2'.repeat(40)
 const source='import os\nprint("private-source-body")\n'
@@ -65,4 +65,33 @@ test('web backend rejects service role, secret keys and no consent before networ
  }
  await assert.rejects(readWebBackendMetadata({provider:'firebase',projectRef:'demo-project',token:'ya29.'+'a'.repeat(30),consent:false,fetchImpl}))
  assert.equal(calls,0)
+})
+
+test('GitHub discovery lists authorized repositories without downloading source',async()=>{
+ const calls=[]
+ const items=Array.from({length:100},(_,i)=>({full_name:'owner/repo-'+i,default_branch:'main',private:i%2===0,permissions:{pull:true}}))
+ const result=await discoverWebGithubRepositories({token,consent:true,fetchImpl:async(url,options)=>{
+  const u=new URL(url);calls.push(u.pathname);assert.equal(u.origin,'https://api.github.com');assert.equal(options.method,'GET');assert.equal(options.redirect,'error');assert.equal(options.credentials,'omit')
+  if(u.pathname==='/user')return Response.json({login:'owner'})
+  assert.equal(u.pathname,'/user/repos');assert.equal(u.searchParams.get('per_page'),'100')
+  return Response.json(u.searchParams.get('page')==='1'?items:[items[0],{full_name:'org/new',default_branch:'release',private:true,description:'private metadata omitted'},{full_name:'org/no-read',default_branch:'main',private:true,permissions:{pull:false}},{full_name:'owner/../unsafe',default_branch:'main',private:false}])
+ }})
+ assert.deepEqual(calls,['/user','/user/repos','/user/repos'])
+ assert.equal(result.repositories.length,101);assert.equal(result.account,'owner');assert.equal(result.truncated,false)
+ assert.deepEqual(result.repositories.at(-1),{name:'org/new',branch:'release',private:true})
+ assert.doesNotMatch(JSON.stringify(result),/github_pat_|description|private metadata omitted/)
+})
+test('GitHub discovery rejects absent consent, invalid token, abort and malformed response',async()=>{
+ let calls=0;const fetchImpl=async()=>{calls++;throw new Error('unexpected')}
+ for(const input of [{consent:false},{token:'ghp_broad'},{signal:AbortSignal.abort()}])await assert.rejects(discoverWebGithubRepositories({token,consent:true,fetchImpl,...input}))
+ assert.equal(calls,0)
+ await assert.rejects(discoverWebGithubRepositories({token,consent:true,fetchImpl:async url=>Response.json(new URL(url).pathname==='/user'?{login:'owner'}:{bad:'response'})}))
+})
+test('GitHub discovery caps pagination at five requests and surfaces truncation',async()=>{
+ let pages=0
+ const result=await discoverWebGithubRepositories({token,consent:true,fetchImpl:async url=>{
+  if(new URL(url).pathname==='/user')return Response.json({login:'owner'})
+  pages++;return Response.json(Array.from({length:100},(_,i)=>({full_name:'owner/r-'+pages+'-'+i,default_branch:'main',private:true})))
+ }})
+ assert.equal(pages,5);assert.equal(result.repositories.length,500);assert.equal(result.truncated,true)
 })

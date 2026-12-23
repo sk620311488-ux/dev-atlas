@@ -1,3 +1,5 @@
+import {useWorkspaceTheme} from './lib/useWorkspaceTheme'
+import type {ThemePreference} from './lib/useWorkspaceTheme'
 import { useEffect, useMemo, useState } from 'react'
 import { LandingPage } from './features/landing/LandingPage'
 import { WorkspaceNavigation } from './features/workspace/WorkspaceNavigation'
@@ -41,6 +43,7 @@ function App() {
 }
 
 function Workspace({onHome}: {onHome?: () => void}) {
+  const theme=useWorkspaceTheme()
   const [initialWorkspace] = useState(() => loadInitialWorkspace([]))
   const [projects, setProjects] = useState<Project[]>(initialWorkspace.projects)
   const [search, setSearch] = useState('')
@@ -147,13 +150,14 @@ function Workspace({onHome}: {onHome?: () => void}) {
   const isOverview = activeNav === 'Overview'
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-theme={theme.dark?"dark":"light"}>
       <WorkspaceNavigation active={activeNav} onSelect={navigate} projectCount={projects.length} onHome={onHome}/>
 
       <main className="main-panel">
         <header className="topbar">
           <div className="breadcrumb">Workspace <span>/</span> <strong>{activeNav}</strong></div>
           <div className="topbar-right">
+            <label className="workspace-theme"><span aria-hidden="true">{theme.dark?"☾":"☀"}</span><select aria-label="Color theme" value={theme.preference} onChange={e=>theme.setPreference(e.target.value as ThemePreference)}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
             <button type="button" className="secondary-button workspace-data-button" onClick={()=>navigate('Storage Health')}>Storage &amp; backup</button>
             <span className={storageSaved ? "status-pill" : "status-pill storage-warning"} role="status" title={storageSaved?'Projects saved locally':'Projects not safely saved'}><i /> {storageSaved ? "Projects saved" : "Not saved"}</span>
           </div>
@@ -182,7 +186,7 @@ function Workspace({onHome}: {onHome?: () => void}) {
             </section>
           </>}
           {visited.includes('Code Atlas')&&<div hidden={activeNav!=='Code Atlas'} className="retained-view"><CodeAtlas/></div>}
-          {visited.includes('Full-stack Atlas')&&<div hidden={activeNav!=='Full-stack Atlas'} className="retained-view"><FullStackAtlas/></div>}
+          {visited.includes('Full-stack Atlas')&&<div hidden={activeNav!=='Full-stack Atlas'} className="retained-view"><FullStackAtlas dark={theme.dark}/></div>}
 
           {activeNav === 'Atlas Graph' ? (
             <AtlasGraph projects={projects} />
