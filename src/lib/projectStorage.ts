@@ -63,7 +63,8 @@ export function loadInitialWorkspace(starterProjects: Project[]): {
       return { projects: [], storageAvailable: false }
     }
 
-    return { projects: parsed.filter(isProject), storageAvailable: true }
+    const valid = parsed.filter(isProject)
+    return { projects: valid, storageAvailable: valid.length === parsed.length }
   } catch {
     // Malformed or inaccessible storage is not a confirmed new installation.
     // Do not seed or automatically persist demo data in this state.
@@ -91,3 +92,4 @@ export function createProject(input: NewProject): Project {
     updatedAt: new Date().toISOString(),
   }
 }
+

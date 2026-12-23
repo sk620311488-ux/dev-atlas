@@ -37,3 +37,10 @@ test('desktop asset resolver refuses traversal, credentials, other hosts, and ar
   ]) assert.equal(resolveAsset(url,root),null,url)
   assert.equal(resolveAsset('devatlas://app/assets/fullStack.worker-Abc_1.js',root),path.join(root,'assets','fullStack.worker-Abc_1.js'))
 })
+
+test('desktop bridge trusts only the application entry including same-document navigation',()=>{
+ assert.equal(protocol.isTrustedRendererUrl('devatlas://app/index.html'),true)
+ assert.equal(protocol.isTrustedRendererUrl('devatlas://app/index.html#workspace'),true)
+ for(const url of ['devatlas://app/assets/app.js','devatlas://evil/index.html','devatlas://user@app/index.html','devatlas://app/index.html?x=1','https://app/index.html','devatlas://app:123/index.html'])
+  assert.equal(protocol.isTrustedRendererUrl(url),false,url)
+})

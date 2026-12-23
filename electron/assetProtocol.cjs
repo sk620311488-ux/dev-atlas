@@ -48,4 +48,9 @@ async function serveAppAsset(request, distRoot) {
   }
 }
 
-module.exports = { APP_ORIGIN, resolveAsset, serveAppAsset }
+// IPC accepts only the packaged top-level entry, including same-document
+// hash navigation. Never permit a different path, query, credentials or host.
+function isTrustedRendererUrl(url){
+ try{const parsed=new URL(url);return parsed.protocol==='devatlas:'&&parsed.host==='app'&&parsed.pathname==='/index.html'&&!parsed.search&&!parsed.username&&!parsed.password}catch{return false}
+}
+module.exports = { APP_ORIGIN, resolveAsset, serveAppAsset, isTrustedRendererUrl }

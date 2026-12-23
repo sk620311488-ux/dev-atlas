@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { NewProject, Project, ProjectStatus } from '../../types/project'
 
 interface ProjectFormModalProps {
@@ -13,6 +13,24 @@ export function ProjectFormModal({ initialProject, onClose, onSave }: ProjectFor
   const [status, setStatus] = useState<ProjectStatus>(initialProject?.status ?? 'Planning')
   const [technologies, setTechnologies] = useState(initialProject?.technologies.join(', ') ?? '')
   const [error, setError] = useState('')
+  const dialog = useRef<HTMLElement>(null)
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
+  useEffect(()=>{
+    const prior=document.activeElement as HTMLElement|null
+    dialog.current?.querySelector<HTMLInputElement>('input')?.focus()
+    const keydown=(event:KeyboardEvent)=>{
+      if(event.key==='Escape'){event.preventDefault();closeRef.current();return}
+      if(event.key!=='Tab')return
+      const items=Array.from(dialog.current?.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])')??[])
+      if(!items.length)return
+      const first=items[0],last=items[items.length-1]
+      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
+      if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
+    }
+    document.addEventListener('keydown',keydown)
+    return()=>{document.removeEventListener('keydown',keydown);prior?.focus()}
+  },[])
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -33,7 +51,7 @@ export function ProjectFormModal({ initialProject, onClose, onSave }: ProjectFor
 
   return (
     <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
-      <section className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <section ref={dialog} className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <div className="modal-heading">
           <div>
             <div className="eyebrow">{editing ? 'UPDATE WORKSPACE ITEM' : 'NEW WORKSPACE ITEM'}</div>
@@ -44,7 +62,7 @@ export function ProjectFormModal({ initialProject, onClose, onSave }: ProjectFor
         </div>
         <form onSubmit={submit}>
           <label className="field-label">Project name <span>*</span>
-            <input autoFocus value={name} onChange={(event) => { setName(event.target.value); setError('') }} placeholder="e.g. My next big idea" maxLength={60} />
+            <input value={name} onChange={(event) => { setName(event.target.value); setError('') }} placeholder="e.g. My next big idea" maxLength={60} />
           </label>
           <label className="field-label">Description
             <textarea value={description} onChange={(event) => setDescription(event.target.value)} placeholder="What are you building?" rows={3} maxLength={240} />
@@ -70,3 +88,4 @@ export function ProjectFormModal({ initialProject, onClose, onSave }: ProjectFor
     </div>
   )
 }
+

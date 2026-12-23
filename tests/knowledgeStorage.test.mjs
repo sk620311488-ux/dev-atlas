@@ -76,3 +76,10 @@ test('malformed stored notes are not mistaken for an empty library', () => {
   useStorage('{broken')
   assert.deepEqual(loadInitialKnowledgeNotes(), { notes: [], storageAvailable: false })
 })
+
+
+test('partially invalid notes prevent automatic saving',()=>{
+ const raw=JSON.stringify([sampleNote,{id:'bad'}]),read=useStorage(raw)
+ const loaded=loadInitialKnowledgeNotes()
+ assert.equal(loaded.storageAvailable,false);assert.deepEqual(loaded.notes,[sampleNote]);assert.equal(read(),raw)
+})

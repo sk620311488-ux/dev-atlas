@@ -34,7 +34,8 @@ export function loadInitialKnowledgeNotes(): {
     const parsed: unknown = JSON.parse(raw)
     if (!Array.isArray(parsed)) return { notes: [], storageAvailable: false }
 
-    return { notes: parsed.filter(isKnowledgeNote), storageAvailable: true }
+    const valid = parsed.filter(isKnowledgeNote)
+    return { notes: valid, storageAvailable: valid.length === parsed.length }
   } catch {
     return { notes: [], storageAvailable: false }
   }
@@ -60,3 +61,4 @@ export function createKnowledgeNote(
     updatedAt: now,
   }
 }
+

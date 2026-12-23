@@ -46,13 +46,13 @@ test('does not treat malformed or inaccessible storage as an empty timeline', ()
 
 test('filters invalid milestone records', () => {
   useStorage(JSON.stringify([sample, { ...sample, targetDate: 'next week' }]))
-  assert.deepEqual(loadInitialMilestones(), { milestones: [sample], storageAvailable: true })
+  assert.deepEqual(loadInitialMilestones(), { milestones: [sample], storageAvailable: false })
 })
 
 test('rejects impossible calendar dates', () => {
   const invalid = { ...sample, targetDate: '2026-02-30' }
   useStorage(JSON.stringify([invalid]))
-  assert.deepEqual(loadInitialMilestones(), { milestones: [], storageAvailable: true })
+  assert.deepEqual(loadInitialMilestones(), { milestones: [], storageAvailable: false })
 })
 
 test('reports storage write failures', () => {
@@ -66,4 +66,11 @@ test('creates a milestone with an id and timestamps', () => {
   assert.equal(result.id, 'new-milestone-id')
   assert.equal(result.createdAt, result.updatedAt)
   assert.equal(result.targetDate, '2026-12-20')
+})
+
+
+test('partially invalid milestones prevent automatic saving',()=>{
+ const raw=JSON.stringify([sample,{id:'bad'}]),read=useStorage(raw)
+ const loaded=loadInitialMilestones()
+ assert.equal(loaded.storageAvailable,false);assert.deepEqual(loaded.milestones,[sample]);assert.equal(read(),raw)
 })

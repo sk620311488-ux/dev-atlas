@@ -1,4 +1,4 @@
-import { type ChangeEvent, useMemo, useRef, useState } from 'react'
+import { type ChangeEvent, useEffect, useMemo, useRef, useState } from 'react'
 import {
   buildRepositoryIndex,
   clearRepositoryIndex,
@@ -24,6 +24,7 @@ import {
   saveDependencyImportCache,
 } from '../../lib/dependencyGraph.mjs'
 import type { DependencyGraph, DependencyImportFile } from '../../lib/dependencyGraph.mjs'
+import {saveRelationshipSnapshot,loadRelationshipSnapshot,clearRelationshipSnapshot} from '../../lib/repositoryRelationshipSnapshot.mjs'
 import { importPublicGitHubRepository } from '../../lib/githubRepository.mjs'
 import { extractAdditionalSymbols, buildAdditionalDependencyGraph } from '../../lib/languages/adapters.mjs'
 import type { AdapterSourceFile } from '../../lib/languages/adapters.mjs'
@@ -70,18 +71,22 @@ export function CodeAtlas() {
   const [scale, setScale] = useState(1)
   const [expanded, setExpanded] = useState(true)
   const [repository, setRepository] = useState<RepositoryIndex | null>(() => loadRepositoryIndex())
-  const [symbols, setSymbols] = useState<SymbolIndex | null>(() => loadSymbolIndex())
+  const [restoredGraph] = useState(()=>loadRelationshipSnapshot(repository))
+  const [symbols, setSymbols] = useState<SymbolIndex | null>(() => {const stored=loadSymbolIndex();return restoredGraph&&stored?.indexedAt===repository?.indexedAt?stored:null})
   const [selectedSymbolId, setSelectedSymbolId] = useState<string | null>(null)
   const [isIndexingSymbols, setIsIndexingSymbols] = useState(false)
-  const [importMessage, setImportMessage] = useState('')
+  const [importMessage, setImportMessage] = useState(repository&&!restoredGraph?'Saved repository metadata is available. Rescan to rebuild the complete verified graph.':'')
   const [githubUrl, setGithubUrl] = useState('')
   const [githubBranch, setGithubBranch] = useState('')
   const [isImportingGitHub, setIsImportingGitHub] = useState(false)
-  const [externalDependencies, setExternalDependencies] = useState<ExternalDependency[]>(() => loadExternalDependencies())
+  const [externalDependencies, setExternalDependencies] = useState<ExternalDependency[]>(() => restoredGraph?loadExternalDependencies():[])
   const [forceFullRescan, setForceFullRescan] = useState(false)
-  const [dependencies, setDependencies] = useState<DependencyGraph>(() => buildDependencyGraphFromCache(loadDependencyImportCache()))
+  const [dependencies, setDependencies] = useState<DependencyGraph>(() => restoredGraph??buildDependencyGraphFromCache(null))
   const [selectedDependencyId, setSelectedDependencyId] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const mounted=useRef(true)
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false}},[])
+  const busy=isImportingGitHub||isIndexingSymbols
   const selected = nodes.find((node) => node.id === selectedId) ?? nodes[0]
   const filteredRepositoryFiles = useMemo(() => {
     if (!repository) return []
@@ -188,10 +193,10 @@ export function CodeAtlas() {
 
   async function handleRepositorySelection(event: ChangeEvent<HTMLInputElement>, repositoryLabel?: string) {
     const selectedFiles = Array.from(event.currentTarget.files ?? [])
-    const forceRescan = forceFullRescan
-    setForceFullRescan(false)
     const index = buildRepositoryIndex(selectedFiles)
     if (repositoryLabel) index.repositoryName = repositoryLabel
+    const forceRescan = forceFullRescan || Boolean(repositoryLabel) || !repository || !loadRelationshipSnapshot(repository) || repository.repositoryName !== index.repositoryName
+    setForceFullRescan(false)
     event.currentTarget.value = ''
 
     if (index.files.length === 0) {
@@ -199,10 +204,6 @@ export function CodeAtlas() {
       return
     }
 
-    setRepository(index)
-    setSymbols(null)
-    setSelectedSymbolId(null)
-    const indexSaved = saveRepositoryIndex(index)
     setIsIndexingSymbols(true)
     setImportMessage('Comparing local file metadata and preparing an incremental scan…')
 
@@ -223,8 +224,8 @@ export function CodeAtlas() {
           } : null
         })
         .filter((file): file is NonNullable<typeof file> => file !== null)
-      const previousCache = loadIncrementalScanCache()
-      const previousDependencyCache = loadDependencyImportCache()
+      const previousCache = forceRescan?null:loadIncrementalScanCache()
+      const previousDependencyCache = forceRescan?null:loadDependencyImportCache()
       const plan = buildIncrementalScanPlan(previousCache, sourceDescriptors, forceRescan)
       const dependencyPlan = buildIncrementalScanPlan(previousDependencyCache, sourceDescriptors, forceRescan)
       const descriptorsToScan = new Map(
@@ -293,6 +294,7 @@ export function CodeAtlas() {
       }
       const symbolResult = {
         ...baseSymbolResult,
+        indexedAt:index.indexedAt,
         symbols: baseSymbolResult.symbols.concat(additionalSymbols).slice(0, 10000),
         summary: {
           ...baseSymbolResult.summary,
@@ -326,8 +328,14 @@ export function CodeAtlas() {
         },
       }
       const externalResult = parseExternalDependencies(manifestContents)
+      if(!mounted.current)return
+      // Commit only a completed scan. Invalidate the old generation before
+      // independent storage writes; a partial failure cannot link stale data.
+      const cleared=clearRelationshipSnapshot()
+      const indexSaved=saveRepositoryIndex(index)
+      const externalSaved=saveExternalDependencies(externalResult.dependencies)
+      setRepository(index)
       setExternalDependencies(externalResult.dependencies)
-      saveExternalDependencies(externalResult.dependencies)
       setGraphView('modules')
       setActiveModuleId(null)
       setSelectedGraphPath(null)
@@ -337,14 +345,17 @@ export function CodeAtlas() {
       const cacheSaved = saveIncrementalScanCache(baseSymbolResult)
       const dependencyCacheSaved = saveDependencyImportCache(dependencyCache)
       const symbolsSaved = saveSymbolIndex(symbolResult)
+      const graphSaved=cleared&&indexSaved&&externalSaved&&cacheSaved&&dependencyCacheSaved&&symbolsSaved&&saveRelationshipSnapshot(index,combinedDependencyResult)
       setDependencies(combinedDependencyResult)
       setSelectedDependencyId(combinedDependencyResult.edges[0]?.id ?? null)
       const scanLabel = forceRescan ? 'Full rescan' : 'Incremental scan'
       setImportMessage(
-        `${scanLabel}: ${plan.newFiles.length} new, ${plan.changedFiles.length} changed, ${plan.unchangedFiles.length} unchanged, and ${plan.deletedFiles.length} deleted source files; dependency cache ${dependencyPlan.newFiles.length} new, ${dependencyPlan.changedFiles.length} changed, ${dependencyPlan.unchangedFiles.length} unchanged, ${dependencyPlan.deletedFiles.length} deleted. Analysed ${symbolResult.summary.scannedFiles} files (${(symbolResult.summary.scannedBytes / 1024).toFixed(1)} KB); ${symbolResult.summary.totalSymbols} symbols and ${combinedDependencyResult.summary.verifiedEdges} verified dependency edges are now indexed. ${skippedSourceFiles ? `${skippedSourceFiles} files were skipped by the safety/read limits. ` : ''}${!indexSaved || !cacheSaved || !dependencyCacheSaved || !symbolsSaved ? 'Browser storage could not save all metadata.' : ''} Source contents remain local and are not stored.`,
+        `${scanLabel}: ${plan.newFiles.length} new, ${plan.changedFiles.length} changed, ${plan.unchangedFiles.length} unchanged, and ${plan.deletedFiles.length} deleted source files; dependency cache ${dependencyPlan.newFiles.length} new, ${dependencyPlan.changedFiles.length} changed, ${dependencyPlan.unchangedFiles.length} unchanged, ${dependencyPlan.deletedFiles.length} deleted. Analysed ${symbolResult.summary.scannedFiles} files (${(symbolResult.summary.scannedBytes / 1024).toFixed(1)} KB); ${symbolResult.summary.totalSymbols} symbols and ${combinedDependencyResult.summary.verifiedEdges} verified dependency edges are now indexed. ${skippedSourceFiles ? `${skippedSourceFiles} files were skipped by the safety/read limits. ` : ''}${!graphSaved ? 'Browser storage could not save a complete analysis. Rescan after reload.' : ''} Source contents remain local and are not stored.`,
       )
+    } catch(error) {
+      if(mounted.current)setImportMessage('Scan failed. Previous analysis was retained. '+(error instanceof Error?error.message:'Try selecting readable source files.'))
     } finally {
-      setIsIndexingSymbols(false)
+      if(mounted.current)setIsIndexingSymbols(false)
     }
   }
 
@@ -353,6 +364,7 @@ export function CodeAtlas() {
     setImportMessage('Connecting to GitHub and reading the selected public repository…')
     try {
       const imported = await importPublicGitHubRepository(githubUrl, { branch: githubBranch })
+      if(!mounted.current)return
       setGithubUrl('https://github.com/' + imported.repository)
       setGithubBranch(imported.branch)
       await handleRepositorySelection({ currentTarget: { files: imported.files, value: '' } } as unknown as ChangeEvent<HTMLInputElement>, imported.repository)
@@ -365,17 +377,20 @@ export function CodeAtlas() {
   }
 
   function removeRepositoryIndex() {
+    const removedGraph=clearRelationshipSnapshot()
     const removedIndex = clearRepositoryIndex()
     const removedSymbols = clearSymbolIndex()
     const removedScanCache = clearIncrementalScanCache()
     const removedDependencyCache = clearDependencyImportCache()
     const removedExternalDependencies = clearExternalDependencies()
     setExternalDependencies([])
+    setDependencies(buildDependencyGraphFromCache(null))
+    setSelectedDependencyId(null)
     setRepository(null)
     setSymbols(null)
     setSelectedSymbolId(null)
     setImportMessage(
-      removedIndex && removedSymbols && removedScanCache && removedDependencyCache && removedExternalDependencies
+      removedGraph && removedIndex && removedSymbols && removedScanCache && removedDependencyCache && removedExternalDependencies
         ? 'The saved repository and symbol indexes were removed. Your original files were not changed.'
         : 'The indexes were cleared from this view, but browser storage did not confirm every deletion.',
     )
@@ -385,32 +400,33 @@ export function CodeAtlas() {
     <section className="code-atlas">
       <div className="code-atlas-heading">
         <div>
-          <div className="code-atlas-kicker">CODE ATLAS / CANVAS PREVIEW</div>
+          <div className="code-atlas-kicker">SOURCE ANALYSIS</div>
           <h2>Explore how software fits together.</h2>
           <p>Import a Dart, Python, JavaScript, TypeScript, Java, Go, or Rust project to build a local file, symbol, and evidence-backed dependency index.</p>
         </div>
-        <span className="demo-indicator"><i /> {repository ? 'LIVE REPOSITORY GRAPH' : 'CANVAS DEMO'}</span>
+        <span className="demo-indicator"><i /> {repository ? 'INDEXED REPOSITORY' : 'CANVAS DEMO'}</span>
       </div>
 
       <section className="repository-import" aria-labelledby="repository-import-title">
-        <div className="github-import-panel">
-          <div><h3>Import from GitHub</h3><p>Import a public repository directly by URL. Source files are fetched into this browser for local analysis; no GitHub token is requested.</p></div>
+        <details className="github-import-panel github-import-details">
+          <summary>Import public GitHub repository</summary>
+          <div><p>Import a public repository directly by URL. Source files are fetched into this browser for local analysis; no GitHub token is requested.</p></div>
           <div className="github-import-fields">
             <input value={githubUrl} onChange={(event) => setGithubUrl(event.target.value)} placeholder="https://github.com/owner/repository" aria-label="GitHub repository URL" />
             <input value={githubBranch} onChange={(event) => setGithubBranch(event.target.value)} placeholder="Branch (optional; default branch if blank)" aria-label="GitHub branch" />
-            <button type="button" onClick={importFromGitHub} disabled={isImportingGitHub || !githubUrl.trim()}>{isImportingGitHub ? 'Importing…' : 'Import GitHub repo'}</button>
+            <button type="button" onClick={importFromGitHub} disabled={busy || !githubUrl.trim()}>{isImportingGitHub ? 'Importing…' : 'Import GitHub repo'}</button>
           </div>
-          <p className="github-import-note">Public repositories need no token · GitHub API rate limits apply · for private repositories, use the separate Authorized GitHub workspace.</p>
-        </div>
+          <p className="github-import-note">Public repositories need no token · GitHub API rate limits apply · for private repositories, open More tools → Connections → GitHub.</p>
+        </details>
         <div className="repository-import-heading">
           <div>
             <h3 id="repository-import-title">Repository import</h3>
             <p>Choose a project folder on desktop, or select multiple supported source files. Supports Dart, Python, JavaScript, TypeScript, Java, Go, and Rust. Source contents are analysed locally and are not uploaded or saved.</p>
           </div>
           <div className="repository-import-actions">
-            <button type="button" onClick={() => { setForceFullRescan(false); openFilePicker('folder') }}>Choose folder</button>
-            <button type="button" onClick={() => { setForceFullRescan(false); openFilePicker('files') }}>Choose files</button>
-            <button type="button" onClick={() => { setForceFullRescan(true); openFilePicker('folder') }}>Full rescan</button>
+            <button type="button" disabled={busy} onClick={() => { setForceFullRescan(false); openFilePicker('folder') }}>Choose folder</button>
+            <button type="button" disabled={busy} onClick={() => { setForceFullRescan(false); openFilePicker('files') }}>Choose files</button>
+            {repository&&<button type="button" disabled={busy} onClick={() => { setForceFullRescan(true); openFilePicker('folder') }}>Full rescan</button>}
           </div>
         </div>
         <input ref={fileInputRef} className="repository-file-input" type="file" multiple onChange={handleRepositorySelection} aria-label="Choose repository files" />
@@ -419,7 +435,7 @@ export function CodeAtlas() {
           <div className="repository-index">
             <div className="repository-index-heading">
               <div><strong>{repository.repositoryName}</strong><span>{repository.projectType.toUpperCase()} PROJECT · INDEXED {new Date(repository.indexedAt).toLocaleString()}</span></div>
-              <button type="button" className="repository-clear-button" onClick={removeRepositoryIndex}>Remove index</button>
+              <button type="button" className="repository-clear-button" disabled={busy} onClick={removeRepositoryIndex}>Remove index</button>
             </div>
             <div className="repository-index-stats">
               <span><strong>{repository.summary.totalFiles}</strong> indexed files</span>

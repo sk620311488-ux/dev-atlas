@@ -14,12 +14,12 @@ DevAtlas is a visual code-intelligence workspace for exploring repository archit
 
 ## Install
 
-[Try in browser](https://skdevforge.github.io/dev-atlas/) · [Windows installer v0.3.0](https://github.com/skdevforge/dev-atlas/releases/tag/v0.3.0) · [Installation guide](docs/INSTALLATION.md).
+[Try in browser](https://skdevforge.github.io/dev-atlas/) · [Windows installer v0.3.2](https://github.com/skdevforge/dev-atlas/releases/tag/v0.3.2) · [Installation guide](docs/INSTALLATION.md) · [Release readiness](docs/RELEASE_READINESS.md).
 
 Node.js 22+ terminal option (local web workspace and 27-tool MCP server, not Electron):
 
 ```sh
-npm install -g https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.1.tgz
+npm install -g https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.2.tgz
 devatlas web
 ```
 
@@ -237,11 +237,11 @@ Use the opt-in local capture CLI to record commit metadata and changed-file stat
 
 ## Authorized GitHub (M29 first slice)
 
-Optional local GitHub App device flow supports selected read-only repository discovery and a pinned-commit metadata graph export. The desktop **Authorized GitHub** screen includes real device authorization, eligible installation/repository selection and local graph import; the web viewer imports a selected repository with a fine-grained PAT or opens explicit graph files. MCP can read an explicitly configured snapshot. No raw credentials or source bodies are exported. A user-owned GitHub App client ID is required; no shared app is registered and live validation is pending. See [M29 setup and limitations](docs/architecture/M29-FIRST-SLICE.md).
+Optional local GitHub App device flow supports selected read-only repository discovery and a pinned-commit metadata graph export. The desktop **More tools → Connections → Authorize GitHub** screen includes real device authorization, eligible installation/repository selection and local graph import; the web viewer imports a selected repository with a fine-grained PAT or opens explicit graph files. MCP can read an explicitly configured snapshot. No raw credentials or source bodies are exported. A user-owned GitHub App client ID is required for device flow; the token fallback works without an app registration. No shared app is registered and live validation is pending. See [M29 setup and limitations](docs/architecture/M29-FIRST-SLICE.md).
 
 ## Backend Access
 
-The Windows desktop **Backend Access** screen accepts a scoped Supabase Management API access token or short-lived Firebase read-only OAuth access token for an explicitly selected project. It makes one metadata-only request and discards the token; no token or metadata is persisted automatically. This is provider-token authentication, not a full OAuth sign-in. The web app also offers a one-shot scoped token form that calls the fixed provider API directly, where CORS permits; use the desktop/CLI if the provider blocks browser requests. Full provider OAuth requires separately registered clients and a secure callback/token exchange; app secrets are not embedded in the desktop client.
+The **More tools → Connections** screen offers separate Authorize Supabase and Authorize Firebase buttons. After explicit consent and a successful provider response, Supabase shows an API-exposed object/column graph; Firebase shows the observed project ID and state only, not collections or database relationships. The Windows desktop provider screen accepts a scoped Supabase Management API access token or short-lived Firebase read-only OAuth access token for an explicitly selected project. It makes one metadata-only request and discards the token; no token or metadata is persisted automatically. This is provider-token authentication, not a full OAuth sign-in. The web app also offers a one-shot scoped token form that calls the fixed provider API directly, where CORS permits; use the desktop/CLI if the provider blocks browser requests. Full provider OAuth requires separately registered clients and a secure callback/token exchange; app secrets are not embedded in the desktop client.
 
 ## Pre-push Risk (M30 first slice)
 
