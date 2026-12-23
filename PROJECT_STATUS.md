@@ -188,3 +188,11 @@ M27 and M28 first slices are merged. M29 implements optional GitHub App device a
 - Optional email signup with explicit consent, separate restricted Supabase table and server endpoint (no modifications to the master backend or existing tables).
 - Database consent, duplicate handling, RLS/grant isolation verified with a rolled-back synthetic signup; new signups remain unverified until a separate confirmation and unsubscribe system is configured.
 - Existing and new frontend tests: 178 passing; production build succeeds. No automatic email delivery.
+
+
+## Product landing and terminal distribution
+
+- Public GitHub Pages landing opens with a dark animated example trace produced by the real analyzer, three core feature descriptions, and immediate workspace/download controls. The animation can be paused and respects reduced motion.
+- Existing Windows x64 GitHub Release v0.3.0 and published SHA-256 checksum retained; unsigned installer warning explained without advising security bypass.
+- Pages CI packages a versioned Node.js CLI tarball for local browser workspace and MCP. It includes a loopback-only static web server, not native Electron provider features. See [installation guide](docs/INSTALLATION.md).
+- Full-stack Atlas adds a dark-view switch, semantic layer accents and an evidence-linked bounded focused path. Actual runtime behavior is not inferred from colors or paths.

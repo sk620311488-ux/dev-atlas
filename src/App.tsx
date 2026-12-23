@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { LandingPage } from './features/landing/LandingPage'
 import { DownloadAndWaitlist } from './features/waitlist/DownloadAndWaitlist'
 import { ProjectCard } from './features/projects/ProjectCard'
 import { ProjectFormModal } from './features/projects/ProjectFormModal'
@@ -37,6 +38,28 @@ const starterProjects: Project[] = [
 ]
 
 function App() {
+  const isDesktop = Boolean(window.devAtlasConnections)
+  const [showLanding, setShowLanding] = useState(() => !isDesktop && !['#workspace', '#overview'].includes(window.location.hash))
+  useEffect(() => {
+    if (isDesktop) return
+    const onHashChange = () => {
+      const hash = window.location.hash
+      // Section anchors on the public landing page must not open the workspace.
+      if (hash === '#workspace' || hash === '#overview') setShowLanding(false)
+      else if (hash === '' || hash === '#install' || hash === '#devatlas-waitlist') setShowLanding(true)
+    }
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [isDesktop])
+  function openWorkspace() {
+    window.location.hash = 'workspace'
+    setShowLanding(false)
+    window.scrollTo(0, 0)
+  }
+  return showLanding ? <LandingPage onOpenWorkspace={openWorkspace} /> : <Workspace onHome={isDesktop ? undefined : () => { window.location.hash = ''; setShowLanding(true); window.scrollTo(0, 0) }} />
+}
+
+function Workspace({onHome}: {onHome?: () => void}) {
   const [initialWorkspace] = useState(() => loadInitialWorkspace(starterProjects))
   const [projects, setProjects] = useState<Project[]>(initialWorkspace.projects)
   const [search, setSearch] = useState('')
@@ -197,6 +220,7 @@ function App() {
         </nav>
 
         <div className="sidebar-bottom">
+          {onHome && <button type="button" className="nav-item" onClick={onHome}>← Product &amp; downloads</button>}
           <div className="local-card">
             <span className="local-dot" />
             <div><strong>Local workspace</strong><small>Your projects stay in this browser</small></div>

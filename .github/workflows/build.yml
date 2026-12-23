@@ -22,3 +22,9 @@ jobs:
         run: npm test
       - name: Type-check and build
         run: npm run build
+
+      - name: Verify installable terminal archive
+        run: |
+          node scripts/package-cli.mjs
+          npm install -g --prefix "$RUNNER_TEMP/devatlas-cli-test" --ignore-scripts ./dist/downloads/devatlas-cli-*.tgz
+          node scripts/smoke-cli.mjs "$RUNNER_TEMP/devatlas-cli-test/bin/devatlas"
