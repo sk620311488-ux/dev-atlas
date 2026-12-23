@@ -119,6 +119,10 @@ try{
  assert.equal(await page.getByRole('button',{name:'Authorize & list repositories'}).isDisabled(),true)
  await page.getByRole('checkbox').check()
  await page.getByRole('button',{name:'Authorize & list repositories'}).click()
+ await page.getByText('Connected as owner',{exact:true}).waitFor().catch(async error=>{
+  console.error('Discovery status:',await page.locator('.connection-panel [role=status]').allTextContents(),'Requested paths:',githubRequests)
+  throw error
+ })
  await page.getByLabel('Repository',{exact:true}).waitFor()
  assert.deepEqual(githubRequests,['/user','/user/repos'])
  await page.getByLabel('Repository',{exact:true}).selectOption(githubRepo)
