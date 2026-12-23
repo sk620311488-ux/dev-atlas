@@ -207,7 +207,11 @@ Use the opt-in local capture CLI to record commit metadata and changed-file stat
 
 ## Authorized GitHub (M29 first slice)
 
-Optional local GitHub App device flow supports selected read-only repository discovery and a pinned-commit metadata graph export. The browser/desktop viewer reads only the explicit local graph file; MCP can read it when separately configured. No raw credentials or source bodies are exported. A user-owned GitHub App is required; live validation is pending. See [M29 setup and limitations](docs/architecture/M29-FIRST-SLICE.md).
+Optional local GitHub App device flow supports selected read-only repository discovery and a pinned-commit metadata graph export. The desktop **Authorized GitHub** screen includes real device authorization, eligible installation/repository selection and local graph import; the static web viewer opens explicit graph files. MCP can read an explicitly configured snapshot. No raw credentials or source bodies are exported. A user-owned GitHub App client ID is required; no shared app is registered and live validation is pending. See [M29 setup and limitations](docs/architecture/M29-FIRST-SLICE.md).
+
+## Backend Access
+
+The Windows desktop **Backend Access** screen accepts a scoped Supabase Management API access token or short-lived Firebase read-only OAuth access token for an explicitly selected project. It makes one metadata-only request and discards the token; no token or metadata is persisted automatically. This is provider-token authentication, not a full OAuth sign-in. The static web app uses the local CLI alternative. Full provider OAuth requires separately registered clients and a secure callback/token exchange; app secrets are not embedded in the desktop client.
 
 ## Pre-push Risk (M30 first slice)
 

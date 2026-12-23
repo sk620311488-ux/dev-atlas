@@ -41,6 +41,12 @@
       "dist/**/*",
       "electron/main.cjs",
       "electron/assetProtocol.cjs",
+      "electron/preload.cjs",
+      "electron/connectionService.mjs",
+      "mcp-server/githubDeviceAuthorization.mjs",
+      "mcp-server/authorizedGithubImport.mjs",
+      "src/lib/**/*.mjs",
+      "!src/lib/**/*.test.mjs",
       "package.json"
     ],
     "win": {
