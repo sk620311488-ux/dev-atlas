@@ -57,7 +57,7 @@ function firebaseMetadata(data,ref){
 }
 // Only explicit metadata GETs, with fixed provider origins. No query, data rows,
 // credentials in results/logs, redirects, configurable URLs or write operations.
-export async function readBackendMetadata(descriptor,{explicitConsent=false,token,fetchImpl=globalThis.fetch}={}){
+export async function readBackendMetadata(descriptor,{explicitConsent=false,token,signal,fetchImpl=globalThis.fetch}={}){
   const credentialAvailable=typeof token==='string'&&/^[A-Za-z0-9._~+\/=-]{1,4096}$/.test(token)
   const access=evaluateBackendConnection(descriptor,{explicitConsent,credentialAvailable})
   if(!access.allowed)throw new Error('Backend metadata access is not enabled, consented, or credentialed.')
@@ -67,7 +67,7 @@ export async function readBackendMetadata(descriptor,{explicitConsent=false,toke
     :'https://firebase.googleapis.com/v1beta1/projects/'+projectRef
   let response,data
   try {
-    response=await fetchImpl(url,{method:'GET',headers:{Authorization:'Bearer '+token,Accept:'application/json'},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000)})
+    response=await fetchImpl(url,{method:'GET',headers:{Authorization:'Bearer '+token,Accept:'application/json'},redirect:'error',cache:'no-store',signal:signal?AbortSignal.any([signal,AbortSignal.timeout(15000)]):AbortSignal.timeout(15000)})
     if(!response.ok) {
       await response.body?.cancel()
       throw new Error('Provider rejected the request.')

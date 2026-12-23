@@ -14,7 +14,7 @@ This slice adds a separate, local-first browser/desktop explorer and a local MCP
 
 ## Optional read-only backend metadata
 
-Static analysis needs no backend credentials, network, or account. Optional provider metadata is a separate explicit local CLI action, not a browser sign-in or MCP credential tool. Use it only with a project you are authorized to inspect.
+Static analysis needs no backend credentials, network, or account. Optional provider metadata is an explicit desktop **Backend Access** action or local CLI action, not a web sign-in or MCP credential tool. In desktop select Supabase or Firebase, enter the project reference and a scoped provider access token, then explicitly consent and connect. The password field is cleared before IPC; the main process makes one bounded GET and discards the credential. Cancel/navigation aborts the request. Metadata is kept in memory until cleared. This is token authentication, not a full OAuth account login. Use it only with a project you are authorized to inspect.
 
 1. Use a provider access token with the smallest available read permission. Supabase uses the Management API's database-read permission; Firebase uses the Firebase read-only OAuth scope. Do not use a service-role key, paste tokens into chat, store tokens in source, or pass them as command arguments.
 2. Make the token available to the local CLI process as `DEVATLAS_BACKEND_TOKEN` using your own secure local secret-management workflow. The process removes the environment entry after reading it and does not persist the token.
@@ -31,4 +31,4 @@ Provider metadata is kept separate from inferred source graph relationships and 
 
 ## Remaining release gates
 
-Broad framework/ORM and edge-function coverage, precise compiler-based scope resolution, visually laid-out whole-repository graph, live provider smoke tests with a separately authorized test account, and desktop installer verification remain future work. M28–M30 remain separate milestones.
+Broad framework/ORM and edge-function coverage, precise compiler-based scope resolution, visually laid-out whole-repository graph, live provider smoke tests with a separately authorized test account, and desktop installer verification remain limited or future work. M28–M30 remain separate milestones.

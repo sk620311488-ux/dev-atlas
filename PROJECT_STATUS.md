@@ -165,3 +165,15 @@ The proposed direction is to make MCP the common interface through which compati
 
 Potential research references: CodeQL, OpenGrok, Gource, Semgrep, and Backstage. No wholesale repository merge or third-party code adoption is implied; license, provenance, security, maintenance, and compatibility review are required before reuse.
 
+
+## v0.3.0 release hardening
+
+- Relative production asset paths support both GitHub Pages and the packaged Electron renderer. The desktop uses a restricted standard, secure application origin, serving only the packaged index and generated assets, with sandbox and context isolation unchanged.
+- Windows release CI installs the generated installer in an isolated runner, verifies renderer CSS, local storage and core navigation using a temporary smoke-test profile, retains the installer and checksum, and only then publishes a new version. Existing release tags/assets are never deleted or rewritten.
+- The desktop storage origin changed; existing users should export/import their workspace backup. The local MCP and optional CLI operations still run from a Node.js checkout. No code signing or live GitHub device authorization is claimed.
+
+## Desktop provider connection screens
+
+- Actual optional GitHub App device authorization in **Authorized GitHub**: public client-ID entry, user code and official verification page, authorized installation/repository selection, branch confirmation, in-memory graph and disconnect. Access tokens stay in the main-process session; leaving the view cancels and disconnects.
+- **Backend Access** supports one explicit scoped-token metadata read for Supabase/Firebase; no token persistence, writes or data rows. Provider OAuth with confidential app secrets is not embedded. Browser remains local snapshot/CLI-only for credentials.
+- Restricted preload and IPC bound to the packaged main frame. Mocked connection and cancellation tests; Windows smoke tests open both provider screens and verify the main-process bridge. Neither a registered shared GitHub App nor a live provider credential is supplied.

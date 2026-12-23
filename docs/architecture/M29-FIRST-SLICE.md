@@ -8,7 +8,11 @@ Use the official [GitHub App device authorization guide](https://docs.github.com
 
 DevAtlas checks the installation's reported permissions and rejects any installation whose permission map is not exactly Contents read and Metadata read. The GitHub permission screen is also authoritative for any account permissions not shown by that map; review and decline extra permissions. Do not use a classic OAuth app with the broad repo scope.
 
-## Local device authorization and import
+## Desktop device authorization and import
+
+In the Windows desktop **Authorized GitHub** screen, enter the public client ID of the read-only GitHub App you registered. Choose consent, click **Sign in with GitHub**, open the fixed verification page in your system browser, and enter the displayed one-time code. Review the provider's permissions. After GitHub authorization, choose an eligible installation, repository and branch, explicitly consent to reading source, and import the graph. The Windows bridge exposes only status and metadata, not credentials. Disconnect or leave the screen to clear the local session; separately clear the imported graph if you no longer need it. The static web build cannot perform provider credential exchange; it supports local graph file import.
+
+## Local CLI device authorization and import
 
 Run from the DevAtlas source checkout in an interactive terminal:
 
@@ -35,7 +39,7 @@ Configure `DEVATLAS_AUTHORIZED_GITHUB=1` and `DEVATLAS_AUTHORIZED_GITHUB_SNAPSHO
 - One explicitly selected installation/repository/branch per import; discovery up to 100 installations and 200 repository entries; 250 API GET requests per session.
 - Up to 200 supported regular source/manifest files, 512 KiB per file, 10 MiB source, 3,000 architecture nodes, 4,000 edges per edge collection, 8 MiB graph export. Large, hidden and common credential/build paths are skipped; symlinks and submodules are not followed. Binary or invalid UTF-8 files are skipped. Blob SHA and size are checked. Truncated GitHub trees and unexpected failures fail closed.
 - Fixed HTTPS hosts and endpoints, bounded response streams, no redirects, no write API requests, no GitHub credential persistence. Device tokens must be expiring GitHub App user tokens; denial, expiry, cancellation, rate limits and provider revocation errors are handled. Source metadata is not automatically sent to MCP.
-- Graph coverage is limited to the supported source patterns; full-stack edges are inferred, not runtime proof. Public URL import remains unauthenticated. Browser/installed desktop viewer opens graph exports; authorization itself requires the local Node CLI from the source checkout.
-- Live GitHub authorization/revocation and Windows installer smoke testing are pending. No real private repository was accessed, no app credentials were created, and no repository permission or provider setting was changed in implementation tests.
+- Graph coverage is limited to the supported source patterns; full-stack edges are inferred, not runtime proof. Public URL import remains unauthenticated. The installed desktop supports direct authorization and graph import via a narrow fixed IPC interface; browser supports graph exports and the CLI remains available.
+- Live GitHub authorization/revocation remains pending; mocked desktop lifecycle tests and packaged startup checks do not substitute for provider authorization. No real private repository was accessed, no app credentials were created, and no repository permission or provider setting was changed in implementation tests.
 
 See the [authorization design and threat model](M29-AUTHORIZATION-DESIGN.md).

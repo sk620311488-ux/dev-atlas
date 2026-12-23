@@ -21,9 +21,9 @@ Large codebases are difficult to understand through folders and text search alon
 - Review potentially affected files using reverse traversal of verified imports.
 - Keep unresolved imports and manifest-declared external packages separate from verified internal edges.
 
-## Planned: full-stack architecture and Git intelligence
+## Full-stack architecture and Git intelligence
 
-The following capabilities are proposed roadmap work. They are **not implemented in the current release**.
+The roadmap below describes the broader goals; bounded first slices of M27–M30 are implemented. See the individual guides for actual supported patterns and remaining acceptance gates.
 
 - **Cross-layer graph:** connect frontend components and client calls to API routes/controllers, backend services, database clients/models/tables, SQL operations, and serverless or edge functions when source evidence supports the relationship.
 - **Database and edge-function tracing:** identify likely SQL/ORM calls and the referenced database objects or edge functions, then show what the called function does by following its indexed code path. Dynamic dispatch, runtime-generated SQL, reflection, and indirect framework wiring must be labelled as unresolved or inferred rather than presented as verified.
@@ -170,7 +170,9 @@ DevAtlas also ships as a Windows x64 desktop installer. The desktop build preser
 
 - [Download the latest Windows installer from GitHub Releases](https://github.com/skdevforge/dev-atlas/releases/latest)
 - Build locally with `npm run desktop:build` after installing dependencies.
-- The versioned main-branch update publishes a matching GitHub Release automatically after the Windows build and tests pass. Maintainers can also run **Actions → Windows Desktop Release** manually.
+- A new package version on main triggers a Windows installer build, silent installation, packaged-renderer smoke test, and SHA-256 checksum. Only then does a separate publish job create the versioned GitHub Release. Existing tags and release assets are never overwritten; bump the version for a new release. Maintainers can also run **Actions → Windows Desktop Release** manually for an unreleased version from main.
+
+**Desktop upgrade:** Version 0.3.0 serves the packaged app from a restricted local application origin rather than `file://`. Existing desktop browser-storage data from older releases is not automatically migrated across origins. Export a workspace backup in the old app and import it into the new app if needed. The web app continues to use its existing GitHub Pages origin. The installer is not code-signed.
 
 ## Documentation
 
@@ -205,7 +207,11 @@ Use the opt-in local capture CLI to record commit metadata and changed-file stat
 
 ## Authorized GitHub (M29 first slice)
 
-Optional local GitHub App device flow supports selected read-only repository discovery and a pinned-commit metadata graph export. The browser/desktop viewer reads only the explicit local graph file; MCP can read it when separately configured. No raw credentials or source bodies are exported. A user-owned GitHub App is required; live validation is pending. See [M29 setup and limitations](docs/architecture/M29-FIRST-SLICE.md).
+Optional local GitHub App device flow supports selected read-only repository discovery and a pinned-commit metadata graph export. The desktop **Authorized GitHub** screen includes real device authorization, eligible installation/repository selection and local graph import; the static web viewer opens explicit graph files. MCP can read an explicitly configured snapshot. No raw credentials or source bodies are exported. A user-owned GitHub App client ID is required; no shared app is registered and live validation is pending. See [M29 setup and limitations](docs/architecture/M29-FIRST-SLICE.md).
+
+## Backend Access
+
+The Windows desktop **Backend Access** screen accepts a scoped Supabase Management API access token or short-lived Firebase read-only OAuth access token for an explicitly selected project. It makes one metadata-only request and discards the token; no token or metadata is persisted automatically. This is provider-token authentication, not a full OAuth sign-in. The static web app uses the local CLI alternative. Full provider OAuth requires separately registered clients and a secure callback/token exchange; app secrets are not embedded in the desktop client.
 
 ## Pre-push Risk (M30 first slice)
 
