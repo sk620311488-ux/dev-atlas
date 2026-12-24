@@ -855,3 +855,6 @@ button{cursor:pointer}
 .app-shell[data-theme=dark] .repo-overview-node[data-repo-layer=both]{--repo-fill:#342d47;--repo-accent:#b29bdf}
 .app-shell[data-theme=dark] .repo-overview-edges{color:#8ba7ba}
 @media(max-width:680px){.repo-overview-controls{align-items:flex-start}.repo-overview-tabs button,.repo-overview-zoom button{min-height:40px}.repo-overview-canvas{max-height:520px}.repo-focus-links{grid-template-columns:1fr}}
+.desktop-graph-library .full-stack-actions,.mcp-setup .full-stack-actions{margin:10px 0;flex-wrap:wrap}
+.desktop-graph-library .connection-consent{margin:8px 0}
+.mcp-setup{margin-top:16px;display:grid;gap:10px;min-width:0}.mcp-setup h4{margin:8px 0 0}.mcp-setup .secondary-button,.mcp-setup .primary-button{justify-self:start}.mcp-copy-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;overflow-wrap:anywhere}.mcp-copy-row code{flex:1;min-width:0;font-size:12px}.mcp-setup textarea{width:100%;font:12px 'DM Mono',monospace;resize:vertical;background:var(--workspace-field);color:var(--workspace-ink);border:1px solid var(--workspace-border);border-radius:8px;padding:10px}.mcp-setup details{border:1px solid var(--workspace-border);border-radius:8px;padding:10px;overflow-wrap:anywhere}.mcp-setup a{color:#397cab}.app-shell[data-theme=dark] .mcp-setup a{color:#8ec7ef}

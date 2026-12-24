@@ -22,7 +22,7 @@ await service.refresh()
 const gitHistoryQueries = createGitHistoryQueries({repositoryPath,service,enabled:process.env.DEVATLAS_GIT_HISTORY==='1',storeDirectory:process.env.DEVATLAS_GIT_HISTORY_STORE})
 
 const server = new McpServer(
-  { name: 'devatlas', version: '0.3.5' },
+  { name: 'devatlas', version: '0.3.6' },
   {
     instructions: 'You are connected to a local DevAtlas code intelligence index. Start with get_repository_summary or search_code. Use get_symbol_context and get_file for evidence. Use get_function_call_graph for a separate function-level call graph and analyze_function_impact for potential callers affected by a function change. Function edges are heuristic static-name candidates, not compiler guarantees. Use get_dependencies and analyze_impact for verified file import relationships. Only edges labelled verified are confirmed internal imports. Refresh after repository changes. Do not treat heuristic results as compiler guarantees.',
   },

@@ -27,7 +27,7 @@ export function authorizationUrl(provider,clientId,state,challenge){
 export function validAuthorizationCode(value){return typeof value==='string'&&value.length>=4&&value.length<=2048&&/^[A-Za-z0-9._~+\/=-]+$/.test(value)}
 async function brokerJson(method,body,signal,fetcher=globalThis.fetch){
  const response=await fetcher(OAUTH_BROKER,{method,headers:method==='POST'?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,redirect:'error',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:signal?AbortSignal.any([signal,AbortSignal.timeout(15000)]):AbortSignal.timeout(15000)})
- if(!response.ok){await response.body?.cancel();throw Error('OAuth service unavailable or authorization rejected.')}
+ if(!response.ok){await response.body?.cancel();const error=Error('OAuth service unavailable or authorization rejected.');error.status=response.status;throw error}
  if(!response.body)throw Error('OAuth service returned no response.')
  const reader=response.body.getReader();let bytes=0,text='';const decoder=new TextDecoder()
  try{while(true){const {done,value}=await reader.read();if(done)break;bytes+=value.length;if(bytes>32768){await reader.cancel();throw Error('OAuth response too large.')}text+=decoder.decode(value,{stream:true})}return JSON.parse(text+decoder.decode())}finally{reader.releaseLock()}
@@ -43,4 +43,22 @@ export async function exchangeOAuthCode(provider,code,verifier,{signal,fetcher}=
  const result=await brokerJson('POST',{provider,code,verifier},signal,fetcher)
  if(result.provider!==provider||typeof result.accessToken!=='string'||!/^[A-Za-z0-9._~+\/=-]{10,4096}$/.test(result.accessToken)||!Number.isFinite(result.expiresIn)||result.expiresIn<1)throw Error('Invalid OAuth token response.')
  return {accessToken:result.accessToken,expiresIn:Math.min(900,result.expiresIn)}
+}
+
+// Desktop main-process only callers request and retain the rotating GitHub grant.
+function parseDesktopGrant(result){
+ if(result?.provider!=='github'||!/^ghu_[A-Za-z0-9_]{10,512}$/.test(result.accessToken||'')||!Number.isFinite(result.expiresIn)||result.expiresIn<1)throw Error('Invalid GitHub grant.')
+ if(result.refreshToken===undefined)return {accessToken:result.accessToken,expiresIn:Math.min(900,result.expiresIn)}
+ if(!/^ghr_[A-Za-z0-9_]{10,512}$/.test(result.refreshToken)||!Number.isFinite(result.refreshExpiresIn)||result.refreshExpiresIn<1)throw Error('Invalid GitHub refresh grant.')
+ return {accessToken:result.accessToken,expiresIn:Math.min(28800,result.expiresIn),refreshToken:result.refreshToken,refreshExpiresIn:Math.min(15897600,result.refreshExpiresIn)}
+}
+export async function exchangeRememberedGithub(code,verifier,{signal,fetcher}={}){
+ if(!validAuthorizationCode(code)||!safe(verifier))throw Error('Invalid authorization response.')
+ return parseDesktopGrant(await brokerJson('POST',{provider:'github',code,verifier,rememberDesktop:true},signal,fetcher))
+}
+export async function refreshRememberedGithub(refreshToken,{signal,fetcher}={}){
+ if(typeof refreshToken!=='string'||!/^ghr_[A-Za-z0-9_]{10,512}$/.test(refreshToken))throw Error('Invalid refresh token.')
+ const grant=parseDesktopGrant(await brokerJson('POST',{provider:'github',refreshToken,rememberDesktop:true},signal,fetcher))
+ if(!grant.refreshToken)throw Error('The provider did not rotate its refresh grant.')
+ return grant
 }

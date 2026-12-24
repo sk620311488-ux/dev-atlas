@@ -22,9 +22,7 @@ DevAtlas uses the same workspace on GitHub Pages, the terminal-hosted UI and Win
    not an asserted source-to-live-project binding. Supabase reads API-exposed
    schema metadata; Firebase reads project identity and state only. The
    providers can also be accessed independently from Connections.
-7. Disconnect GitHub or leave Connections to discard in-memory credentials,
-   repository results and attached metadata. Switching repositories clears
-   the old graph and backend association, but retains the GitHub session.
+7. Windows users may remember GitHub authorization with encrypted local storage and refresh on demand. Imported graph metadata is auto-saved (toggle in Saved graphs) and the latest snapshot reopens offline. Sign out & forget removes credentials, not saved graphs. The library retains up to 16 repository/branch snapshots; remove old items if full. Each only stores bounded metadata, never raw source. Explicit Export for MCP produces an unencrypted JSON snapshot; share only with trusted clients. Web and backend-provider sessions remain temporary.
 
 No provider password, API key, service-role key, service account private key,
 or token should be posted to chat, logs, screenshots, or committed to Git. The

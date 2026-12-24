@@ -1,6 +1,6 @@
-# DevAtlas 0.3.5 — release readiness
+# DevAtlas 0.3.6 — release readiness
 
-This release adds a repository-wide module and all-file graph for authorized GitHub snapshots, with verified import edges, zoom, responsive canvas and file focus. The preceding release added provider-account OAuth implementation with an explicit owner-configuration gate, advanced token fallback and improved dark-mode authorization contrast. Existing guided discovery, graph and theme features remain. Web,
+This release adds Windows DPAPI-encrypted remembered GitHub authorization and local graph snapshots, plus a guided MCP configuration builder. The prior release added a repository-wide module and all-file graph for authorized GitHub snapshots, with verified import edges, zoom, responsive canvas and file focus. The preceding release added provider-account OAuth implementation with an explicit owner-configuration gate, advanced token fallback and improved dark-mode authorization contrast. Existing guided discovery, graph and theme features remain. Web,
 local terminal and packaged Windows use the same production React workspace.
 New workspaces start empty; existing workspace records remain intact.
 
@@ -65,3 +65,5 @@ trusted signing process. The currently released installer is unsigned.
 ## OAuth activation gate
 
 The primary buttons stay disabled until the corresponding registered provider is enabled in the isolated OAuth function. Mocked tests are not real-provider sign-in certification. See [owner setup](OAUTH_SETUP.md).
+
+Windows remembered authorization uses GitHub rotating grants and opt-in local encryption. Automated tests use synthetic grants; live refresh/restart with a real Windows PC/account remains a required manual check. Browser and Supabase/Firebase authentication remain one-shot. The MCP wizard copies configurations, never edits a client.
