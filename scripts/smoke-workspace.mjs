@@ -75,6 +75,13 @@ try{
  // Provider authorizations use isolated synthetic API responses. No network
  // credentials or actual projects are requested.
  await go('Connections')
+ const mcpSetup=page.getByRole('region',{name:'MCP setup'})
+ await mcpSetup.getByLabel('Local repository path').fill('D:/Projects/demo')
+ await mcpSetup.getByLabel('Installed CLI entry path').fill('C:/Tools/devatlas/cli/devatlas.mjs')
+ const generated=mcpSetup.getByRole('textbox',{name:'Generated MCP configuration'})
+ assert.deepEqual(JSON.parse(await generated.inputValue()).servers.devatlas,{type:'stdio',command:'node',args:['C:/Tools/devatlas/cli/devatlas.mjs','mcp','D:/Projects/demo']})
+ await mcpSetup.getByLabel('MCP client').selectOption('cursor')
+ assert.equal(JSON.parse(await generated.inputValue()).mcpServers.devatlas.command,'node')
  const githubRepo='owner/smoke-repo', commit='1'.repeat(40), tree='2'.repeat(40)
  const blobs=[['frontend/app.ts',"import {helper} from './helper'\nexport async function load(){return fetch('/api/users')}"],['frontend/helper.ts','export function helper(){return 1}'],['backend/routes.ts',"app.get('/api/users', getUsers)\nfunction getUsers(req,res){res.json([])}"]].map(([path,source])=>{
   const bytes=Buffer.from(source),sha=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex')

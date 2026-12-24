@@ -1,3 +1,4 @@
+import {McpSetup} from './McpSetup'
 import {useState} from 'react'
 import {AuthorizedGithubAtlas} from '../authorized-github/AuthorizedGithubAtlas'
 import {BackendAccess} from '../backend/BackendAccess'
@@ -19,7 +20,7 @@ export function Connections(){
     <h3>{item.name}</h3><p>{item.description}</p><small>{item.id==='github'?(getDesktopConnections()?'Account or device authorization':'Account authorization'):item.method}</small>
     <button className="primary-button provider-authorize" onClick={()=>setSelected(item.id)}>Authorize {item.name}<span aria-hidden="true">→</span></button>
    </article>)}</div>
-   <div className="connection-privacy"><strong>Local &amp; optional</strong><p>Credentials are never saved in the workspace. Returning to this screen clears the selected connection and graph. You must authorize access to your own repository or project.</p></div></>:
+   <div className="connection-privacy"><strong>Local &amp; optional</strong><p>{getDesktopConnections()?"Windows can remember GitHub authorization and automatically save encrypted graph snapshots. Other providers remain session-only.":"Credentials are never saved in the web workspace. Returning clears the current connection and graph."} You must authorize your own repository or project.</p></div><McpSetup/></>:
    <><div className="provider-heading"><button className="secondary-button" onClick={()=>setSelected(null)}>← All connections</button><span className="provider-context" data-provider={provider.id}><span className="provider-mark" aria-hidden="true">{provider.mark}</span>{provider.name}</span></div>
     {provider.id==='github'?<AuthorizedGithubAtlas/>:<BackendAccess key={provider.id} fixedProvider={provider.id}/>}
    </>}

@@ -1,10 +1,10 @@
 import {createServer} from 'node:http'
-import {authorizationUrl,exchangeOAuthCode,getOAuthConfiguration,newOauthVerifier,oauthChallenge,oauthState,validAuthorizationCode} from '../src/lib/intelligence/oauthProtocol.mjs'
+import {authorizationUrl,exchangeOAuthCode,exchangeRememberedGithub,getOAuthConfiguration,newOauthVerifier,oauthChallenge,oauthState,validAuthorizationCode} from '../src/lib/intelligence/oauthProtocol.mjs'
 export function createDesktopOAuth({openExternal,fetcher=globalThis.fetch,timeoutMs=180000}={}){
  let active=null
  const config=()=>getOAuthConfiguration({fetcher})
  function cancel(){active?.abort();return true}
- async function authorize({provider,consent}={}){
+ async function authorize({provider,consent,remember=false}={}){
   if(consent!==true||!['github','supabase','firebase'].includes(provider)||typeof openExternal!=='function')throw Error('Authorization was not requested.')
   if(active)throw Error('An authorization is already active.')
   const controller=new AbortController();active=controller
@@ -39,7 +39,7 @@ export function createDesktopOAuth({openExternal,fetcher=globalThis.fetch,timeou
    await openExternal(url)
    const code=await result
    if(controller.signal.aborted)throw Error('Authorization canceled.')
-   return await exchangeOAuthCode(provider,code,verifier,{signal:controller.signal,fetcher})
+   return await (provider==='github'&&remember===true?exchangeRememberedGithub(code,verifier,{signal:controller.signal,fetcher}):exchangeOAuthCode(provider,code,verifier,{signal:controller.signal,fetcher}))
   }catch{throw Error('Account authorization failed, expired, was declined or canceled.')}
   finally{if(timer)clearTimeout(timer);server?.close();if(active===controller)active=null}
  }

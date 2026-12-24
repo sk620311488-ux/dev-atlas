@@ -1,3 +1,4 @@
+import {createRememberedGithub} from './rememberedGithub.mjs'
 import {discoverOAuthGithub,importOAuthGithub} from '../src/lib/intelligence/oauthGithub.mjs'
 import {discoverOAuthBackendProjects} from '../src/lib/intelligence/oauthBackend.mjs'
 import {createDesktopOAuth} from './oauthDesktop.mjs'
@@ -12,9 +13,10 @@ const empty=()=>({phase:'idle',code:null,account:null,installations:[],repositor
 // and transient verification codes leave the main process, never GitHub tokens.
 export function createConnectionService({
  authorize=authorizeGithubDevice,discover=discoverGithubInstallations,list=discoverInstallationRepositories,
- importGraph=importAuthorizedGithubGraph,readMetadata=readBackendMetadata,openVerification=async()=>{},openOAuthExternal=async()=>{},clock=Date.now,
+ importGraph=importAuthorizedGithubGraph,readMetadata=readBackendMetadata,openVerification=async()=>{},openOAuthExternal=async()=>{},clock=Date.now,vault=null,chooseFolder=async()=>null,chooseCli=async()=>null,mcpInfo=()=>({cliPath:"",installed:false}),exportGraph=async()=>null,
 }={}){
  const oauth=createDesktopOAuth({openExternal:openOAuthExternal})
+ const remembered=createRememberedGithub({vault,oauth,clock})
  let oauthGithubController=null
  let state=empty(),operation=null,session=null,sessionUntil=0,epoch=0,busy=false,backendController=null
  const snapshot=()=>structuredClone({...state,busy})
@@ -112,6 +114,6 @@ export function createConnectionService({
   finally{token=null;if(backendController===controller)backendController=null}
  }
  function cancelBackend(){backendController?.abort();backendController=null;return true}
- function close(){disconnect();cancelBackend();oauth.cancel()}
- return Object.freeze({status,start,open,repositories,graph,disconnect,backend,backendProjects,cancelBackend,oauthGithubDiscover:options=>oauthGithubRead(options,'discover'),oauthGithubImport:options=>oauthGithubRead(options,'import'),oauthConfig:oauth.config,oauthAuthorize:oauth.authorize,oauthCancel:oauth.cancel,close})
+ function close(){disconnect();cancelBackend();remembered.cancel();oauth.cancel()}
+ return Object.freeze({status,start,open,repositories,graph,disconnect,backend,backendProjects,cancelBackend,oauthGithubDiscover:options=>oauthGithubRead(options,'discover'),oauthGithubImport:options=>oauthGithubRead(options,'import'),oauthConfig:oauth.config,oauthAuthorize:({provider,consent}={})=>oauth.authorize({provider,consent}),oauthCancel:oauth.cancel,rememberAvailable:remembered.available,rememberResume:remembered.resume,rememberAuthorize:remembered.authorize,rememberImport:remembered.build,rememberForget:remembered.forget,rememberCancel:remembered.cancel,graphList:()=>vault?.graphList()??[],graphSave:data=>vault?.graphSave(data),graphLoad:({id}={})=>vault?.graphLoad(id),graphDelete:({id}={})=>vault?.graphDelete(id),chooseFolder,chooseCli,mcpInfo,exportGraph,close})
 }

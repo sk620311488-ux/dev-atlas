@@ -15,7 +15,23 @@ export type BackendMetadata={
  metadata:{objects:{name:string;columns:string[]}[];truncated:boolean}|{projectId:string;state:string}
  limitations:string[]
 }
+export type RememberedGithubState={discovery:OAuthGithubDiscovery;remembered:boolean;expiresAt:number}
+export type SavedGraph={id:string;repository:string;branch:string;commit:string;generatedAt:string;files:number}
 export interface DesktopConnections {
+ rememberAvailable():Promise<boolean>
+ rememberResume():Promise<RememberedGithubState|null>
+ rememberAuthorize(data:{remember:boolean;consent:true}):Promise<RememberedGithubState>
+ rememberImport(data:{repository:string;branch:string;installationId:number;consent:true}):Promise<AuthorizedGithubGraph>
+ rememberForget():Promise<boolean>
+ rememberCancel():Promise<boolean>
+ graphList():Promise<SavedGraph[]>
+ graphSave(graph:AuthorizedGithubGraph):Promise<SavedGraph>
+ graphLoad(data:{id:string}):Promise<AuthorizedGithubGraph>
+ graphDelete(data:{id:string}):Promise<void>
+ chooseFolder():Promise<string|null>
+ chooseCli():Promise<string|null>
+ mcpInfo():Promise<{cliPath:string;installed:boolean}>
+ exportGraph(data:{id:string}):Promise<string|null>
  githubStatus():Promise<GithubConnectionState>
  githubStart(data:{clientId:string;consent:boolean}):Promise<GithubConnectionState>
  githubOpenVerification():Promise<boolean>

@@ -1,3 +1,4 @@
+import {DesktopRememberedGithubPanel} from './DesktopRememberedGithubPanel'
 import {RepositoryPicker} from './RepositoryPicker'
 import {WebGithubConnectPanel} from './WebGithubConnectPanel'
 import {useEffect,useRef,useState} from 'react'
@@ -7,7 +8,7 @@ import type {AuthorizedGithubGraph} from '../../lib/intelligence/authorizedGithu
 
 export function GithubConnectPanel({onGraph,onResetGraph}:{onGraph:(graph:AuthorizedGithubGraph)=>void;onResetGraph:()=>void}){
  const bridge=getDesktopConnections()
- const [tokenMode,setTokenMode]=useState(true)
+ const [tokenMode,setTokenMode]=useState(true),[manual,setManual]=useState(false)
  const [state,setState]=useState<GithubConnectionState|null>(null)
  const [clientId,setClientId]=useState(''),[consent,setConsent]=useState(false)
  const [repo,setRepo]=useState(''),[branch,setBranch]=useState(''),[importConsent,setImportConsent]=useState(false)
@@ -41,7 +42,7 @@ export function GithubConnectPanel({onGraph,onResetGraph}:{onGraph:(graph:Author
  }
  const busy=working||Boolean(state?.busy)
  if(!bridge)return <WebGithubConnectPanel onGraph={onGraph} onResetGraph={onResetGraph}/>
- if(tokenMode)return <div aria-label="GitHub connection"><WebGithubConnectPanel onGraph={onGraph} onResetGraph={onResetGraph}/><details className="oauth-advanced"><summary>Advanced: GitHub App device authorization</summary><button className="secondary-button" onClick={()=>{onResetGraph();setTokenMode(false)}}>Use device flow with a registered app</button></details></div>
+ if(tokenMode)return <div aria-label="GitHub connection"><DesktopRememberedGithubPanel onGraph={onGraph} onResetGraph={onResetGraph}/><details className="oauth-advanced" onToggle={event=>setManual(event.currentTarget.open)}><summary>Advanced: session-only manual authorization</summary>{manual&&<WebGithubConnectPanel onGraph={onGraph} onResetGraph={onResetGraph}/>}</details><details className="oauth-advanced"><summary>Advanced: GitHub App device authorization</summary><button className="secondary-button" onClick={()=>{onResetGraph();setTokenMode(false)}}>Use device flow with a registered app</button></details></div>
  return <div className="full-stack-pane connection-panel" aria-label="GitHub connection">
   <h3>1. Authorize GitHub</h3>
   <p>Authorize a GitHub App with device flow enabled and read-only Contents and Metadata access. GitHub credentials stay in the desktop main process.</p>

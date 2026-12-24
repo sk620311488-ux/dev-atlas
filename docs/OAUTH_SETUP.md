@@ -13,11 +13,9 @@ The shared callback for each provider is exactly:
 The existing DevAtlas waitlist Supabase project hosts a separate stateless
 function named `devatlas-oauth`. No database, Auth configuration, or waitlist
 settings are changed. The function exchanges one-use authorization codes and
-does not store codes, access tokens or refresh tokens. It accepts only fixed
-provider destinations and PKCE-bound codes, strips refresh tokens and rejects
-unscoped or broader-than-required grants. Tokens expire locally after at most
-15 minutes; disconnect or close the connection screen to discard them sooner.
-User tokens remain in memory; the code exchange necessarily passes through the
+does not store codes, access tokens or refresh tokens on the server. Windows can explicitly opt into remembered GitHub authorization: the broker returns a bounded, rotating GitHub refresh grant only for that desktop flow. It accepts only fixed
+provider destinations and PKCE-bound codes, strips refresh tokens for the browser and other providers, and rejects
+unscoped or broader-than-required grants. Web tokens expire locally after at most 15 minutes. Windows GitHub remembered grants use DPAPI-encrypted local storage and rotate when needed (provider access expiry up to eight hours, refresh expiry up to six months); sign-out deletes the local grant. Browser and backend-provider tokens remain session-only; the code exchange necessarily passes through the
 DevAtlas function over HTTPS. Provider API reads go directly from browser or
 desktop to provider. Local CLI-hosted web keeps the advanced fallback.
 
@@ -77,3 +75,7 @@ deployment protections and provider rate limits before enabling in production.
 - Tests use synthetic providers including rejection and scope validation.
   Actual provider registration, approval, live-account login and real physical
   device behavior need owner testing. Never share token or secret in chat.
+
+## Windows remembered authorization
+
+Select **Keep me signed in on this Windows device** before Continue with GitHub. The Windows main process owns the rotating grant; no token is passed to the renderer or MCP. If secure storage is unavailable the app will not write plaintext. Sign out & forget removes the local grant; revoke authorization separately in GitHub. Provider revocation, expired refresh grants, account changes and network errors can require reconnection. No new provider secret names are required. Supabase/Firebase remain session-only.

@@ -14,12 +14,12 @@ DevAtlas is a visual code-intelligence workspace for exploring repository archit
 
 ## Install
 
-[Try in browser](https://skdevforge.github.io/dev-atlas/) · [Windows installer v0.3.5](https://github.com/skdevforge/dev-atlas/releases/tag/v0.3.5) · [Installation guide](docs/INSTALLATION.md) · [Release readiness](docs/RELEASE_READINESS.md) · [Connection workflow](docs/REPOSITORY_CONNECTION_FLOW.md) · [OAuth owner setup](docs/OAUTH_SETUP.md).
+[Try in browser](https://skdevforge.github.io/dev-atlas/) · [Windows installer v0.3.6](https://github.com/skdevforge/dev-atlas/releases/tag/v0.3.6) · [Installation guide](docs/INSTALLATION.md) · [Release readiness](docs/RELEASE_READINESS.md) · [Connection workflow](docs/REPOSITORY_CONNECTION_FLOW.md) · [OAuth owner setup](docs/OAUTH_SETUP.md).
 
 Node.js 22+ terminal option (local web workspace and 27-tool MCP server, not Electron):
 
 ```sh
-npm install -g https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.5.tgz
+npm install -g https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.6.tgz
 devatlas web
 ```
 
@@ -237,7 +237,7 @@ Use the opt-in local capture CLI to record commit metadata and changed-file stat
 
 ## Authorized GitHub (M29 first slice)
 
-Optional local GitHub App device flow supports selected read-only repository discovery and a pinned-commit metadata graph export. The desktop **More tools → Connections → Authorize GitHub** screen includes real device authorization, eligible installation/repository selection and local graph import; the web viewer imports a selected repository with a fine-grained PAT or opens explicit graph files. MCP can read an explicitly configured snapshot. No raw credentials or source bodies are exported. A user-owned GitHub App client ID is required for device flow; the token fallback works without an app registration. No shared app is registered and live validation is pending. See [M29 setup and limitations](docs/architecture/M29-FIRST-SLICE.md).
+Optional local GitHub App device flow supports selected read-only repository discovery and a pinned-commit metadata graph export. The desktop **More tools → Connections → Authorize GitHub** screen includes real device authorization, eligible installation/repository selection and local graph import; the web viewer imports a selected repository with a fine-grained PAT or opens explicit graph files. MCP can read an explicitly configured snapshot. No raw credentials or source bodies are exported. A user-owned GitHub App client ID is required for device flow; the token fallback works without an app registration. The configured GitHub App has been used to import the public DevAtlas repository; real private-repository authorization and a Windows restart/refresh are still manual verification steps. See [M29 setup and limitations](docs/architecture/M29-FIRST-SLICE.md).
 
 ## Backend Access
 

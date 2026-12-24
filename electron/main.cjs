@@ -1,4 +1,4 @@
-const { app, BrowserWindow, shell, protocol, ipcMain } = require('electron')
+const { app, BrowserWindow, shell, protocol, ipcMain, safeStorage, dialog } = require('electron')
 const path = require('node:path')
 const fs = require('node:fs')
 const os = require('node:os')
@@ -7,13 +7,15 @@ const { APP_ORIGIN, serveAppAsset, isTrustedRendererUrl } = require('./assetProt
 const smoke = process.argv.includes('--devatlas-smoke-test')
 const entry = APP_ORIGIN + '/index.html'
 const connections=new Map()
-let createConnectionService
+let createConnectionService,createDesktopVault,desktopVault
 function closeConnections(id){connections.get(id)?.close();connections.delete(id)}
 function registerConnectionHandlers(){
   const commands={
     'github-status':'status','github-start':'start','github-open':'open',
     'github-repositories':'repositories','github-import':'graph','github-disconnect':'disconnect',
     'backend-read':'backend','backend-projects':'backendProjects','backend-cancel':'cancelBackend','oauth-config':'oauthConfig','oauth-authorize':'oauthAuthorize','oauth-cancel':'oauthCancel','oauth-github-discover':'oauthGithubDiscover','oauth-github-import':'oauthGithubImport',
+    'remember-available':'rememberAvailable','remember-resume':'rememberResume','remember-authorize':'rememberAuthorize','remember-import':'rememberImport','remember-forget':'rememberForget','remember-cancel':'rememberCancel',
+    'graph-list':'graphList','graph-save':'graphSave','graph-load':'graphLoad','graph-delete':'graphDelete','mcp-folder':'chooseFolder','mcp-cli':'chooseCli','mcp-info':'mcpInfo','graph-export':'exportGraph',
   }
   for(const [channel,method] of Object.entries(commands)){
     ipcMain.handle('connections:'+channel,async(event,data)=>{
@@ -30,6 +32,9 @@ function registerConnectionHandlers(){
 protocol.registerSchemesAsPrivileged([
   { scheme: 'devatlas', privileges: { standard: true, secure: true, supportFetchAPI: true } },
 ])
+const singleInstance=smoke||app.requestSingleInstanceLock()
+if(!singleInstance)app.quit()
+else if(!smoke)app.on('second-instance',()=>{const win=BrowserWindow.getAllWindows()[0];if(win){if(win.isMinimized())win.restore();win.focus()}})
 if (smoke) {
   // Never open or modify the real workspace during a packaging smoke test.
   app.setPath('userData', fs.mkdtempSync(path.join(os.tmpdir(), 'devatlas-smoke-')))
@@ -47,7 +52,18 @@ function createWindow() {
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true, preload:path.join(__dirname,'preload.cjs') },
   })
   const id=window.webContents.id
-  connections.set(id,createConnectionService({openVerification:async url=>{
+  connections.set(id,createConnectionService({vault:desktopVault,
+    chooseFolder:async()=>{if(smoke)return null;const result=await dialog.showOpenDialog(window,{properties:['openDirectory'],title:'Choose a local repository for MCP'});return result.canceled?null:result.filePaths[0]||null},
+    chooseCli:async()=>{if(smoke)return null;const result=await dialog.showOpenDialog(window,{properties:['openFile'],title:'Choose installed DevAtlas CLI entry',filters:[{name:'DevAtlas CLI JavaScript entry',extensions:['mjs']}]});return result.canceled?null:result.filePaths[0]||null},
+    mcpInfo:()=>{const cliPath=path.join(app.getPath('appData'),'npm','node_modules','@skdevforge','devatlas-cli','cli','devatlas.mjs');return {cliPath,installed:fs.existsSync(cliPath)}},
+    exportGraph:async({id}={})=>{
+      const graph=await desktopVault.graphLoad(id);if(smoke)return null
+      const result=await dialog.showSaveDialog(window,{title:'Export unencrypted graph metadata for MCP',defaultPath:'devatlas-graph.json',filters:[{name:'JSON',extensions:['json']}]})
+      if(result.canceled||!result.filePath)return null
+      await fs.promises.writeFile(result.filePath,JSON.stringify(graph),'utf8')
+      return result.filePath
+    },
+    openVerification:async url=>{
     if(!smoke&&url==='https://github.com/login/device')await shell.openExternal(url)
   },openOAuthExternal:async url=>{
     const target=new URL(url)
@@ -87,6 +103,25 @@ async function verifyRenderer(window) {
     if(ready){
       const storage=await window.webContents.executeJavaScript(`(()=>{localStorage.setItem('__devatlas_smoke__','ok');const good=localStorage.getItem('__devatlas_smoke__')==='ok';localStorage.removeItem('__devatlas_smoke__');return good})()`)
       if(!storage)throw new Error('Desktop browser storage unavailable')
+      if(process.platform==='win32'){
+        if(!desktopVault.available())throw new Error('Windows secure storage unavailable')
+        // The smoke run has an isolated userData directory. Never use real tokens.
+        const graph={schemaVersion:1,kind:'authorized-github-graph',repository:'smoke/private-test',branch:'main',commit:'1'.repeat(40),generatedAt:new Date().toISOString(),files:[{path:'main.ts',language:'TypeScript'}],dependencies:[],nodes:[],edges:[],partial:false}
+        const item=await window.webContents.executeJavaScript('window.devAtlasConnections.graphSave('+JSON.stringify(graph)+')')
+        const list=await window.webContents.executeJavaScript('window.devAtlasConnections.graphList()')
+        const loaded=await window.webContents.executeJavaScript('window.devAtlasConnections.graphLoad('+JSON.stringify({id:item.id})+')')
+        if(list.length!==1||loaded.repository!==graph.repository)throw Error('Encrypted graph save/reopen failed')
+        const encrypted=fs.readFileSync(path.join(app.getPath('userData'),'private-local-v1','graphs',item.id+'.bin'))
+        if(encrypted.includes(Buffer.from(graph.repository)))throw Error('Graph persisted in plaintext')
+        await window.webContents.executeJavaScript('window.devAtlasConnections.graphDelete('+JSON.stringify({id:item.id})+')')
+        const fake={version:1,accessToken:'ghu_'+'A'.repeat(40),refreshToken:'ghr_'+'B'.repeat(40),accessUntil:Date.now()+60000,refreshUntil:Date.now()+120000}
+        await desktopVault.sessionSave(fake)
+        if((await desktopVault.sessionLoad()).refreshToken!==fake.refreshToken)throw Error('Encrypted credential restore failed')
+        const credentialBytes=fs.readFileSync(path.join(app.getPath('userData'),'private-local-v1','github.bin'))
+        if(credentialBytes.includes(Buffer.from(fake.refreshToken)))throw Error('Credential persisted in plaintext')
+        await desktopVault.sessionForget()
+      }
+
       const bridge=await window.webContents.executeJavaScript(`window.devAtlasConnections.githubStatus()`)
       if(bridge?.phase!=='idle')throw new Error('Desktop connection bridge failed')
       await window.webContents.executeJavaScript(`location.hash='workspace'`)
@@ -137,7 +172,10 @@ async function openWindow() {
   }
 }
 app.whenReady().then(async () => {
+  if(!singleInstance)return
   ;({createConnectionService}=await import('./connectionService.mjs'))
+  ;({createDesktopVault}=await import('./desktopVault.mjs'))
+  desktopVault=createDesktopVault({root:app.getPath('userData'),safeStorage})
   registerConnectionHandlers()
   protocol.handle('devatlas', request => serveAppAsset(request, path.join(__dirname, '..', 'dist')))
   app.setAppUserModelId('io.devatlas.desktop')

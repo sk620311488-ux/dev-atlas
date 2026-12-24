@@ -142,3 +142,7 @@ Current coverage is bounded lexical analysis: JS/TS literal fetch/axios, Express
 ### M30 pre-push advisory
 
 Set `DEVATLAS_PRE_PUSH_ADVISORY=1` only in an owner-configured local MCP process. Call `analyze_push_risk` with `old_commit` and `new_commit`. Treat upstream results as potential impact, downstream as context, and partial/unavailable as no basis for a push decision. No remote contact, hook installation, blocking or source rewrite. See [M30 guide](architecture/M30-FIRST-SLICE.md).
+
+## Guided client configuration
+
+Open Connections → Connect AI agents (MCP). Install the pinned terminal archive using the copyable command (Node.js 22+ and npm), choose your local checkout and installed CLI entry, select VS Code, Cursor or Claude Desktop, and copy the generated JSON. Windows detects the default npm global CLI path and offers native path pickers; custom npm prefixes can be selected manually. Merge the server entry into your existing configuration without overwriting other entries. Reopen the client. The optional exported graph snapshot uses explicit opt-in environment variables; no saved authorization is exposed. The wizard generates configuration only; it does not install software, edit client settings or connect to a model provider.
