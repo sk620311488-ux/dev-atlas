@@ -1,6 +1,6 @@
-# DevAtlas 0.3.4 — release readiness
+# DevAtlas 0.3.5 — release readiness
 
-This release adds provider-account OAuth implementation with an explicit owner-configuration gate, advanced token fallback and improved dark-mode authorization contrast. Existing guided discovery, graph and theme features remain. Web,
+This release adds a repository-wide module and all-file graph for authorized GitHub snapshots, with verified import edges, zoom, responsive canvas and file focus. The preceding release added provider-account OAuth implementation with an explicit owner-configuration gate, advanced token fallback and improved dark-mode authorization contrast. Existing guided discovery, graph and theme features remain. Web,
 local terminal and packaged Windows use the same production React workspace.
 New workspaces start empty; existing workspace records remain intact.
 
@@ -35,7 +35,7 @@ New workspaces start empty; existing workspace records remain intact.
 | Full-stack Atlas | Worker analysis fixture and layer path UI; static analyzer and MCP query tests | Real React/Flutter + API + SQL repo, dynamic routing, authentication and SDK patterns; inferred relationships are advisory |
 | Git History / Pre-push Risk | Local fixtures and report validation; installed renderer navigation | Test actual repo with several commits and a staged change; advisory does not block pushes |
 | GitHub public import | Mocked API behavior, import limits and parsing | Real repo subject to GitHub API availability/rate limits |
-| Authorized GitHub | Mocked device flow, consent/validation and browser graph import with synthetic API responses; desktop bridge smoke | Live owner-configured GitHub app device login and private-repo permission |
+| Authorized GitHub | Mocked device flow, consent/validation and browser graph import with synthetic API responses; desktop bridge smoke | Owner screenshot confirmed live OAuth account login, public repository discovery and graph import on 2026-12-24; private-repo and Windows live-account verification remain |
 | Supabase / Firebase | Mocked provider authorization and read-only metadata, browser graph selection and credential discard | Live authorized project, scoped credentials, network/CORS; no database rows or modification |
 | MCP / CLI | Protocol/tool, input/limits, read-only fixtures; fresh CLI archive install and command smoke | Test a preferred MCP client against a real repo |
 | Waitlist | Local input and request-handling tests | One consented real submission and email delivery/notification workflow; not an account login |

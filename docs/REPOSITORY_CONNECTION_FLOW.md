@@ -13,8 +13,7 @@ DevAtlas uses the same workspace on GitHub Pages, the terminal-hosted UI and Win
    resolves imports and analyzes source-supported architecture. It does not
    automatically download all private repositories. Scan limits apply and
    unsupported/oversized files are skipped.
-5. Explore the layer summary, filter files by frontend/backend/unclassified,
-   select files and inspect source-derived relationship edges. A file can have
+5. The repository graph opens on **Modules**, aggregating every imported file and verified inter-module import. Use **All files** to see every imported file and import edge (including isolated files), or select a module for its files and direct external neighbours. Select a file for **File focus**, with incoming/outgoing links. Fit width and zoom work on desktop and mobile. The graph reflects the bounded snapshot only (up to 200 supported files); skipped files and unresolved imports are not fabricated. Explore the layer summary and file filters below. A file can have
    evidence for both layers; architecture classifications are path and
    analyzer heuristics, not a complete compiler or runtime trace.
 6. Optionally select **Authorize Supabase** or **Authorize Firebase** within the
