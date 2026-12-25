@@ -27,7 +27,7 @@ export function LandingPage({ onOpenWorkspace, onAccount, accountLabel }: { onOp
       <header className="landing-nav">
         <a className="landing-brand" href="#" aria-label="DevAtlas home"><span className="brand-mark">D</span><strong>devatlas</strong></a>
         <nav aria-label="Product navigation">
-          <a href={github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          <a className="landing-star" href={github} target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub"><span aria-hidden="true">☆ </span>Star<span className="star-long"> on GitHub</span></a>
           {onAccount && <button type="button" className="landing-account-entry" onClick={onAccount}>{accountLabel}</button>}
           <button type="button" className="landing-outline" onClick={onOpenWorkspace}>Open workspace</button>
         </nav>

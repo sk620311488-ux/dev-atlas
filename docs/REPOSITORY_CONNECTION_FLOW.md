@@ -2,7 +2,7 @@
 
 DevAtlas uses the same workspace on GitHub Pages, the terminal-hosted UI and Windows.
 
-1. Open **Connections → Authorize GitHub**.
+1. In the primary workspace navigation, open **Connections → Authorize GitHub**, **Code Atlas → Private GitHub repo** or **Full-stack Atlas → GitHub repository**. These entry points share one authorized repository session. The private-repository entry also lists accessible public repositories.
 2. Choose Continue with GitHub when the owner has configured the registered GitHub App. The advanced section retains short-lived fine-grained tokens and desktop device authorization. See [OAuth owner setup](OAUTH_SETUP.md).
 3. Explicitly authorize **repository discovery**. The token flow lists at most
    500 accessible repositories in up to five metadata requests; the desktop
@@ -16,13 +16,13 @@ DevAtlas uses the same workspace on GitHub Pages, the terminal-hosted UI and Win
 5. The repository graph opens on **Modules**, aggregating every imported file and verified inter-module import. Use **All files** to see every imported file and import edge (including isolated files), or select a module for its files and direct external neighbours. Select a file for **File focus**, with incoming/outgoing links. Fit width and zoom work on desktop and mobile. The graph reflects the bounded snapshot only (up to 200 supported files); skipped files and unresolved imports are not fabricated. Explore the layer summary and file filters below. A file can have
    evidence for both layers; architecture classifications are path and
    analyzer heuristics, not a complete compiler or runtime trace.
-6. Optionally select **Authorize Supabase** or **Authorize Firebase** within the
-   repository architecture view. Choose a project after account authorization, or enter the project reference and scoped token from the advanced section. The project graph is displayed
+6. In Full-stack Atlas, select **Connect backend** beside the source selector, or optionally select **Authorize Supabase** or **Authorize Firebase** in the Connections repository architecture view. Choose a project after account authorization, or enter the project reference and scoped token from the advanced section. The project graph is displayed
    alongside the repository graph as an explicitly user-associated observation,
    not an asserted source-to-live-project binding. Supabase reads API-exposed
    schema metadata; Firebase reads project identity and state only. The
    providers can also be accessed independently from Connections.
-7. Windows users may remember GitHub authorization with encrypted local storage and refresh on demand. Imported graph metadata is auto-saved (toggle in Saved graphs) and the latest snapshot reopens offline. Sign out & forget removes credentials, not saved graphs. The library retains up to 16 repository/branch snapshots; remove old items if full. Each only stores bounded metadata, never raw source. Explicit Export for MCP produces an unencrypted JSON snapshot; share only with trusted clients. Web and backend-provider sessions remain temporary.
+7. Switch between Code Atlas, Full-stack Atlas and Connections without re-importing the repository. In Full-stack Atlas, backend metadata stays available while switching among those tools, until the backend panel is closed, the source changes, or the user leaves the graph tools. Leaving those three tools clears the shared web authorization session; explicit disconnect is also supported. DevAtlas account sign-in does not grant repository or backend project permissions.
+8. Windows users may remember GitHub authorization with encrypted local storage and refresh on demand. Imported graph metadata is auto-saved (toggle in Saved graphs) and the latest snapshot reopens offline. Sign out & forget removes credentials, not saved graphs. The library retains up to 16 repository/branch snapshots; remove old items if full. Each only stores bounded metadata, never raw source. Explicit Export for MCP produces an unencrypted JSON snapshot; share only with trusted clients. Web and backend-provider sessions remain temporary.
 
 No provider password, API key, service-role key, service account private key,
 or token should be posted to chat, logs, screenshots, or committed to Git. The
@@ -34,8 +34,7 @@ test repository/project authorized by its owner, not production credentials.
 
 ## Theme
 
-The topbar's Color theme control offers System, Light and Dark. System follows
-the operating system color scheme and reacts to changes. Only the theme
+The topbar has a one-click **Dark / Light** toggle and an **Auto** button. Auto follows the operating system color scheme and reacts to changes. The **Star on GitHub** link opens the public DevAtlas repository in a new tab; it does not request starring permissions or star the repository automatically. Only the theme
 preference is persisted. The public marketing landing page and intentionally
 dark graph canvas keep their existing visual identity.
 
@@ -44,5 +43,5 @@ dark graph canvas keep their existing visual identity.
 Unit tests cover metadata-only discovery, pagination, scope format checks,
 cancellation, bounded scanning and layer heuristics. Production browser smoke
 covers the guided flow with synthetic GitHub/Supabase/Firebase responses, and
-theme persistence/system changes. Windows packages the same renderer; real
+shared import across tools, Full-stack backend metadata retention, theme persistence/system changes and the GitHub star link. Windows packages the same renderer; real
 provider permissions and physical-device behavior still need manual checks.

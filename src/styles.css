@@ -858,3 +858,30 @@ button{cursor:pointer}
 .desktop-graph-library .full-stack-actions,.mcp-setup .full-stack-actions{margin:10px 0;flex-wrap:wrap}
 .desktop-graph-library .connection-consent{margin:8px 0}
 .mcp-setup{margin-top:16px;display:grid;gap:10px;min-width:0}.mcp-setup h4{margin:8px 0 0}.mcp-setup .secondary-button,.mcp-setup .primary-button{justify-self:start}.mcp-copy-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;overflow-wrap:anywhere}.mcp-copy-row code{flex:1;min-width:0;font-size:12px}.mcp-setup textarea{width:100%;font:12px 'DM Mono',monospace;resize:vertical;background:var(--workspace-field);color:var(--workspace-ink);border:1px solid var(--workspace-border);border-radius:8px;padding:10px}.mcp-setup details{border:1px solid var(--workspace-border);border-radius:8px;padding:10px;overflow-wrap:anywhere}.mcp-setup a{color:#397cab}.app-shell[data-theme=dark] .mcp-setup a{color:#8ec7ef}
+
+/* One connected repository workflow across the graph tools. */
+.graph-source-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 20px;padding:10px;border:1px solid var(--workspace-border);background:var(--workspace-surface);border-radius:12px}
+.graph-source-tabs{display:flex;gap:4px;background:color-mix(in srgb,var(--workspace-ink) 4%,var(--workspace-surface));border-radius:8px;padding:4px;flex-wrap:wrap}
+.graph-source-tabs button{border:1px solid transparent;background:transparent;color:var(--workspace-muted);font-weight:650;font-size:13px;border-radius:6px;padding:9px 12px;min-height:37px}
+.graph-source-tabs button[aria-pressed=true]{color:var(--workspace-ink);border-color:var(--workspace-border);background:var(--workspace-surface);box-shadow:0 1px 4px #00000012}
+.graph-source-tabs button:hover{color:var(--workspace-ink)}
+.graph-source-status{display:flex;align-items:center;gap:7px;min-width:0;max-width:100%;overflow-wrap:anywhere;color:var(--workspace-muted);font-size:12px;margin-left:auto}
+.graph-source-status i{width:7px;height:7px;border-radius:50%;background:#75b476;flex-shrink:0}
+.graph-backend-toggle{margin-left:auto;min-height:40px}
+.graph-backend-panel{display:grid;gap:14px;margin-top:20px;min-width:0;padding:18px;border:1px solid var(--workspace-border);background:var(--workspace-surface);border-radius:12px}
+.graph-backend-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.graph-backend-heading h2{font:700 17px Manrope,sans-serif;margin:0 0 6px;color:var(--workspace-ink)}
+.graph-backend-heading p{font-size:13px;line-height:1.5;color:var(--workspace-muted);margin:0;overflow-wrap:anywhere}
+.graph-backend-heading button{flex-shrink:0}
+.workspace-theme-control{display:flex;align-items:center;gap:3px;flex-shrink:0}
+.workspace-theme-control .secondary-button{height:36px;padding:0 10px}
+.theme-toggle span:first-child{font-size:17px;line-height:1}
+.theme-auto[aria-pressed=true]{border-color:#9cb57f;color:var(--workspace-ink);font-weight:800}
+.workspace-star{text-decoration:none;height:36px;white-space:nowrap}
+.workspace-star>span:first-child{font-size:18px;line-height:1}
+.landing-star{white-space:nowrap;font-weight:700}
+.landing-star:hover{color:#c9f36b}
+@media(max-width:980px){.workspace-star .star-long{display:none}.main-panel .topbar{padding-inline:18px}}
+@media(max-width:680px){.graph-source-bar{padding:8px;margin-bottom:15px;align-items:stretch}.graph-source-tabs{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr}.graph-source-tabs button{padding:8px 7px;font-size:12px;min-width:0}.graph-backend-toggle{margin-left:0;flex:1 0 100%}.graph-source-status{margin-left:0;flex-basis:100%;padding:3px 4px}.graph-backend-panel{padding:12px}.graph-backend-heading{flex-wrap:wrap}.workspace-theme-control .secondary-button{height:34px;padding:0 8px;font-size:11px}.workspace-star{height:34px;padding:0 8px;font-size:11px}.topbar-right{gap:5px}.main-panel .topbar{height:auto;min-height:62px;padding:9px 12px;align-items:center;flex-wrap:wrap}.main-panel .topbar-right{max-width:100%;justify-content:flex-start}.main-panel .status-pill{font-size:10px}.landing-nav nav .landing-star{display:inline-flex!important;font-size:12px}.landing-star .star-long{display:none}}
+.graph-backend-panel{scroll-margin-top:16px}
+.graph-backend-panel:focus{outline:2px solid var(--layer-front);outline-offset:3px}

@@ -1,7 +1,7 @@
 import {createContext, useContext, useEffect, useRef} from 'react'
 import './account.css'
 
-export type GraphDestination = 'Code Atlas' | 'Full-stack Atlas' | 'Connections'
+export type GraphDestination = 'Code Atlas' | 'Full-stack Atlas' | 'Connections' | 'Code Atlas GitHub' | 'Full-stack Atlas GitHub' | 'Full-stack Atlas backend'
 type GraphAction = () => void
 export type GraphGate = (destination: GraphDestination, action: GraphAction) => void
 export const GraphAccountGate = createContext<GraphGate>((_destination, action) => action())
@@ -21,7 +21,7 @@ export function rememberGraphDestination(destination: GraphDestination) {
 export function readGraphDestination(): GraphDestination | null {
   try {
     const destination = sessionStorage.getItem(RESUME_KEY)
-    return destination === 'Code Atlas' || destination === 'Full-stack Atlas' || destination === 'Connections' ? destination : null
+    return destination && ['Code Atlas','Full-stack Atlas','Connections','Code Atlas GitHub','Full-stack Atlas GitHub','Full-stack Atlas backend'].includes(destination) ? destination as GraphDestination : null
   } catch { return null }
 }
 export function clearGraphDestination() {

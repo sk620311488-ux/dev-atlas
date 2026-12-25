@@ -12,6 +12,16 @@ DevAtlas is a visual code-intelligence workspace for exploring repository archit
 
 *Illustrated sample path generated from the real DevAtlas analyzer; not a screen recording.*
 
+## Workspace navigation
+
+- **Connections** is a primary navigation item for GitHub, Supabase, Firebase and MCP setup.
+- **Code Atlas → Private GitHub repo** opens read-only authorized repository import directly.
+- **Full-stack Atlas → GitHub repository** reuses that imported graph; **Connect backend** adds optional Supabase or Firebase metadata alongside local or GitHub source. These are user-associated observations, not proof of deployed project bindings.
+- Switch between the three graph tools without starting the repository import again. Web authorization is session-scoped; leaving the graph tools clears it.
+- Use the topbar **Dark / Light** button, **Auto** system theme and **Star on GitHub** link.
+
+See [Repository connection flow](docs/REPOSITORY_CONNECTION_FLOW.md) for the permissions, graph bounds and desktop storage behavior.
+
 ## Optional DevAtlas account (web)
 
 Sign in with Google, GitHub or email/password from the website or workspace. An account is optional; visitors can sign in or continue as a guest at the first graph creation in a browser tab. Code, projects and graphs still stay local. Provider setup, email confirmation, reset and live test prerequisites: [Account Auth setup](docs/ACCOUNT_AUTH_SETUP.md). Repository and backend authorization remains separate.
@@ -241,11 +251,11 @@ Use the opt-in local capture CLI to record commit metadata and changed-file stat
 
 ## Authorized GitHub (M29 first slice)
 
-Optional local GitHub App device flow supports selected read-only repository discovery and a pinned-commit metadata graph export. The desktop **More tools → Connections → Authorize GitHub** screen includes real device authorization, eligible installation/repository selection and local graph import; the web viewer imports a selected repository with a fine-grained PAT or opens explicit graph files. MCP can read an explicitly configured snapshot. No raw credentials or source bodies are exported. A user-owned GitHub App client ID is required for device flow; the token fallback works without an app registration. The configured GitHub App has been used to import the public DevAtlas repository; real private-repository authorization and a Windows restart/refresh are still manual verification steps. See [M29 setup and limitations](docs/architecture/M29-FIRST-SLICE.md).
+Optional local GitHub App device flow supports selected read-only repository discovery and a pinned-commit metadata graph export. The desktop **Connections → Authorize GitHub** screen includes real device authorization, eligible installation/repository selection and local graph import; the web viewer imports a selected repository with a fine-grained PAT or opens explicit graph files. MCP can read an explicitly configured snapshot. No raw credentials or source bodies are exported. A user-owned GitHub App client ID is required for device flow; the token fallback works without an app registration. The configured GitHub App has been used to import the public DevAtlas repository; real private-repository authorization and a Windows restart/refresh are still manual verification steps. See [M29 setup and limitations](docs/architecture/M29-FIRST-SLICE.md).
 
 ## Backend Access
 
-The **More tools → Connections** screen offers separate Authorize Supabase and Authorize Firebase buttons. After explicit consent and a successful provider response, Supabase shows an API-exposed object/column graph; Firebase shows the observed project ID and state only, not collections or database relationships. The Windows desktop provider screen accepts a scoped Supabase Management API access token or short-lived Firebase read-only OAuth access token for an explicitly selected project. It makes one metadata-only request and discards the token; no token or metadata is persisted automatically. This is provider-token authentication, not a full OAuth sign-in. The web app also offers a one-shot scoped token form that calls the fixed provider API directly, where CORS permits; use the desktop/CLI if the provider blocks browser requests. Full provider OAuth requires separately registered clients and a secure callback/token exchange; app secrets are not embedded in the desktop client.
+The **Connections** screen offers separate Authorize Supabase and Authorize Firebase buttons. After explicit consent and a successful provider response, Supabase shows an API-exposed object/column graph; Firebase shows the observed project ID and state only, not collections or database relationships. The Windows desktop provider screen accepts a scoped Supabase Management API access token or short-lived Firebase read-only OAuth access token for an explicitly selected project. It makes one metadata-only request and discards the token; no token or metadata is persisted automatically. This is provider-token authentication, not a full OAuth sign-in. The web app also offers a one-shot scoped token form that calls the fixed provider API directly, where CORS permits; use the desktop/CLI if the provider blocks browser requests. Full provider OAuth requires separately registered clients and a secure callback/token exchange; app secrets are not embedded in the desktop client.
 
 ## Pre-push Risk (M30 first slice)
 

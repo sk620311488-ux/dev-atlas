@@ -1,9 +1,8 @@
 import {useWorkspaceTheme} from './lib/useWorkspaceTheme'
-import type {ThemePreference} from './lib/useWorkspaceTheme'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AccountDialog } from './features/account/AccountDialog'
 import { useAccount } from './features/account/useAccount'
-import { GraphAccountGate, GraphStartDialog, guestChosen, rememberGuest, rememberGraphDestination, readGraphDestination, clearGraphDestination, type GraphDestination } from './features/account/GraphAccountGate'
+import { GraphAccountGate, GraphStartDialog, guestChosen, rememberGuest, rememberGraphDestination, readGraphDestination, clearGraphDestination, useGraphGate, type GraphDestination } from './features/account/GraphAccountGate'
 import { LandingPage } from './features/landing/LandingPage'
 import { WorkspaceNavigation } from './features/workspace/WorkspaceNavigation'
 import { ProjectCard } from './features/projects/ProjectCard'
@@ -15,7 +14,9 @@ import { TechnologyTracker } from './features/technologies/TechnologyTracker'
 import { Timeline } from './features/timeline/Timeline'
 import { WorkspaceHealth } from './features/recovery/WorkspaceHealth'
 import { PrePushAtlas } from './features/pre-push/PrePushAtlas'
-import { Connections } from './features/connections/Connections'
+import { Connections, type ConnectionProvider } from './features/connections/Connections'
+import { AuthorizedGithubAtlas } from './features/authorized-github/AuthorizedGithubAtlas'
+import { BackendAccess } from './features/backend/BackendAccess'
 import { GitHistoryAtlas } from './features/git-history/GitHistoryAtlas'
 import { FullStackAtlas } from './features/full-stack/FullStackAtlas'
 import { CodeAtlas } from './features/code-atlas/CodeAtlas'
@@ -91,8 +92,42 @@ function Workspace({onHome, theme, onAccount, accountLabel, initialNav, resumeNo
   const [search, setSearch] = useState('')
   const [showCreate, setShowCreate] = useState(false)
   const [editingProject, setEditingProject] = useState<Project | null>(null)
-  const [activeNav, setActiveNav] = useState(initialNav ?? 'Overview')
-  const [visited, setVisited] = useState<string[]>(() => initialNav === 'Code Atlas' || initialNav === 'Full-stack Atlas' ? [initialNav] : [])
+  const gate=useGraphGate()
+  const initialView = initialNav?.startsWith('Code Atlas') ? 'Code Atlas' : initialNav?.startsWith('Full-stack Atlas') ? 'Full-stack Atlas' : initialNav ?? 'Overview'
+  const initialGithub = initialNav === 'Code Atlas GitHub' || initialNav === 'Full-stack Atlas GitHub'
+  const [activeNav, setActiveNav] = useState<string>(initialView)
+  const [visited, setVisited] = useState<string[]>(() => initialView === 'Code Atlas' || initialView === 'Full-stack Atlas' ? [initialView] : [])
+  const [codeSource,setCodeSource]=useState<'local'|'github'>(initialGithub?'github':'local')
+  const [fullSource,setFullSource]=useState<'local'|'github'>(initialGithub?'github':'local')
+  const [repoActive,setRepoActive]=useState(initialGithub)
+  const [repoIdentity,setRepoIdentity]=useState('')
+  const [connectionProvider,setConnectionProvider]=useState<ConnectionProvider|null>(null)
+  const [backendOpen,setBackendOpen]=useState(initialNav==='Full-stack Atlas backend')
+  const backendPanelRef=useRef<HTMLElement>(null)
+  const backendButtonRef=useRef<HTMLButtonElement>(null)
+  const backendJumpRef=useRef(false)
+  useEffect(()=>{
+    if(backendOpen&&backendJumpRef.current&&activeNav==='Full-stack Atlas'){
+      backendJumpRef.current=false
+      backendPanelRef.current?.focus({preventScroll:true})
+      backendPanelRef.current?.scrollIntoView({block:'start'})
+    }
+  },[backendOpen,activeNav])
+  function openBackend(){
+    if(backendOpen){backendPanelRef.current?.focus({preventScroll:true});backendPanelRef.current?.scrollIntoView({block:'start'});return}
+    backendJumpRef.current=true;setBackendOpen(true)
+  }
+  function closeBackend(){setBackendOpen(false);backendButtonRef.current?.focus()}
+  const graphTools = ['Code Atlas','Full-stack Atlas','Connections']
+  const repoVisible = (activeNav==='Code Atlas'&&codeSource==='github')||(activeNav==='Full-stack Atlas'&&fullSource==='github')||(activeNav==='Connections'&&connectionProvider==='github')
+  const repoMode=activeNav==='Code Atlas'?'code':activeNav==='Full-stack Atlas'?'full-stack':'connections'
+  function activateRepository(){setRepoActive(true);setCodeSource('github');setFullSource('github')}
+  function chooseConnection(provider:ConnectionProvider|null){
+    if(connectionProvider==='github'&&provider!== 'github'){setRepoActive(false);setRepoIdentity('');setCodeSource('local');setFullSource('local')}
+    setConnectionProvider(provider)
+    if(provider==='github')activateRepository()
+  }
+
   const [storageWritable,setStorageWritable] = useState(initialWorkspace.storageAvailable)
   const [notice, setNotice] = useState('')
   const [storageSaved, setStorageSaved] = useState(initialWorkspace.storageAvailable)
@@ -117,6 +152,7 @@ function Workspace({onHome, theme, onAccount, accountLabel, initialNav, resumeNo
   }, [projects, search])
 
   function navigate(id:string) {
+    if(!graphTools.includes(id)){setRepoActive(false);setRepoIdentity('');setConnectionProvider(null);setCodeSource('local');setFullSource('local');setBackendOpen(false)}
     setActiveNav(id)
     if (id === 'Code Atlas' || id === 'Full-stack Atlas') setVisited(current=>current.includes(id)?current:[...current,id])
     window.scrollTo({top:0,behavior:'instant'})
@@ -178,8 +214,8 @@ function Workspace({onHome, theme, onAccount, accountLabel, initialNav, resumeNo
     Overview: 'Start with a repository or a project.',
     Projects: 'Manage your local project collection.',
     'Atlas Graph': 'Explore the connections between projects and technologies.',
-    'Code Atlas': 'A Blueprint-inspired canvas for understanding code architecture.',
-    'Full-stack Atlas': 'Inspect source-backed API, service and data relationships.',
+    'Code Atlas': 'Explore local, public or authorized private repositories.',
+    'Full-stack Atlas': 'Trace source-backed application layers and inspect connected backend metadata.',
     'Git History': 'Inspect locally captured commits and observed reference changes.',
     Connections: 'Authorize GitHub, Supabase or Firebase on demand.',
     'Pre-push Risk': 'Open an explicitly generated local advisory.',
@@ -199,7 +235,11 @@ function Workspace({onHome, theme, onAccount, accountLabel, initialNav, resumeNo
         <header className="topbar">
           <div className="breadcrumb">Workspace <span>/</span> <strong>{activeNav}</strong></div>
           <div className="topbar-right">
-            <label className="workspace-theme"><span aria-hidden="true">{theme.dark?"☾":"☀"}</span><select aria-label="Color theme" value={theme.preference} onChange={e=>theme.setPreference(e.target.value as ThemePreference)}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+            <div className="workspace-theme-control" aria-label="Color theme">
+              <button type="button" className="secondary-button theme-toggle" aria-label={theme.dark?'Switch to light mode':'Switch to dark mode'} aria-pressed={theme.dark} onClick={()=>theme.setPreference(theme.dark?'light':'dark')}><span aria-hidden="true">{theme.dark?'☀':'☾'}</span><span>{theme.dark?'Light':'Dark'}</span></button>
+              <button type="button" className="secondary-button theme-auto" aria-label="Use system theme" aria-pressed={theme.preference==='system'} onClick={()=>theme.setPreference('system')}>Auto</button>
+            </div>
+            <a className="secondary-button workspace-star" href="https://github.com/skdevforge/dev-atlas" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub"><span aria-hidden="true">☆</span><span>Star<span className="star-long"> on GitHub</span></span></a>
             <button type="button" className="secondary-button workspace-data-button" onClick={()=>navigate('Storage Health')}>Storage &amp; backup</button>
             {onAccount && <button type="button" className="secondary-button account-entry" onClick={onAccount}>{accountLabel}</button>}
             <span className={storageSaved ? "status-pill" : "status-pill storage-warning"} role="status" title={storageSaved?'Projects saved locally':'Projects not safely saved'}><i /> {storageSaved ? "Projects saved" : "Not saved"}</span>
@@ -219,8 +259,8 @@ function Workspace({onHome, theme, onAccount, accountLabel, initialNav, resumeNo
           {!storageWritable&&<div className="notice workspace-alert" role="alert">Some project data cannot be read safely. Automatic saving is paused to protect it. <button onClick={()=>navigate('Storage Health')}>Storage &amp; recovery</button></div>}
           {isOverview&&<>
             <section className="workspace-start" aria-label="Start exploring">
-              <button className="workspace-start-card workspace-start-primary" data-quick="Code Atlas" onClick={()=>navigate('Code Atlas')}><span className="start-icon" aria-hidden="true">⌘</span><div><strong>Explore a repository</strong><p>Import files or a public GitHub repository, then inspect verified imports.</p></div><span className="start-arrow" aria-hidden="true">→</span></button>
-              <button className="workspace-start-card" data-quick="Full-stack Atlas" onClick={()=>navigate('Full-stack Atlas')}><span className="start-icon" aria-hidden="true">⇄</span><div><strong>Trace application layers</strong><p>Follow supported frontend, API, service and database connections.</p></div><span className="start-arrow" aria-hidden="true">→</span></button>
+              <button className="workspace-start-card workspace-start-primary" data-quick="Code Atlas" onClick={()=>navigate('Code Atlas')}><span className="start-icon" aria-hidden="true">⌘</span><div><strong>Explore a repository</strong><p>Import local files, public repositories or authorized private GitHub repos.</p></div><span className="start-arrow" aria-hidden="true">→</span></button>
+              <button className="workspace-start-card" data-quick="Full-stack Atlas" onClick={()=>navigate('Full-stack Atlas')}><span className="start-icon" aria-hidden="true">⇄</span><div><strong>Trace application layers</strong><p>Choose GitHub or local source, then inspect an optional Supabase or Firebase backend.</p></div><span className="start-arrow" aria-hidden="true">→</span></button>
             </section>
             <button type="button" className="workspace-connections-link" onClick={()=>navigate('Connections')}><span aria-hidden="true">◇</span><span>Connect GitHub, Supabase or Firebase</span><span aria-hidden="true">→</span></button>
             <section className="stats-grid workspace-stats" aria-label="Workspace summary">
@@ -229,8 +269,23 @@ function Workspace({onHome, theme, onAccount, accountLabel, initialNav, resumeNo
               <article className="stat-card"><span>Technologies</span><strong>{uniqueTechnologyCount}</strong></article>
             </section>
           </>}
-          {visited.includes('Code Atlas')&&<div hidden={activeNav!=='Code Atlas'} className="retained-view"><CodeAtlas/></div>}
-          {visited.includes('Full-stack Atlas')&&<div hidden={activeNav!=='Full-stack Atlas'} className="retained-view"><FullStackAtlas dark={theme.dark}/></div>}
+          {activeNav==='Code Atlas'&&<section className="graph-source-bar" aria-label="Code Atlas source">
+            <div className="graph-source-tabs" role="group" aria-label="Repository source">
+              <button type="button" aria-pressed={codeSource==='local'} onClick={()=>setCodeSource('local')}>Local / public repo</button>
+              <button type="button" aria-pressed={codeSource==='github'} onClick={activateRepository}>Private GitHub repo</button>
+            </div>
+            {repoIdentity&&<span className="graph-source-status"><i/> Repository snapshot · {repoIdentity}</span>}
+          </section>}
+          {activeNav==='Full-stack Atlas'&&<section className="graph-source-bar" aria-label="Full-stack Atlas connections">
+            <div className="graph-source-tabs" role="group" aria-label="Architecture source">
+              <button type="button" aria-pressed={fullSource==='local'} onClick={()=>setFullSource('local')}>Local files</button>
+              <button type="button" aria-pressed={fullSource==='github'} onClick={activateRepository}>GitHub repository</button>
+            </div>
+            <button ref={backendButtonRef} type="button" className={backendOpen?'primary-button graph-backend-toggle':'secondary-button graph-backend-toggle'} aria-expanded={backendOpen} onClick={openBackend}>{backendOpen?'View backend':'Connect backend'} <span aria-hidden="true">{backendOpen?'↓':'+'}</span></button>
+            {repoIdentity&&fullSource==='github'&&<span className="graph-source-status"><i/> {repoIdentity}</span>}
+          </section>}
+          {visited.includes('Code Atlas')&&<div hidden={activeNav!=='Code Atlas'||codeSource!=='local'} className="retained-view"><CodeAtlas/></div>}
+          {visited.includes('Full-stack Atlas')&&<div hidden={activeNav!=='Full-stack Atlas'||fullSource!=='local'} className="retained-view"><FullStackAtlas dark={theme.dark}/></div>}
 
           {activeNav === 'Atlas Graph' ? (
             <AtlasGraph projects={projects} />
@@ -239,7 +294,7 @@ function Workspace({onHome, theme, onAccount, accountLabel, initialNav, resumeNo
           ) : activeNav === 'Git History' ? (
             <GitHistoryAtlas />
           ) : activeNav === 'Connections' ? (
-            <Connections />
+            <Connections selected={connectionProvider} onSelect={chooseConnection} />
           ) : activeNav === 'Pre-push Risk' ? (
             <PrePushAtlas />
           ) : activeNav === 'Knowledge Library' ? (
@@ -277,6 +332,17 @@ function Workspace({onHome, theme, onAccount, accountLabel, initialNav, resumeNo
             </section>
           )}
 
+          {repoActive&&graphTools.includes(activeNav)&&<div hidden={!repoVisible} className="retained-view connected-repository-view">
+            <GraphAccountGate.Provider value={(_destination,action)=>gate(activeNav==='Code Atlas'?'Code Atlas GitHub':activeNav==='Full-stack Atlas'?'Full-stack Atlas GitHub':'Connections',action)}>
+              <AuthorizedGithubAtlas mode={repoMode} onIdentity={setRepoIdentity}/>
+            </GraphAccountGate.Provider>
+          </div>}
+          {graphTools.includes(activeNav)&&backendOpen&&<section ref={backendPanelRef} tabIndex={-1} hidden={activeNav!=='Full-stack Atlas'} className="graph-backend-panel retained-view" aria-label="Connected backend metadata">
+            <div className="graph-backend-heading"><div><h2>Backend connection</h2><p>Inspect Supabase or Firebase metadata alongside {fullSource==='github'?(repoIdentity||'your selected repository'):'your local source analysis'}. Project-to-code links are not verified automatically.</p></div><button type="button" className="secondary-button" onClick={closeBackend}>Close backend</button></div>
+            <GraphAccountGate.Provider value={(_destination,action)=>gate('Full-stack Atlas backend',action)}>
+              <BackendAccess key={fullSource==='github'?'repo:'+repoIdentity:'local'}/>
+            </GraphAccountGate.Provider>
+          </section>}
           <footer className="page-footer"><span>DevAtlas</span><span>Local-first</span></footer>
         </div>
       </main>

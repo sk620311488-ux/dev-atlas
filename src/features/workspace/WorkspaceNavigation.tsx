@@ -6,6 +6,7 @@ export const primaryTools = [
   {id:'Projects',label:'Projects',icon:'▦'},
   {id:'Code Atlas',label:'Code Atlas',icon:'⌘'},
   {id:'Full-stack Atlas',label:'Full-stack Atlas',icon:'⇄'},
+  {id:'Connections',label:'Connections',icon:'◇'},
 ] as const
 
 const toolGroups = [
@@ -13,7 +14,6 @@ const toolGroups = [
   {label:'Git & connections',tools:[
     {id:'Git History',label:'Git history',icon:'◷'},
     {id:'Pre-push Risk',label:'Pre-push risk',icon:'↗'},
-    {id:'Connections',label:'Connections',icon:'◇'},
   ]},
   {label:'Workspace',tools:[
     {id:'Knowledge Library',label:'Knowledge library',icon:'▤'},
