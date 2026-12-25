@@ -12,6 +12,10 @@ DevAtlas is a visual code-intelligence workspace for exploring repository archit
 
 *Illustrated sample path generated from the real DevAtlas analyzer; not a screen recording.*
 
+## Optional DevAtlas account (web)
+
+Sign in with Google, GitHub or email/password from the website or workspace. An account is optional; code, projects and graphs still stay local. Provider setup, email confirmation, reset and live test prerequisites: [Account Auth setup](docs/ACCOUNT_AUTH_SETUP.md). Repository and backend authorization remains separate.
+
 ## Install
 
 [Try in browser](https://skdevforge.github.io/dev-atlas/) · [Windows installer v0.3.6](https://github.com/skdevforge/dev-atlas/releases/tag/v0.3.6) · [Installation guide](docs/INSTALLATION.md) · [Release readiness](docs/RELEASE_READINESS.md) · [Connection workflow](docs/REPOSITORY_CONNECTION_FLOW.md) · [OAuth owner setup](docs/OAUTH_SETUP.md).

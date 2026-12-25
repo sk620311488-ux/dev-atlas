@@ -16,20 +16,21 @@
     "mcp:inspect": "npx @modelcontextprotocol/inspector node mcp-server/server.mjs"
   },
   "dependencies": {
+    "@modelcontextprotocol/server": "^2.0.0",
+    "@supabase/supabase-js": "2.121.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "@modelcontextprotocol/server": "^2.0.0",
     "zod": "^4.1.12"
   },
   "devDependencies": {
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
-    "typescript": "~5.9.3",
-    "vite": "^8.4.3",
     "electron": "^39.2.7",
     "electron-builder": "^26.0.12",
-    "playwright": "^1.57.0"
+    "playwright": "^1.57.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.3"
   },
   "main": "electron/main.cjs",
   "build": {
@@ -73,5 +74,5 @@
     },
     "artifactName": "DevAtlas.Setup.${version}.${ext}"
   },
-  "description": "DevAtlas \u2014 local-first visual codebase architecture explorer with multilingual analysis and MCP intelligence."
+  "description": "DevAtlas — local-first visual codebase architecture explorer with multilingual analysis and MCP intelligence."
 }

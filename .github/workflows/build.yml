@@ -29,6 +29,7 @@ jobs:
         run: |
           node scripts/smoke-workspace.mjs
           node scripts/smoke-oauth.mjs
+          node scripts/smoke-account.mjs
       - name: Retain workspace screenshots
         if: always()
         uses: actions/upload-artifact@v4

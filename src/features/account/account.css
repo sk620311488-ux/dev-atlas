@@ -1,0 +1,39 @@
+.account-dialog{--a-bg:#fff;--a-ink:#222c35;--a-secondary:#586673;--a-border:#dce1e6;--a-field:#f8f9fa;--a-accent:#427b26;--a-surface:#eef3e8;--a-error:#a33b35;--a-error-bg:#fff1ef;position:fixed;width:min(440px,calc(100% - 28px));max-height:calc(100dvh - 28px);padding:0;border:1px solid var(--a-border);border-radius:20px;background:var(--a-bg);color:var(--a-ink);box-shadow:0 22px 90px #0c111855;overflow:auto;font:inherit}
+.account-dialog[data-account-theme=dark]{--a-bg:#18212b;--a-ink:#ecf2f7;--a-secondary:#acb8c4;--a-border:#34434f;--a-field:#111a23;--a-accent:#c9f36b;--a-surface:#26382b;--a-error:#ffc0b8;--a-error-bg:#412a2d;color-scheme:dark}
+.account-dialog::backdrop{background:#0b121bbb;backdrop-filter:blur(4px)}
+.account-dialog-inner{padding:28px;display:grid;gap:13px}
+.account-brand-row,.account-brand{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.account-brand{font:800 20px Manrope,sans-serif;letter-spacing:-.7px}
+.account-close{border:1px solid var(--a-border);border-radius:9px;width:36px;height:36px;background:transparent;color:var(--a-ink);font-size:23px;line-height:1}
+.account-dialog h2{font:800 clamp(23px,5vw,29px) Manrope,sans-serif;letter-spacing:-.9px;margin:8px 0 0}
+.account-intro{color:var(--a-secondary);font-size:13px;line-height:1.55;margin:0 0 6px}
+.account-provider-buttons,.account-form{display:grid;gap:10px}
+.account-primary,.account-secondary{min-height:45px;width:100%;border:1px solid var(--a-border);border-radius:9px;display:flex;align-items:center;justify-content:center;gap:10px;font:700 14px 'DM Sans',sans-serif;padding:10px 14px}
+.account-primary{background:#c9f36b;color:#202b14;border-color:#abd756}
+.account-primary:hover:not(:disabled){background:#b7e65d}
+.account-secondary{background:var(--a-field);color:var(--a-ink)}
+.account-secondary:hover:not(:disabled){border-color:var(--a-accent)}
+.account-dialog button:disabled{opacity:.55;cursor:not-allowed}
+.account-dialog :focus-visible{outline:2px solid var(--a-accent);outline-offset:2px}
+.account-provider-icon{width:22px;height:22px;display:grid;place-items:center;border:1px solid var(--a-border);border-radius:5px;font-weight:800;font-size:10px}
+.account-google{color:var(--a-accent);font-size:15px}
+.account-provider-note{margin:0;font-size:12px;color:var(--a-secondary);line-height:1.5}
+.account-divider{display:flex;align-items:center;gap:10px;color:var(--a-secondary);font-size:12px}
+.account-divider:after,.account-divider:before{content:'';height:1px;background:var(--a-border);flex:1}
+.account-form label{display:grid;gap:6px;font-size:12px;font-weight:700}
+.account-form input{width:100%;min-height:45px;background:var(--a-field);border:1px solid var(--a-border);border-radius:9px;padding:11px 12px;color:var(--a-ink);font-size:15px}
+.account-link{padding:0;background:none;border:0;color:var(--a-accent);font:700 13px 'DM Sans',sans-serif;text-decoration:underline;text-underline-offset:3px}
+.account-forgot{justify-self:end;margin:2px 0}
+.account-switch{margin:0;text-align:center;color:var(--a-secondary);font-size:13px}
+.account-footer{border-top:1px solid var(--a-border);padding-top:14px;margin-top:4px;text-align:center;display:grid;gap:8px}
+.account-footer small,.account-privacy{color:var(--a-secondary);font-size:12px;line-height:1.5}
+.account-privacy{margin:0}
+.account-message{border-radius:9px;padding:11px;background:var(--a-surface);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.account-error{background:var(--a-error-bg);color:var(--a-error)}
+.account-profile{display:flex;align-items:center;gap:12px;padding:15px;border:1px solid var(--a-border);border-radius:12px;min-width:0}
+.account-profile>span{background:var(--a-surface);color:var(--a-accent);border-radius:50%;width:42px;height:42px;flex:none;display:grid;place-items:center;font-weight:800}
+.account-profile>div{display:grid;gap:4px;min-width:0}.account-profile strong{overflow-wrap:anywhere;font-size:14px}.account-profile small{color:var(--a-secondary);font-size:12px}
+.account-entry{white-space:nowrap}.landing-account-entry{border:0;background:transparent;color:#e0e9ef;font:700 13px 'DM Sans',sans-serif;padding:9px 8px;white-space:nowrap}
+.landing-account-entry:hover{color:#c9f36b}
+@media(max-width:680px){.topbar-right{flex-wrap:wrap;justify-content:flex-end}.account-entry{min-height:34px}.landing-nav nav{flex-wrap:wrap;justify-content:flex-end;row-gap:4px}}
+@media(max-width:420px){.account-dialog-inner{padding:21px 18px}.landing-nav nav>a{display:none}.landing-account-entry{padding:7px 2px}.account-entry{padding-inline:9px}}

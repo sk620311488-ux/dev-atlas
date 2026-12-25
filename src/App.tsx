@@ -1,6 +1,8 @@
 import {useWorkspaceTheme} from './lib/useWorkspaceTheme'
 import type {ThemePreference} from './lib/useWorkspaceTheme'
 import { useEffect, useMemo, useState } from 'react'
+import { AccountDialog } from './features/account/AccountDialog'
+import { useAccount } from './features/account/useAccount'
 import { LandingPage } from './features/landing/LandingPage'
 import { WorkspaceNavigation } from './features/workspace/WorkspaceNavigation'
 import { ProjectCard } from './features/projects/ProjectCard'
@@ -22,6 +24,11 @@ import type { NewProject, Project } from './types/project'
 
 function App() {
   const isDesktop = Boolean(window.devAtlasConnections)
+  const theme = useWorkspaceTheme()
+  const account = useAccount()
+  const [showAccount, setShowAccount] = useState(() => !isDesktop && account.callback)
+  const accountLabel = account.user ? 'Account' : 'Sign in'
+  const openAccount = isDesktop ? undefined : () => setShowAccount(true)
   const [showLanding, setShowLanding] = useState(() => !isDesktop && !['#workspace', '#overview'].includes(window.location.hash))
   useEffect(() => {
     if (isDesktop) return
@@ -39,11 +46,13 @@ function App() {
     setShowLanding(false)
     window.scrollTo(0, 0)
   }
-  return showLanding ? <LandingPage onOpenWorkspace={openWorkspace} /> : <Workspace onHome={isDesktop ? undefined : () => { window.location.hash = ''; setShowLanding(true); window.scrollTo(0, 0) }} />
+  return <>
+    {showLanding ? <LandingPage onOpenWorkspace={openWorkspace} onAccount={openAccount} accountLabel={accountLabel} /> : <Workspace theme={theme} onAccount={openAccount} accountLabel={accountLabel} onHome={isDesktop ? undefined : () => { window.location.hash = ''; setShowLanding(true); window.scrollTo(0, 0) }} />}
+    {(showAccount || account.recovery) && !isDesktop && <AccountDialog account={account} dark={showLanding || theme.dark} onClose={() => { setShowAccount(false); account.setRecovery(false) }} onWorkspace={() => { setShowAccount(false); openWorkspace() }} />}
+  </>
 }
 
-function Workspace({onHome}: {onHome?: () => void}) {
-  const theme=useWorkspaceTheme()
+function Workspace({onHome, theme, onAccount, accountLabel}: {onHome?: () => void; theme: ReturnType<typeof useWorkspaceTheme>; onAccount?: () => void; accountLabel: string}) {
   const [initialWorkspace] = useState(() => loadInitialWorkspace([]))
   const [projects, setProjects] = useState<Project[]>(initialWorkspace.projects)
   const [search, setSearch] = useState('')
@@ -159,6 +168,7 @@ function Workspace({onHome}: {onHome?: () => void}) {
           <div className="topbar-right">
             <label className="workspace-theme"><span aria-hidden="true">{theme.dark?"☾":"☀"}</span><select aria-label="Color theme" value={theme.preference} onChange={e=>theme.setPreference(e.target.value as ThemePreference)}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
             <button type="button" className="secondary-button workspace-data-button" onClick={()=>navigate('Storage Health')}>Storage &amp; backup</button>
+            {onAccount && <button type="button" className="secondary-button account-entry" onClick={onAccount}>{accountLabel}</button>}
             <span className={storageSaved ? "status-pill" : "status-pill storage-warning"} role="status" title={storageSaved?'Projects saved locally':'Projects not safely saved'}><i /> {storageSaved ? "Projects saved" : "Not saved"}</span>
           </div>
         </header>
