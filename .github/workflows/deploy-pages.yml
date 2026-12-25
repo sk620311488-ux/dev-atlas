@@ -30,9 +30,20 @@ jobs:
         run: npm test
       - name: Build site
         run: npm run build
-      - name: Package and smoke-test terminal distribution
-        run: node scripts/package-cli.mjs
-      - name: Install terminal archive and verify packaged CLI
+      - name: Mirror the immutable published npm archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(node --input-type=module -e "import {terminalVersion} from './src/lib/distribution.mjs'; console.log(terminalVersion)")
+          mkdir -p dist/downloads
+          filename=$(npm pack --ignore-scripts --pack-destination dist/downloads --json "@skdevforge/devatlas-cli@$version" | jq -er '.[0].filename')
+          target="devatlas-cli-$version.tgz"
+          if [ "$filename" != "$target" ]; then mv "dist/downloads/$filename" "dist/downloads/$target"; fi
+          expected=$(npm view "@skdevforge/devatlas-cli@$version" dist.shasum)
+          actual=$(sha1sum "dist/downloads/$target" | cut -d' ' -f1)
+          test "$actual" = "$expected"
+          (cd dist/downloads && sha256sum "$target" > "$target.sha256")
+      - name: Install published terminal archive and verify CLI
         run: |
           npm install -g --prefix "$RUNNER_TEMP/devatlas-cli-test" --ignore-scripts ./dist/downloads/devatlas-cli-*.tgz
           node scripts/smoke-cli.mjs "$RUNNER_TEMP/devatlas-cli-test/bin/devatlas"

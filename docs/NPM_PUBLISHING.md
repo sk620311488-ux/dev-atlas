@@ -14,4 +14,4 @@ The public [@skdevforge/devatlas-cli](https://www.npmjs.com/package/@skdevforge/
 
 The workflow does not automatically publish on pushes; staging does not make the package contents public before owner approval. After first publication, consider configuring an npm trusted publisher for this repository and workflow instead of using a token. See the official [staged publishing](https://docs.npmjs.com/staged-publishing/) and [trusted publishing](https://docs.npmjs.com/trusted-publishers/) guides.
 
-Web/CLI v0.3.7 is independent of the existing Windows v0.3.6 installer. No Windows release is created by this workflow.
+The web/CLI v0.3.7 and Windows v0.3.7 installer are separate distributions. The Pages mirror uses the exact published npm package. No Windows release is created by this workflow.

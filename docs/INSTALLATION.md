@@ -8,10 +8,10 @@ Open https://skdevforge.github.io/dev-atlas/ and choose **Try in browser**. Proj
 
 ## Windows desktop (x64)
 
-Download [DevAtlas.Setup.0.3.6.exe](https://github.com/skdevforge/dev-atlas/releases/download/v0.3.6/DevAtlas.Setup.0.3.6.exe) from [GitHub Releases](https://github.com/skdevforge/dev-atlas/releases/tag/v0.3.6). Download the accompanying [SHA256SUMS.txt](https://github.com/skdevforge/dev-atlas/releases/download/v0.3.6/SHA256SUMS.txt) and verify the downloaded file:
+Download [DevAtlas.Setup.0.3.7.exe](https://github.com/skdevforge/dev-atlas/releases/download/v0.3.7/DevAtlas.Setup.0.3.7.exe) from [GitHub Releases](https://github.com/skdevforge/dev-atlas/releases/tag/v0.3.7). Download the accompanying [SHA256SUMS.txt](https://github.com/skdevforge/dev-atlas/releases/download/v0.3.7/SHA256SUMS.txt) and verify the downloaded file:
 
 ```powershell
-Get-FileHash .\DevAtlas.Setup.0.3.6.exe -Algorithm SHA256
+Get-FileHash .\DevAtlas.Setup.0.3.7.exe -Algorithm SHA256
 ```
 
 The Windows installer is currently unsigned. SmartScreen can warn when a publisher is unknown. A matching checksum confirms integrity relative to the published checksum but does not establish publisher reputation, signing or safety. Keep Windows security enabled; if your OS or organization blocks the installer, use the browser or Node.js option instead. See [code signing readiness and independent release verification](CODE_SIGNING.md).
@@ -35,7 +35,7 @@ Run with npm exec (no global installation):
 npx --yes --package=@skdevforge/devatlas-cli devatlas web
 ```
 
-Alternative versioned GitHub Pages archive: [Tarball](https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.7.tgz) · [SHA-256 checksum](https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.7.tgz.sha256). If installing a downloaded archive, verify its checksum before using `npm install -g ./devatlas-cli-0.3.7.tgz`. Installing npm packages still runs trusted code on your machine: review source and dependencies. The web/CLI distribution is v0.3.7; the existing Windows installer remains v0.3.6.
+Alternative versioned GitHub Pages archive: [Tarball](https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.7.tgz) · [SHA-256 checksum](https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.7.tgz.sha256). If installing a downloaded archive, verify its checksum before using `npm install -g ./devatlas-cli-0.3.7.tgz`. Installing npm packages still runs trusted code on your machine: review source and dependencies. The web/CLI distribution is v0.3.7; the Windows installer is v0.3.7.
 
 ## From source
 
@@ -46,7 +46,7 @@ npm install
 npm run dev
 ```
 
-Maintainers can build the terminal archive with `npm run build` then `node scripts/package-cli.mjs` (Linux CI). The Pages workflow builds and publishes the tarball and checksum with the site. Bump the terminal distribution version when changing its published content. Registry v0.3.7 is published; stage and approve new versions using the release workflow. See [npm publishing](NPM_PUBLISHING.md).
+Maintainers can build the terminal archive with `npm run build` then `node scripts/package-cli.mjs` (Linux CI). The Pages workflow mirrors the already-published, exact npm registry tarball and checksum; web-only updates do not replace the contents of a published CLI version. Bump the terminal distribution version when changing its published content. Registry v0.3.7 is published; stage and approve new versions using the release workflow. See [npm publishing](NPM_PUBLISHING.md).
 
 ### Connect a provider
 

@@ -28,7 +28,7 @@ Sign in with Google, GitHub or email/password from the website or workspace. An 
 
 ## Install
 
-[Try in browser](https://skdevforge.github.io/dev-atlas/) · [Windows installer v0.3.6](https://github.com/skdevforge/dev-atlas/releases/tag/v0.3.6) · [Installation guide](docs/INSTALLATION.md) · [Release readiness](docs/RELEASE_READINESS.md) · [Connection workflow](docs/REPOSITORY_CONNECTION_FLOW.md) · [OAuth owner setup](docs/OAUTH_SETUP.md).
+[Try in browser](https://skdevforge.github.io/dev-atlas/) · [Windows installer v0.3.7](https://github.com/skdevforge/dev-atlas/releases/tag/v0.3.7) · [Installation guide](docs/INSTALLATION.md) · [Release readiness](docs/RELEASE_READINESS.md) · [Connection workflow](docs/REPOSITORY_CONNECTION_FLOW.md) · [OAuth owner setup](docs/OAUTH_SETUP.md).
 
 Node.js 22+ terminal option (local web workspace and 27-tool MCP server, not Electron):
 
@@ -37,7 +37,7 @@ npm install -g @skdevforge/devatlas-cli
 devatlas web
 ```
 
-The Windows v0.3.6 installer remains unchanged; verify its checksum and keep OS security enabled. Web/CLI v0.3.7 includes the new workspace UI and 27-tool MCP server. [The public npm package](https://www.npmjs.com/package/@skdevforge/devatlas-cli) is live at v0.3.7. The [versioned GitHub Pages archive](https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.7.tgz) remains an alternative; see [npm publishing](docs/NPM_PUBLISHING.md).
+The Windows v0.3.7 installer has passed CI installation and renderer smoke tests; verify its checksum and keep OS security enabled (the installer is unsigned). Web/CLI v0.3.7 includes the new workspace UI and 27-tool MCP server. [The public npm package](https://www.npmjs.com/package/@skdevforge/devatlas-cli) is live at v0.3.7. The [versioned GitHub Pages archive](https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.7.tgz) remains an alternative; see [npm publishing](docs/NPM_PUBLISHING.md).
 
 ## Why DevAtlas?
 

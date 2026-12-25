@@ -62,7 +62,7 @@ export function LandingPage({ onOpenWorkspace, onAccount, accountLabel }: { onOp
             <article className="landing-install-card">
               <span className="landing-install-label">WINDOWS DESKTOP · X64</span>
               <h3>Windows installer</h3>
-              <p>The native Electron app is distributed from GitHub Releases. The latest web/CLI workspace is available separately. Existing installer v{desktopRelease.version} is unsigned; SmartScreen may show a warning.</p>
+              <p>The native Electron app is distributed from GitHub Releases. The web/CLI package is also available separately. Installer v{desktopRelease.version} is unsigned; SmartScreen may show a warning.</p>
               <a className="landing-primary" href={desktopRelease.installer}>↓ Download .exe</a>
               <div className="landing-install-links"><a href={desktopRelease.checksums}>SHA-256 checksum</a><a href={desktopRelease.release}>Release notes</a></div>
               <p className="landing-small">Verify the publisher, source and checksum; keep Windows security enabled. A checksum is not a code-signing certificate.</p>
@@ -70,7 +70,7 @@ export function LandingPage({ onOpenWorkspace, onAccount, accountLabel }: { onOp
             <article className="landing-install-card">
               <span className="landing-install-label">NODE.JS 22+ · CROSS-PLATFORM</span>
               <h3>Install with npm / npx</h3>
-              <p>Install the versioned DevAtlas CLI package directly from GitHub Pages. No separate registry account or unsigned DevAtlas .exe required.</p>
+              <p>Install DevAtlas CLI from the public npm registry, or download the versioned archive. No npm account or native installer required.</p>
               <div className="landing-command"><code>{terminalInstall}</code><button type="button" onClick={()=>void copyInstall()}>Copy</button></div>
               {copyStatus&&<p className="landing-small" role="status">{copyStatus}</p>}
               <p className="landing-small">Then run <code>devatlas web</code> or <code>devatlas mcp "D:/YourProject"</code>. The terminal package includes the browser workspace and MCP, not native Electron-only connections.</p>

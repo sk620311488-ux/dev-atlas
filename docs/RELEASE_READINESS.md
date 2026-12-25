@@ -1,6 +1,6 @@
-# DevAtlas 0.3.6 — release readiness
+# DevAtlas 0.3.7 — release readiness
 
-This release adds Windows DPAPI-encrypted remembered GitHub authorization and local graph snapshots, plus a guided MCP configuration builder. The prior release added a repository-wide module and all-file graph for authorized GitHub snapshots, with verified import edges, zoom, responsive canvas and file focus. The preceding release added provider-account OAuth implementation with an explicit owner-configuration gate, advanced token fallback and improved dark-mode authorization contrast. Existing guided discovery, graph and theme features remain. Web,
+The v0.3.7 Windows release brings the current web workspace, optional DevAtlas account/guest flow, unified connections and real demo assets to the installed app. It retains Windows DPAPI-encrypted remembered GitHub authorization, local graph snapshots and guided MCP configuration. On 2026-12-25, [Windows CI](https://github.com/skdevforge/dev-atlas/actions/runs/51788559934) built, installed, smoked, published and re-downloaded the v0.3.7 installer, verifying its checksum. The unsigned installer still requires real-hardware/manual provider testing. The prior release added a repository-wide module and all-file graph for authorized GitHub snapshots, with verified import edges, zoom, responsive canvas and file focus. The preceding release added provider-account OAuth implementation with an explicit owner-configuration gate, advanced token fallback and improved dark-mode authorization contrast. Existing guided discovery, graph and theme features remain. Web,
 local terminal and packaged Windows use the same production React workspace.
 New workspaces start empty; existing workspace records remain intact.
 
