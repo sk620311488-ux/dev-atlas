@@ -68,7 +68,7 @@ DevAtlas does not require a DevAtlas account to use its core features. Local rep
 
 ## AI agent integration: DevAtlas MCP
 
-DevAtlas includes a local, read-only Model Context Protocol (MCP) server. MCP-compatible coding assistants can call DevAtlas tools against a repository on the developer's own machine.
+DevAtlas includes a local, read-only Model Context Protocol (MCP) server. MCP-compatible coding assistants can call DevAtlas tools against a repository on the developer's own machine. See the [official registry registration guide](docs/MCP_REGISTRY.md).
 
 ### Available tools (27)
 

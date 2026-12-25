@@ -1,5 +1,9 @@
 name: Publish DevAtlas to MCP Registry
 on:
+  push:
+    branches: [main]
+    paths:
+      - server.json
   workflow_dispatch:
 permissions:
   contents: read

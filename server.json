@@ -29,7 +29,8 @@
           "type": "positional",
           "valueHint": "repository_path",
           "description": "Absolute path to the local repository you want DevAtlas to inspect.",
-          "isRequired": true
+          "isRequired": true,
+          "format": "filepath"
         }
       ]
     }
