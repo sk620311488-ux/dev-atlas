@@ -70,6 +70,8 @@ DevAtlas does not require a DevAtlas account to use its core features. Local rep
 
 DevAtlas includes a local, read-only Model Context Protocol (MCP) server. MCP-compatible coding assistants can call DevAtlas tools against a repository on the developer's own machine. See the [official registry registration guide](docs/MCP_REGISTRY.md).
 
+**MCP directory listings:** [Glama — DevAtlas](https://glama.ai/mcp/servers/skdevforge/dev-atlas) · [Official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.skdevforge%2Fdevatlas). Use the Glama listing to follow discovery and inspection status; install and run DevAtlas locally using the commands below. Glama-hosted deployment is not required for local use.
+
 ### Available tools (27)
 
 | Tool | What the agent can do |
