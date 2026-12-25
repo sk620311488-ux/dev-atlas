@@ -1,5 +1,5 @@
 const repository='https://github.com/skdevforge/dev-atlas'
-const version='0.3.6'
+const version='0.3.7'
 const release=repository+'/releases/tag/v'+version
 const releaseAssets=repository+'/releases/download/v'+version+'/'
 export const desktopRelease=Object.freeze({version,release,installer:releaseAssets+'DevAtlas.Setup.'+version+'.exe',checksums:releaseAssets+'SHA256SUMS.txt'})
@@ -7,4 +7,4 @@ export const terminalVersion='0.3.7'
 export const terminalFilename='devatlas-cli-'+terminalVersion+'.tgz'
 export const terminalPackage='https://skdevforge.github.io/dev-atlas/downloads/'+terminalFilename
 export const terminalChecksum=terminalPackage+'.sha256'
-export const terminalInstall='npm install -g '+terminalPackage
+export const terminalInstall='npm install -g @skdevforge/devatlas-cli'
