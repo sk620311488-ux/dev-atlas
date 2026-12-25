@@ -56,6 +56,7 @@ try{
  await page.getByRole('button',{name:'Authorize GitHub'}).click()
  assert.equal(await page.getByLabel('Fine-grained GitHub access token').isVisible(),false)
  await page.getByRole('button',{name:'Continue with GitHub'}).click()
+ await page.getByRole('dialog',{name:'Build your graph'}).getByRole('button',{name:'Continue as guest'}).click()
  await page.getByText('Connected as owner',{exact:true}).waitFor().catch(async error=>{
   console.error('OAuth diagnostic',JSON.stringify({callbacks:callbackLoads,codes:[...codes.keys()],exchanges,requests,errors,sessionStatus:await page.locator('.connection-panel [role=status]').allTextContents(),tabs:context.pages().map(p=>{const u=new URL(p.url());return u.origin+u.pathname})}))
   throw error

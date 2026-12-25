@@ -1,8 +1,9 @@
 import {useWorkspaceTheme} from './lib/useWorkspaceTheme'
 import type {ThemePreference} from './lib/useWorkspaceTheme'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AccountDialog } from './features/account/AccountDialog'
 import { useAccount } from './features/account/useAccount'
+import { GraphAccountGate, GraphStartDialog, guestChosen, rememberGuest, rememberGraphDestination, readGraphDestination, clearGraphDestination, type GraphDestination } from './features/account/GraphAccountGate'
 import { LandingPage } from './features/landing/LandingPage'
 import { WorkspaceNavigation } from './features/workspace/WorkspaceNavigation'
 import { ProjectCard } from './features/projects/ProjectCard'
@@ -26,10 +27,16 @@ function App() {
   const isDesktop = Boolean(window.devAtlasConnections)
   const theme = useWorkspaceTheme()
   const account = useAccount()
+  const [resumeDestination] = useState(() => account.callback && !isDesktop ? readGraphDestination() : null)
+  const [resumeNotice, setResumeNotice] = useState(Boolean(resumeDestination))
+  const [guest, setGuest] = useState(guestChosen)
+  const pendingGraph = useRef<{ destination: GraphDestination; action: () => void } | null>(null)
+  const [graphPrompt, setGraphPrompt] = useState(false)
+  const [graphAccount, setGraphAccount] = useState(Boolean(resumeDestination))
   const [showAccount, setShowAccount] = useState(() => !isDesktop && account.callback)
   const accountLabel = account.user ? 'Account' : 'Sign in'
   const openAccount = isDesktop ? undefined : () => setShowAccount(true)
-  const [showLanding, setShowLanding] = useState(() => !isDesktop && !['#workspace', '#overview'].includes(window.location.hash))
+  const [showLanding, setShowLanding] = useState(() => !isDesktop && !resumeDestination && !['#workspace', '#overview'].includes(window.location.hash))
   useEffect(() => {
     if (isDesktop) return
     const onHashChange = () => {
@@ -46,20 +53,46 @@ function App() {
     setShowLanding(false)
     window.scrollTo(0, 0)
   }
-  return <>
-    {showLanding ? <LandingPage onOpenWorkspace={openWorkspace} onAccount={openAccount} accountLabel={accountLabel} /> : <Workspace theme={theme} onAccount={openAccount} accountLabel={accountLabel} onHome={isDesktop ? undefined : () => { window.location.hash = ''; setShowLanding(true); window.scrollTo(0, 0) }} />}
-    {(showAccount || account.recovery) && !isDesktop && <AccountDialog account={account} dark={showLanding || theme.dark} onClose={() => { setShowAccount(false); account.setRecovery(false) }} onWorkspace={() => { setShowAccount(false); openWorkspace() }} />}
-  </>
+  function requestGraph(destination: GraphDestination, action: () => void) {
+    if (isDesktop || account.user || guest || guestChosen()) { action(); return }
+    if (pendingGraph.current) return
+    pendingGraph.current = { destination, action }
+    setGraphPrompt(true)
+  }
+  function cancelGraph() {
+    pendingGraph.current = null
+    clearGraphDestination()
+    setGraphPrompt(false); setGraphAccount(false); setShowAccount(false)
+  }
+  function continueGraph(asGuest: boolean) {
+    if (asGuest) { setGuest(true); rememberGuest() }
+    const pending = pendingGraph.current
+    pendingGraph.current = null
+    clearGraphDestination()
+    setGraphPrompt(false); setGraphAccount(false); setShowAccount(false)
+    if (pending) pending.action()
+    else { openWorkspace() }
+  }
+  function signInForGraph() {
+    if (account.user) { continueGraph(false); return }
+    if (pendingGraph.current) rememberGraphDestination(pendingGraph.current.destination)
+    setGraphPrompt(false); setGraphAccount(true); setShowAccount(true)
+  }
+  return <GraphAccountGate.Provider value={requestGraph}>
+    {showLanding ? <LandingPage onOpenWorkspace={openWorkspace} onAccount={openAccount} accountLabel={accountLabel} /> : <Workspace initialNav={resumeDestination ?? undefined} resumeNotice={resumeNotice} onDismissResume={() => setResumeNotice(false)} theme={theme} onAccount={openAccount} accountLabel={accountLabel} onHome={isDesktop ? undefined : () => { window.location.hash = ''; setShowLanding(true); window.scrollTo(0, 0) }} />}
+    {graphPrompt && !isDesktop && <GraphStartDialog dark={theme.dark} signedIn={Boolean(account.user)} canSignIn={Boolean(account.client)} onSignIn={signInForGraph} onGuest={() => continueGraph(true)} onCancel={cancelGraph}/>}
+    {(showAccount || account.recovery) && !isDesktop && <AccountDialog account={account} graphMode={graphAccount} dark={showLanding || theme.dark} onClose={() => { if (graphAccount) cancelGraph(); else setShowAccount(false); account.setRecovery(false) }} onWorkspace={() => { if (graphAccount) continueGraph(!account.user); else { setShowAccount(false); openWorkspace() } }} />}
+  </GraphAccountGate.Provider>
 }
 
-function Workspace({onHome, theme, onAccount, accountLabel}: {onHome?: () => void; theme: ReturnType<typeof useWorkspaceTheme>; onAccount?: () => void; accountLabel: string}) {
+function Workspace({onHome, theme, onAccount, accountLabel, initialNav, resumeNotice, onDismissResume}: {onHome?: () => void; theme: ReturnType<typeof useWorkspaceTheme>; onAccount?: () => void; accountLabel: string; initialNav?: GraphDestination; resumeNotice: boolean; onDismissResume: () => void}) {
   const [initialWorkspace] = useState(() => loadInitialWorkspace([]))
   const [projects, setProjects] = useState<Project[]>(initialWorkspace.projects)
   const [search, setSearch] = useState('')
   const [showCreate, setShowCreate] = useState(false)
   const [editingProject, setEditingProject] = useState<Project | null>(null)
-  const [activeNav, setActiveNav] = useState('Overview')
-  const [visited, setVisited] = useState<string[]>([])
+  const [activeNav, setActiveNav] = useState(initialNav ?? 'Overview')
+  const [visited, setVisited] = useState<string[]>(() => initialNav === 'Code Atlas' || initialNav === 'Full-stack Atlas' ? [initialNav] : [])
   const [storageWritable,setStorageWritable] = useState(initialWorkspace.storageAvailable)
   const [notice, setNotice] = useState('')
   const [storageSaved, setStorageSaved] = useState(initialWorkspace.storageAvailable)
@@ -182,6 +215,7 @@ function Workspace({onHome, theme, onAccount, accountLabel}: {onHome?: () => voi
             {isProjects && <button className="primary-button" onClick={openCreate}><span>＋</span> New project</button>}
           </section>
 
+          {resumeNotice && <div className="notice" role="status"><span>Continue graph creation here. If the sign-in redirect cleared your selection, choose the source or reconnect the provider again.</span><button type="button" aria-label="Dismiss graph resume message" onClick={onDismissResume}>×</button></div>}
           {!storageWritable&&<div className="notice workspace-alert" role="alert">Some project data cannot be read safely. Automatic saving is paused to protect it. <button onClick={()=>navigate('Storage Health')}>Storage &amp; recovery</button></div>}
           {isOverview&&<>
             <section className="workspace-start" aria-label="Start exploring">

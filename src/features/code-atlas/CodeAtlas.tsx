@@ -1,3 +1,4 @@
+import {useGraphGate} from '../account/GraphAccountGate'
 import { type ChangeEvent, useEffect, useMemo, useRef, useState } from 'react'
 import {
   buildRepositoryIndex,
@@ -66,6 +67,7 @@ const nodes: AtlasNode[] = [
 
 
 export function CodeAtlas() {
+  const gate = useGraphGate()
   const [selectedId, setSelectedId] = useState('app')
   const [query, setQuery] = useState('')
   const [scale, setScale] = useState(1)
@@ -191,13 +193,17 @@ export function CodeAtlas() {
     input.click()
   }
 
-  async function handleRepositorySelection(event: ChangeEvent<HTMLInputElement>, repositoryLabel?: string) {
+  function handleRepositorySelection(event: ChangeEvent<HTMLInputElement>) {
     const selectedFiles = Array.from(event.currentTarget.files ?? [])
+    event.currentTarget.value = ''
+    if (selectedFiles.length) gate('Code Atlas', () => void analyzeSelection(selectedFiles))
+  }
+
+  async function analyzeSelection(selectedFiles: File[], repositoryLabel?: string) {
     const index = buildRepositoryIndex(selectedFiles)
     if (repositoryLabel) index.repositoryName = repositoryLabel
     const forceRescan = forceFullRescan || Boolean(repositoryLabel) || !repository || !loadRelationshipSnapshot(repository) || repository.repositoryName !== index.repositoryName
     setForceFullRescan(false)
-    event.currentTarget.value = ''
 
     if (index.files.length === 0) {
       setImportMessage('No supported source files or dependency manifests were found. Supported languages: Dart, Python, JavaScript, TypeScript, Java, Go, and Rust.')
@@ -367,7 +373,7 @@ export function CodeAtlas() {
       if(!mounted.current)return
       setGithubUrl('https://github.com/' + imported.repository)
       setGithubBranch(imported.branch)
-      await handleRepositorySelection({ currentTarget: { files: imported.files, value: '' } } as unknown as ChangeEvent<HTMLInputElement>, imported.repository)
+      await analyzeSelection(imported.files, imported.repository)
       setImportMessage((current) => current + ` GitHub: ${imported.repository} · branch ${imported.branch}. Downloaded ${imported.files.length}/${imported.candidateCount} supported files.${imported.skipped ? ` ${imported.skipped} files could not be fetched or exceeded safety limits.` : ''}${imported.truncated ? ' The GitHub tree exceeded the file index cap.' : ''}`)
     } catch (error) {
       setImportMessage(error instanceof Error ? error.message : 'GitHub import failed. Please try again.')
@@ -414,7 +420,7 @@ export function CodeAtlas() {
           <div className="github-import-fields">
             <input value={githubUrl} onChange={(event) => setGithubUrl(event.target.value)} placeholder="https://github.com/owner/repository" aria-label="GitHub repository URL" />
             <input value={githubBranch} onChange={(event) => setGithubBranch(event.target.value)} placeholder="Branch (optional; default branch if blank)" aria-label="GitHub branch" />
-            <button type="button" onClick={importFromGitHub} disabled={busy || !githubUrl.trim()}>{isImportingGitHub ? 'Importing…' : 'Import GitHub repo'}</button>
+            <button type="button" onClick={()=>gate('Code Atlas',()=>void importFromGitHub())} disabled={busy || !githubUrl.trim()}>{isImportingGitHub ? 'Importing…' : 'Import GitHub repo'}</button>
           </div>
           <p className="github-import-note">Public repositories need no token · GitHub API rate limits apply · for private repositories, open More tools → Connections → GitHub.</p>
         </details>
@@ -424,9 +430,9 @@ export function CodeAtlas() {
             <p>Choose a project folder on desktop, or select multiple supported source files. Supports Dart, Python, JavaScript, TypeScript, Java, Go, and Rust. Source contents are analysed locally and are not uploaded or saved.</p>
           </div>
           <div className="repository-import-actions">
-            <button type="button" disabled={busy} onClick={() => { setForceFullRescan(false); openFilePicker('folder') }}>Choose folder</button>
-            <button type="button" disabled={busy} onClick={() => { setForceFullRescan(false); openFilePicker('files') }}>Choose files</button>
-            {repository&&<button type="button" disabled={busy} onClick={() => { setForceFullRescan(true); openFilePicker('folder') }}>Full rescan</button>}
+            <button type="button" disabled={busy} onClick={() => gate('Code Atlas', () => { setForceFullRescan(false); openFilePicker('folder') })}>Choose folder</button>
+            <button type="button" disabled={busy} onClick={() => gate('Code Atlas', () => { setForceFullRescan(false); openFilePicker('files') })}>Choose files</button>
+            {repository&&<button type="button" disabled={busy} onClick={() => gate('Code Atlas', () => { setForceFullRescan(true); openFilePicker('folder') })}>Full rescan</button>}
           </div>
         </div>
         <input ref={fileInputRef} className="repository-file-input" type="file" multiple onChange={handleRepositorySelection} aria-label="Choose repository files" />

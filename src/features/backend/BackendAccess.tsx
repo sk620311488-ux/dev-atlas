@@ -1,3 +1,4 @@
+import {useGraphGate} from '../account/GraphAccountGate'
 import {useEffect,useRef,useState} from 'react'
 import {BackendMetadataGraph} from '../connections/BackendMetadataGraph'
 import {ProviderOAuthButton} from '../connections/ProviderOAuthButton'
@@ -9,6 +10,7 @@ import {getDesktopConnections} from '../../lib/desktopConnections'
 import type {BackendMetadata} from '../../lib/desktopConnections'
 
 export function BackendAccess({fixedProvider}:{fixedProvider?:'supabase'|'firebase'}={}){
+ const gate=useGraphGate()
  const bridge=getDesktopConnections()
  const [provider,setProvider]=useState<'supabase'|'firebase'>(fixedProvider??'supabase')
  const [projectRef,setProjectRef]=useState(''),[consent,setConsent]=useState(false)
@@ -56,12 +58,12 @@ export function BackendAccess({fixedProvider}:{fixedProvider?:'supabase'|'fireba
     <p>{provider==='supabase'?'Use a scoped management PAT limited to this project and Database read permission. Never use a legacy full-access token or service-role key.':'Use a short-lived OAuth token with Firebase read-only scope. Never use a service account key.'}</p>
     <label className="full-stack-search">Provider access token<input ref={tokenInput} onChange={e=>setTokenPresent(Boolean(e.target.value))} type="password" disabled={busy||oauthPending} autoComplete="off" maxLength={4096} placeholder="Read-only access token"/></label>
     <label className="connection-consent"><input type="checkbox" disabled={busy} checked={consent} onChange={e=>setConsent(e.target.checked)}/> I authorize a read-only metadata request to this project.</label>
-    <button className="primary-button" disabled={busy||oauthPending||!consent||!tokenPresent||!projectRef.trim()} onClick={()=>void connect()}>{busy?'Authorizing…':'Authorize & build graph'}</button>
+    <button className="primary-button" disabled={busy||oauthPending||!consent||!tokenPresent||!projectRef.trim()} onClick={()=>gate('Connections',()=>void connect())}>{busy?'Authorizing…':'Authorize & build graph'}</button>
     </div></details></>:<>
     <p className="connection-connected">Account authorized · {projects.projects.length} accessible projects{projects.truncated?' (bounded list)':''}</p>
     <label className="full-stack-search">Project<select value={projectRef} aria-label="Project" disabled={busy} onChange={e=>{setProjectRef(e.target.value);setConsent(false)}}><option value="">Select a project</option>{projects.projects.map(p=><option key={p.ref} value={p.ref}>{p.name} · {p.ref}</option>)}</select></label>
     <label className="connection-consent"><input type="checkbox" disabled={busy} checked={consent} onChange={e=>setConsent(e.target.checked)}/> Read metadata for this project.</label>
-    <button className="primary-button" disabled={busy||!consent||!projectRef} onClick={()=>void connect()}>Build project graph</button>
+    <button className="primary-button" disabled={busy||!consent||!projectRef} onClick={()=>gate('Connections',()=>void connect())}>Build project graph</button>
     </>}
     <p>Tokens are not persisted. No database rows, service-role keys or account passwords are requested. Never share any token.</p>
   </div>}

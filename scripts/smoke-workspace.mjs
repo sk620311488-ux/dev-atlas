@@ -46,6 +46,7 @@ try{
  assert.equal(await page.getByRole('dialog').count(),0)
  await go('Code Atlas')
  await page.locator('.repository-file-input').setInputFiles([file('client.js',"import './server.js'"),file('server.js','export const x=1')])
+ await page.getByRole('dialog',{name:'Build your graph'}).getByRole('button',{name:'Continue as guest'}).click()
  await page.getByText(/1 verified dependency edges are now indexed/).waitFor()
  const graph=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),graphKey)
  assert.equal(graph.graph.edges.length,1)

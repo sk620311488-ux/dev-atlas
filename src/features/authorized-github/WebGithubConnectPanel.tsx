@@ -1,3 +1,4 @@
+import {useGraphGate} from '../account/GraphAccountGate'
 import {getDesktopConnections} from '../../lib/desktopConnections'
 import {ProviderOAuthButton} from '../connections/ProviderOAuthButton'
 import {discoverOAuthGithub,importOAuthGithub} from '../../lib/intelligence/oauthGithub.mjs'
@@ -10,6 +11,7 @@ import type {AuthorizedGithubGraph} from '../../lib/intelligence/authorizedGithu
 import {RepositoryPicker} from './RepositoryPicker'
 
 export function WebGithubConnectPanel({onGraph,onResetGraph}:{onGraph:(graph:AuthorizedGithubGraph)=>void;onResetGraph:()=>void}){
+ const gate=useGraphGate()
  const bridge=getDesktopConnections()
  const [session,setSession]=useState<WebGithubDiscovery|OAuthGithubDiscovery|null>(null)
  const [repository,setRepository]=useState(''),[branch,setBranch]=useState(''),[consent,setConsent]=useState(false)
@@ -77,14 +79,14 @@ export function WebGithubConnectPanel({onGraph,onResetGraph}:{onGraph:(graph:Aut
   <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Create a fine-grained token ↗</a>
   <label className="full-stack-search">Fine-grained GitHub access token<input ref={tokenInput} onChange={e=>setTokenPresent(Boolean(e.target.value))} disabled={busy||oauthPending} type="password" autoComplete="off" maxLength={300} placeholder="github_pat_…"/></label>
   <label className="connection-consent"><input type="checkbox" disabled={busy} checked={consent} onChange={e=>setConsent(e.target.checked)}/> I authorize read-only discovery of repositories available to this token. Source is not downloaded yet.</label>
-  <button className="primary-button" disabled={busy||oauthPending||!consent||!tokenPresent} onClick={()=>void connect()}>{busy?'Authorizing…':'Authorize & list repositories'}</button></div></details></>:<>
+  <button className="primary-button" disabled={busy||oauthPending||!consent||!tokenPresent} onClick={()=>gate('Connections',()=>void connect())}>{busy?'Authorizing…':'Authorize & list repositories'}</button></div></details></>:<>
   <p className="connection-connected">Connected as {session.account}</p>
   <h3>2. Select a repository</h3>
   {session.truncated&&<p role="status">Showing a bounded discovery list (up to 500 repositories).</p>}
   {session.repositories.length?<RepositoryPicker repositories={session.repositories} value={repository} disabled={busy} onChange={r=>{setRepository(r?.name??'');setBranch(r?.branch??'');setConsent(false);onResetGraph()}}/>:<p>No eligible repositories. Check your app installation or token's repository access and approved permissions.</p>}
   {repository&&<><label className="full-stack-search">Branch<input disabled={busy} value={branch} onChange={e=>{setBranch(e.target.value);setConsent(false);onResetGraph()}} placeholder="Default branch" maxLength={256} autoComplete="off"/></label>
   <label className="connection-consent"><input type="checkbox" disabled={busy} checked={consent} onChange={e=>setConsent(e.target.checked)}/> Read supported source from this repository and build its local graph.</label>
-  <button className="primary-button" disabled={busy||!consent} onClick={()=>void importRepo()}>{busy?'Building graph…':'Build repository graph'}</button></>}
+  <button className="primary-button" disabled={busy||!consent} onClick={()=>gate('Connections',()=>void importRepo())}>{busy?'Building graph…':'Build repository graph'}</button></>}
   </>}
   {(busy||session)&&<button className="secondary-button" onClick={disconnect}>{busy?'Cancel & disconnect':'Disconnect GitHub'}</button>}
   {message&&<p role="status" className="full-stack-status">{message}</p>}

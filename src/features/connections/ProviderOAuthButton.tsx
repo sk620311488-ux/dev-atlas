@@ -1,9 +1,11 @@
+import {useGraphGate} from '../account/GraphAccountGate'
 import {useEffect,useRef,useState} from 'react'
 import {getDesktopConnections} from '../../lib/desktopConnections'
 import {authorizationUrl,exchangeOAuthCode,getOAuthConfiguration,newOauthVerifier,oauthChallenge,oauthState,validAuthorizationCode} from '../../lib/intelligence/oauthProtocol.mjs'
 import type {OAuthProvider,OAuthGrant} from '../../lib/intelligence/oauthProtocol.mjs'
 const labels={github:'Continue with GitHub',supabase:'Connect Supabase',firebase:'Continue with Google'}
 export function ProviderOAuthButton({provider,onGrant,onPending,disabled=false}:{provider:OAuthProvider;onGrant:(grant:OAuthGrant,signal:AbortSignal)=>void|Promise<void>;onPending?:(pending:boolean)=>void;disabled?:boolean}){
+ const gate=useGraphGate()
  const bridge=getDesktopConnections()
  const [config,setConfig]=useState<{clientId:string;installUrl?:string}|null>(null),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[message,setMessage]=useState('')
  const request=useRef<AbortController|null>(null),popup=useRef<Window|null>(null)
@@ -54,7 +56,7 @@ export function ProviderOAuthButton({provider,onGrant,onPending,disabled=false}:
  }
  return <div className="oauth-primary">
   <div className="oauth-primary-copy"><strong>Connect your account</strong><p>Authorize read-only access using the provider’s own sign-in page. DevAtlas never asks for your account password.</p></div>
-  <button type="button" className="primary-button oauth-action" disabled={disabled||busy||!config||loading} onClick={()=>void connect()}>{busy?'Waiting for authorization…':labels[provider]}<span aria-hidden="true">↗</span></button>
+  <button type="button" className="primary-button oauth-action" disabled={disabled||busy||!config||loading} onClick={()=>gate('Connections',()=>void connect())}>{busy?'Waiting for authorization…':labels[provider]}<span aria-hidden="true">↗</span></button>
   {config?.installUrl&&<a href={config.installUrl} target="_blank" rel="noopener noreferrer">Install DevAtlas GitHub App on selected repositories ↗</a>}
   {busy&&<button className="secondary-button" onClick={cancel}>Cancel authorization</button>}
   {!config&&!loading&&<p className="oauth-unavailable">{supported?'Direct authorization is not configured or is unavailable. Use advanced access below.':'Direct authorization is available on the hosted workspace or Windows app. Use advanced access for local web sessions.'}</p>}

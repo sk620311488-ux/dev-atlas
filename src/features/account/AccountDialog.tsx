@@ -4,9 +4,9 @@ import type { useAccount } from './useAccount'
 import './account.css'
 
 type Mode = 'signin' | 'signup' | 'forgot'
-type Props = { account: ReturnType<typeof useAccount>; dark: boolean; onClose: () => void; onWorkspace: () => void }
+type Props = { account: ReturnType<typeof useAccount>; dark: boolean; graphMode?: boolean; onClose: () => void; onWorkspace: () => void }
 
-export function AccountDialog({ account, dark, onClose, onWorkspace }: Props) {
+export function AccountDialog({ account, dark, graphMode = false, onClose, onWorkspace }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [mode, setMode] = useState<Mode>('signin')
   const [email, setEmail] = useState('')
@@ -26,6 +26,8 @@ export function AccountDialog({ account, dark, onClose, onWorkspace }: Props) {
     return () => controller.abort()
   }, [client])
   const redirect = accountRedirectUrl(window.location)
+  function continueToWorkspace() { dialog.current?.close(); onWorkspace() }
+
 
   function changeMode(next: Mode) {
     setMode(next); setPassword(''); setError(''); setNotice(''); clearCallbackError()
@@ -99,9 +101,10 @@ export function AccountDialog({ account, dark, onClose, onWorkspace }: Props) {
           user && !recovery ? <>
             <div className="account-profile"><span aria-hidden="true">{(user.email || 'D').slice(0, 1).toUpperCase()}</span><div><strong>{user.email || 'DevAtlas user'}</strong><small>Signed in on this browser</small></div></div>
             <p className="account-privacy">Your graphs, code, projects and connection credentials are not synced to this account. Local workspace data remains on this device, including after sign-out.</p>
-            <button className="account-primary" type="button" onClick={onWorkspace}>Continue to workspace <span aria-hidden="true">→</span></button>
+            <button className="account-primary" type="button" onClick={continueToWorkspace}>{graphMode ? 'Continue to graph' : 'Continue to workspace'} <span aria-hidden="true">→</span></button>
             <button className="account-secondary" type="button" disabled={busy} onClick={() => void signOut()}>Sign out</button>
           </> : <>
+            {graphMode && <p className="account-provider-note">Social sign-in opens a new page. You can return to this graph tool, but may need to select source files or reconnect your provider again.</p>}
             {showProviders && <>
               <div className="account-provider-buttons">
                 <button className="account-secondary" type="button" disabled={busy || availability?.google === false} onClick={() => void social('google')}><span className="account-provider-icon account-google" aria-hidden="true">G</span> Sign in with Google</button>
@@ -124,7 +127,7 @@ export function AccountDialog({ account, dark, onClose, onWorkspace }: Props) {
           </>}
         {displayedError && <div className="account-message account-error" role="alert">{displayedError}</div>}
         {notice && <div className="account-message" role="status">{notice}</div>}
-        {!user && !recovery && <footer className="account-footer"><button type="button" className="account-link" onClick={onWorkspace}>Continue without an account</button><small>Local-first. No source code is uploaded by sign-in.</small></footer>}
+        {!user && !recovery && <footer className="account-footer"><button type="button" className="account-link" onClick={continueToWorkspace}>{graphMode ? 'Continue as guest' : 'Continue without an account'}</button><small>Local-first. No source code is uploaded by sign-in.</small></footer>}
       </div>
     </dialog>
   )

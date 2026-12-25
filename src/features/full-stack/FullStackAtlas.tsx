@@ -1,3 +1,4 @@
+import {useGraphGate} from '../account/GraphAccountGate'
 import { focusedArchitecturePath } from '../../lib/intelligence/focusedArchitecturePath.mjs'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { FULL_STACK_LIMITS, isFullStackSourcePath } from '../../lib/intelligence/fullStackArchitecture.mjs'
@@ -15,6 +16,7 @@ const layers = [
 ] as const
 
 export function FullStackAtlas({dark=false}:{dark?:boolean}) {
+  const gate = useGraphGate()
   const [result,setResult] = useState<FullStackResult|null>(null)
   const [busy,setBusy] = useState(false)
   const [message,setMessage] = useState('')
@@ -47,7 +49,7 @@ export function FullStackAtlas({dark=false}:{dark?:boolean}) {
     setResult(null);setBusy(false);setMessage('');setSelected('');setQuery('');setLayer('');setPage(0)
   }
 
-  async function analyze(list:FileList|null) {
+  async function analyze(list:File[]) {
     if(!list?.length)return
     clear()
     const generation=run.current
@@ -90,10 +92,10 @@ export function FullStackAtlas({dark=false}:{dark?:boolean}) {
       <div className="full-stack-toolbar">
         <div><h2>Full-stack architecture</h2><p>Trace API requests, backend functions and SQL objects without uploading source.</p></div>
         <div className="full-stack-actions">
-          <input ref={directoryInput} type="file" multiple hidden onChange={event=>{void analyze(event.target.files);event.target.value=''}} />
-          <input ref={filesInput} type="file" multiple accept=".js,.jsx,.mjs,.cjs,.ts,.tsx,.dart,.sql" hidden onChange={event=>{void analyze(event.target.files);event.target.value=''}} />
-          <button type="button" className="primary-button" disabled={busy} onClick={()=>directoryInput.current?.click()}>Choose repository folder</button>
-          <button type="button" className="secondary-button" disabled={busy} onClick={()=>filesInput.current?.click()}>Choose files</button>
+          <input ref={directoryInput} type="file" multiple hidden onChange={event=>{const files=Array.from(event.target.files??[]);event.target.value='';if(files.length)gate('Full-stack Atlas',()=>void analyze(files))}} />
+          <input ref={filesInput} type="file" multiple accept=".js,.jsx,.mjs,.cjs,.ts,.tsx,.dart,.sql" hidden onChange={event=>{const files=Array.from(event.target.files??[]);event.target.value='';if(files.length)gate('Full-stack Atlas',()=>void analyze(files))}} />
+          <button type="button" className="primary-button" disabled={busy} onClick={()=>gate('Full-stack Atlas',()=>directoryInput.current?.click())}>Choose repository folder</button>
+          <button type="button" className="secondary-button" disabled={busy} onClick={()=>gate('Full-stack Atlas',()=>filesInput.current?.click())}>Choose files</button>
           {(busy||result)&&<button type="button" className="secondary-button" onClick={clear}>{busy?'Cancel':'Clear analysis'}</button>}
         </div>
       </div>

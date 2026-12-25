@@ -14,7 +14,7 @@ DevAtlas is a visual code-intelligence workspace for exploring repository archit
 
 ## Optional DevAtlas account (web)
 
-Sign in with Google, GitHub or email/password from the website or workspace. An account is optional; code, projects and graphs still stay local. Provider setup, email confirmation, reset and live test prerequisites: [Account Auth setup](docs/ACCOUNT_AUTH_SETUP.md). Repository and backend authorization remains separate.
+Sign in with Google, GitHub or email/password from the website or workspace. An account is optional; visitors can sign in or continue as a guest at the first graph creation in a browser tab. Code, projects and graphs still stay local. Provider setup, email confirmation, reset and live test prerequisites: [Account Auth setup](docs/ACCOUNT_AUTH_SETUP.md). Repository and backend authorization remains separate.
 
 ## Install
 
