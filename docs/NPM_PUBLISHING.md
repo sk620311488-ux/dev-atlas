@@ -1,5 +1,5 @@
 # Public npm registry publishing
-The current public installation route is the versioned GitHub Pages archive. Registry publication is not live until verified on npmjs.com.
+The public [@skdevforge/devatlas-cli](https://www.npmjs.com/package/@skdevforge/devatlas-cli) package is live. The registry latest-version response confirmed v0.3.7 on 2026-12-25 following [successful staging](https://github.com/skdevforge/dev-atlas/actions/runs/51787379477) and owner approval. The versioned GitHub Pages archive remains an alternative. Future release steps follow.
 
 ## First package
 1. The account owner creates a free npm account, enables 2FA, and confirms that they control the `skdevforge` scope. The planned package is `@skdevforge/devatlas-cli`. If that scope is unavailable, change the package name before staging and update these instructions.

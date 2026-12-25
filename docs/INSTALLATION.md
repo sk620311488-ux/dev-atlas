@@ -18,10 +18,10 @@ The Windows installer is currently unsigned. SmartScreen can warn when a publish
 
 ## Terminal — Node.js 22 or newer
 
-GitHub Pages builds and hosts the versioned npm tarball for the **local web workspace and MCP server**. This is not a package published to the public npm registry and it does not install Electron or the native desktop-only provider flows.
+The public npm registry hosts [@skdevforge/devatlas-cli](https://www.npmjs.com/package/@skdevforge/devatlas-cli) for the **local web workspace and MCP server**. It does not install Electron or the native desktop-only provider flows.
 
 ```sh
-npm install -g https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.7.tgz
+npm install -g @skdevforge/devatlas-cli
 devatlas --version
 devatlas web
 devatlas mcp "D:/YourProject"
@@ -32,10 +32,10 @@ The web server binds only to loopback (127.0.0.1:4173) and serves bundled static
 Run with npm exec (no global installation):
 
 ```sh
-npx --yes --package=https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.7.tgz devatlas web
+npx --yes --package=@skdevforge/devatlas-cli devatlas web
 ```
 
-[Tarball](https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.7.tgz) · [SHA-256 checksum](https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.7.tgz.sha256). If installing a downloaded archive, verify its checksum before using `npm install -g ./devatlas-cli-0.3.7.tgz`. Installing npm packages still runs trusted code on your machine: review source and dependencies. The web/CLI distribution is v0.3.7; the existing Windows installer remains v0.3.6.
+Alternative versioned GitHub Pages archive: [Tarball](https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.7.tgz) · [SHA-256 checksum](https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.7.tgz.sha256). If installing a downloaded archive, verify its checksum before using `npm install -g ./devatlas-cli-0.3.7.tgz`. Installing npm packages still runs trusted code on your machine: review source and dependencies. The web/CLI distribution is v0.3.7; the existing Windows installer remains v0.3.6.
 
 ## From source
 
@@ -46,7 +46,7 @@ npm install
 npm run dev
 ```
 
-Maintainers can build the terminal archive with `npm run build` then `node scripts/package-cli.mjs` (Linux CI). The Pages workflow builds and publishes the tarball and checksum with the site. Bump the terminal distribution version when changing its published content. Registry staging is prepared but not authorized yet. See [npm publishing](NPM_PUBLISHING.md).
+Maintainers can build the terminal archive with `npm run build` then `node scripts/package-cli.mjs` (Linux CI). The Pages workflow builds and publishes the tarball and checksum with the site. Bump the terminal distribution version when changing its published content. Registry v0.3.7 is published; stage and approve new versions using the release workflow. See [npm publishing](NPM_PUBLISHING.md).
 
 ### Connect a provider
 

@@ -4,7 +4,7 @@
 
 DevAtlas is a visual code-intelligence workspace for exploring repository architecture and understanding how files and modules connect. It combines a Blueprint-inspired graph explorer with a local MCP server that gives AI coding agents structured, evidence-backed access to a repository.
 
-[Live demo](https://skdevforge.github.io/dev-atlas/) · [GitHub repository](https://github.com/skdevforge/dev-atlas) · [Issues](https://github.com/skdevforge/dev-atlas/issues)
+[Live demo](https://skdevforge.github.io/dev-atlas/) · [npm package](https://www.npmjs.com/package/@skdevforge/devatlas-cli) · [GitHub repository](https://github.com/skdevforge/dev-atlas) · [Issues](https://github.com/skdevforge/dev-atlas/issues)
 
 ## 🎬 DevAtlas in action
 
@@ -33,11 +33,11 @@ Sign in with Google, GitHub or email/password from the website or workspace. An 
 Node.js 22+ terminal option (local web workspace and 27-tool MCP server, not Electron):
 
 ```sh
-npm install -g https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.7.tgz
+npm install -g @skdevforge/devatlas-cli
 devatlas web
 ```
 
-The Windows v0.3.6 installer remains unchanged; verify its checksum and keep OS security enabled. Web/CLI v0.3.7 includes the new workspace UI and 27-tool MCP server. The npm tarball is hosted on GitHub Pages. Public npm registry publishing is pending account-owner authorization; see [npm publishing](docs/NPM_PUBLISHING.md).
+The Windows v0.3.6 installer remains unchanged; verify its checksum and keep OS security enabled. Web/CLI v0.3.7 includes the new workspace UI and 27-tool MCP server. [The public npm package](https://www.npmjs.com/package/@skdevforge/devatlas-cli) is live at v0.3.7. The [versioned GitHub Pages archive](https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.7.tgz) remains an alternative; see [npm publishing](docs/NPM_PUBLISHING.md).
 
 ## Why DevAtlas?
 
