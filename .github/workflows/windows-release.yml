@@ -80,8 +80,8 @@ jobs:
           if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Expected a stable numeric package version" }
           "tag=v$version" >> $env:GITHUB_OUTPUT
 
-      - name: Install dependencies
-        run: npm install
+      - name: Install locked dependencies
+        run: npm ci
 
       - name: Run tests
         run: npm test
@@ -177,3 +177,17 @@ jobs:
           gh release create "$TAG" "$asset" release-artifacts/SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "DevAtlas $TAG" --generate-notes "${flags[@]}"
+
+      - name: Verify the published release downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build-windows.outputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p published-release
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir published-release \
+            --pattern "DevAtlas.Setup.${TAG#v}.exe" --pattern SHA256SUMS.txt
+          cmp release-artifacts/SHA256SUMS.txt published-release/SHA256SUMS.txt
+          cd published-release
+          sha256sum --check SHA256SUMS.txt
