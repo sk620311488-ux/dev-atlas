@@ -1,0 +1,48 @@
+name: Stage DevAtlas CLI on npm
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: devatlas-npm-stage
+  cancel-in-progress: false
+jobs:
+  stage:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Require account owner's stage-only token
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_STAGE_TOKEN }}
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "::error::Set the NPM_STAGE_TOKEN repository secret (scope-limited, stage-only npm token)."
+            exit 1
+          fi
+      - name: Install npm CLI with staged publishing support
+        run: npm install -g npm@11.21.3 --ignore-scripts
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: node scripts/package-cli.mjs
+      - name: Verify the exact package before staging
+        run: |
+          archive=$(find dist/downloads -name 'devatlas-cli-*.tgz' -type f)
+          test -f "$archive"
+          npm install -g --prefix "$RUNNER_TEMP/devatlas-cli-test" --ignore-scripts "$archive"
+          node scripts/smoke-cli.mjs "$RUNNER_TEMP/devatlas-cli-test/bin/devatlas"
+          npm publish "$archive" --dry-run --ignore-scripts --access public
+      - name: Stage for the account owner's 2FA review
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_STAGE_TOKEN }}
+        run: |
+          archive=$(find dist/downloads -name 'devatlas-cli-*.tgz' -type f)
+          test -f "$archive"
+          npm stage publish "$archive" --access public --ignore-scripts

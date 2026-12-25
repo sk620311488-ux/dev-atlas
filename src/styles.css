@@ -625,7 +625,7 @@ button{cursor:pointer}
 .landing-demo-top>span:nth-child(2){flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .landing-demo-dots{display:flex;gap:4px}.landing-demo-dots i{width:6px;height:6px;border-radius:50%;background:#6d7b89}
 .landing-demo-top button{border:1px solid #475666;border-radius:5px;background:#222f3b;color:#e2e9ef;padding:5px 8px;white-space:nowrap;font-size:11px}
-.landing-demo img{display:block;width:100%;height:auto;aspect-ratio:5/3;object-fit:cover;background:#131c26}
+.landing-demo img{display:block;width:100%;height:auto;aspect-ratio:45/32;object-fit:contain;background:#131c26}
 .landing-demo figcaption{display:flex;align-items:center;gap:7px;padding:10px 12px;color:#aab7c5;font-size:11px;border-top:1px solid #303e4c}
 .landing-features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #2a3540;border-bottom:1px solid #2a3540;margin-bottom:52px}
 .landing-features article{padding:24px 22px 26px;min-width:0}.landing-features article+article{border-left:1px solid #2a3540}

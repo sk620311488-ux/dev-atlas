@@ -24,8 +24,10 @@ try{
  for(let i=0;i<40;i++){try{response=await fetch('http://127.0.0.1:'+port+'/');break}catch{await delay(100)}}
  assert.ok(response,'Web server did not start.')
  assert.equal(response.status,200);assert.match(await response.text(),/DevAtlas/)
- const gif=await fetch('http://127.0.0.1:'+port+'/demo/devatlas-dark-demo.gif')
+ const gif=await fetch('http://127.0.0.1:'+port+'/demo/devatlas-ui-demo.gif')
  assert.equal(gif.status,200);assert.equal(gif.headers.get('content-type'),'image/gif')
+ const poster=await fetch('http://127.0.0.1:'+port+'/demo/devatlas-ui-demo.png')
+ assert.equal(poster.status,200);assert.equal(poster.headers.get('content-type'),'image/png')
  await stop(web);web=null
  mcp=spawn(process.execPath,[bin,'mcp',temp],{cwd:temp,stdio:['pipe','pipe','pipe']})
  let buffer='',stderr=''

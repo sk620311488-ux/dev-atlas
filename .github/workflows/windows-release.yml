@@ -29,7 +29,34 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  check-release:
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.release.outputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check whether the desktop version already exists
+        id: release
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          if [ "$EVENT" != push ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          elif git ls-remote --exit-code --tags origin "refs/tags/v$version" >/dev/null; then
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            echo "Desktop v$version is already released; web-only updates do not rebuild it."
+          else
+            status=$?
+            if [ "$status" -ne 2 ]; then exit "$status"; fi
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
   build-windows:
+    needs: check-release
+    if: needs.check-release.outputs.build == 'true'
     runs-on: windows-latest
     timeout-minutes: 30
     outputs:

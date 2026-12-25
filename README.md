@@ -8,9 +8,9 @@ DevAtlas is a visual code-intelligence workspace for exploring repository archit
 
 ## 🎬 DevAtlas in action
 
-![DevAtlas animated source-backed architecture demo](public/demo/devatlas-dark-demo.gif)
+![DevAtlas desktop-size workspace demo: repository graph, full-stack architecture, Supabase metadata and MCP](public/demo/devatlas-ui-demo.gif)
 
-*Illustrated sample path generated from the real DevAtlas analyzer; not a screen recording.*
+*Real DevAtlas desktop-size browser screenshots, sample source analysis and a formatted response from the local MCP server. GitHub/Supabase provider responses are simulated; no private credentials or live database rows are shown.*
 
 ## Workspace navigation
 
@@ -33,11 +33,11 @@ Sign in with Google, GitHub or email/password from the website or workspace. An 
 Node.js 22+ terminal option (local web workspace and 27-tool MCP server, not Electron):
 
 ```sh
-npm install -g https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.6.tgz
+npm install -g https://skdevforge.github.io/dev-atlas/downloads/devatlas-cli-0.3.7.tgz
 devatlas web
 ```
 
-The Windows installer is unsigned; verify the release checksum and keep OS security enabled. The npm tarball is built and hosted on GitHub Pages (not the npm registry).
+The Windows v0.3.6 installer remains unchanged; verify its checksum and keep OS security enabled. Web/CLI v0.3.7 includes the new workspace UI and 27-tool MCP server. The npm tarball is hosted on GitHub Pages. Public npm registry publishing is pending account-owner authorization; see [npm publishing](docs/NPM_PUBLISHING.md).
 
 ## Why DevAtlas?
 

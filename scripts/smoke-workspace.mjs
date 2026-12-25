@@ -19,6 +19,13 @@ try{
  page.on('pageerror',e=>errors.push(e.message))
  await page.goto(origin)
  assert.equal(await page.getByRole('link',{name:'Star on GitHub'}).getAttribute('href'),'https://github.com/skdevforge/dev-atlas')
+ await page.waitForFunction(()=>document.querySelector('.landing-demo img')?.naturalWidth===1440)
+ assert.equal(await page.locator('.landing-demo img').getAttribute('src'),'./demo/devatlas-ui-demo.gif')
+ await page.getByRole('button',{name:'Pause demo'}).click()
+ assert.equal(await page.locator('.landing-demo img').getAttribute('src'),'./demo/devatlas-ui-demo.png')
+ await page.waitForFunction(()=>document.querySelector('.landing-demo img')?.naturalHeight===1024)
+ await page.getByRole('button',{name:'Play demo'}).click()
+ assert.equal(await page.locator('.landing-demo img').getAttribute('src'),'./demo/devatlas-ui-demo.gif')
  await page.getByRole('button',{name:'Try in browser'}).click()
  const go=async id=>{
    const nav=page.locator('[data-nav='+JSON.stringify(id)+']')

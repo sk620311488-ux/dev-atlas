@@ -46,9 +46,9 @@ export function LandingPage({ onOpenWorkspace, onAccount, accountLabel }: { onOp
             <a className="landing-link" href="#install">Prefer the terminal? npm / npx installation ↓</a>
           </div>
           <figure className="landing-demo">
-            <div className="landing-demo-top"><span className="landing-demo-dots" aria-hidden="true"><i/><i/><i/></span><span>Full-stack Atlas · sample repository</span><button type="button" onClick={()=>setPlaying(p=>!p)} aria-pressed={playing} aria-label={playing?'Pause demo':'Play demo'}>{playing?'Ⅱ Pause':'▶ Play'}</button></div>
-            <img src={asset(playing?'devatlas-dark-demo.gif':'devatlas-dark-demo.png')} alt="Dark-mode illustration showing a real DevAtlas analyzer path from a frontend request through API route, handler, service and SQL table" width="1000" height="600" fetchPriority="high" />
-            <figcaption><span className="landing-demo-status"/> Illustrated demo · real analyzer output</figcaption>
+            <div className="landing-demo-top"><span className="landing-demo-dots" aria-hidden="true"><i/><i/><i/></span><span>DevAtlas · sample repository demo</span><button type="button" onClick={()=>setPlaying(p=>!p)} aria-pressed={playing} aria-label={playing?'Pause demo':'Play demo'}>{playing?'Ⅱ Pause':'▶ Play'}</button></div>
+            <img src={asset(playing?'devatlas-ui-demo.gif':'devatlas-ui-demo.png')} alt="Actual dark-mode desktop-size DevAtlas screenshots: repository imports, full-stack relationships, optional backend metadata, and MCP setup" width="1440" height="1024" fetchPriority="high" />
+            <figcaption><span className="landing-demo-status"/> Real UI · sample source · simulated provider responses</figcaption>
           </figure>
         </section>
         <section className="landing-features" aria-label="Three key features">
@@ -62,7 +62,7 @@ export function LandingPage({ onOpenWorkspace, onAccount, accountLabel }: { onOp
             <article className="landing-install-card">
               <span className="landing-install-label">WINDOWS DESKTOP · X64</span>
               <h3>Windows installer</h3>
-              <p>The native Electron app is distributed from GitHub Releases. Current installer v{desktopRelease.version} is unsigned; SmartScreen may show a warning.</p>
+              <p>The native Electron app is distributed from GitHub Releases. The latest web/CLI workspace is available separately. Existing installer v{desktopRelease.version} is unsigned; SmartScreen may show a warning.</p>
               <a className="landing-primary" href={desktopRelease.installer}>↓ Download .exe</a>
               <div className="landing-install-links"><a href={desktopRelease.checksums}>SHA-256 checksum</a><a href={desktopRelease.release}>Release notes</a></div>
               <p className="landing-small">Verify the publisher, source and checksum; keep Windows security enabled. A checksum is not a code-signing certificate.</p>
